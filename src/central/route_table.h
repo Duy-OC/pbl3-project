@@ -45,6 +45,22 @@ public:
         {
             it->second.lastTelemetryAt = now;
         }
+        else
+        {
+            // Auto-recover route if the old gateway stopped sending telemetry (> 500 ms)
+            // and the new gateway is actively delivering telemetry (e.g. if HandoverAck was lost).
+            const auto silentMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                      now - it->second.lastTelemetryAt)
+                                      .count();
+            if (silentMs >= 500)
+            {
+                it->second.gatewayId = gatewayId;
+                it->second.confirmed = true;
+                it->second.lastTelemetryAt = now;
+                it->second.lastSwitchedAt = now;
+                ++it->second.epoch;
+            }
+        }
     }
 
     bool shouldAcceptTelemetry(std::uint8_t sysid, const std::string &gatewayId) const

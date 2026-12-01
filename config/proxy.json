@@ -20,7 +20,7 @@
   ],
   "position": {
     "message": "LOCAL_POSITION_NED",
-    "stale_timeout_ms": 1000,
+    "stale_timeout_ms": 3000,
     "invalid_position_policy": "block_gateway_links",
     "transform": {
       "type": "configured_ned_to_world",
