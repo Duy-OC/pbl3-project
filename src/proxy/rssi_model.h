@@ -29,12 +29,12 @@ public:
 
     bool enabled() const { return config_.enabled; }
 
-    double estimateDbm(double distance3dM)
+    double estimateDbm(double distance3dM, double additionalLossDb = 0.0)
     {
         const double d0 = std::max(0.01, config_.referenceDistanceM);
         const double d = std::max(d0, distance3dM);
         double rssi = config_.referenceRssiDbm -
-                      10.0 * config_.pathLossExponent * std::log10(d / d0);
+                      10.0 * config_.pathLossExponent * std::log10(d / d0) - additionalLossDb;
         if (config_.shadowingStddevDb > 0.0)
         {
             std::normal_distribution<double> noise(0.0, config_.shadowingStddevDb);

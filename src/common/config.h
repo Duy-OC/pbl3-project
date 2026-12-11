@@ -16,5 +16,6 @@ namespace Config
     constexpr std::size_t MAX_CLIENTS = 10;
     constexpr std::size_t MAX_TCP_PENDING = 256 * 1024;
     constexpr std::size_t MAX_UDP_PENDING = 512;
+    constexpr std::size_t MAX_UDP_COMMAND_PENDING = 512;
     constexpr std::size_t MAX_UDP_SOURCES = 32;
 }

@@ -1,6 +1,6 @@
 # Theo dõi UAV PX4 trong Gazebo
 
-> Proxy no longer publishes UDP JSON. This flow and the UDP setup below are retained for reference.
+Flow vẽ ba vùng phủ của `map_PBL3` và nhận mẫu vị trí JSON qua UDP 9871. Có thể cấp dữ liệu tổng hợp để kiểm tra giao diện. Proxy hiện ghi vị trí ra terminal.
 
 ## 1. Build proxy trên Windows
 
@@ -14,39 +14,13 @@ Nếu gateway chưa được build, chạy `build.bat` trong CMD.
 
 ## 2. Chạy gateway và proxy
 
-Mở hai terminal Windows tại thư mục gốc. Script build liên kết tĩnh thư viện runtime MinGW của proxy.
-
-```bat
-bin\gateway.exe --udp-port 14550
-```
-
-```bat
-bin\udp_proxy.exe --config config\proxy.json 14600 127.0.0.1 14550
-```
-
-Lệnh cũ `bin\udp_proxy.exe 14600 127.0.0.1 14550` vẫn chạy bằng mặc định tích hợp. Khi dùng `--config`, cú pháp đầy đủ là `udp_proxy.exe [--config FILE] [listen_port [gateway_ipv4 [gateway_port [bind_ipv4]]]]`. Các giá trị positional được áp dụng sau cấu hình. Ví dụ trên ghi đè cổng Gateway A `14560` trong JSON thành `14550` để khớp gateway vừa chạy. `--config` yêu cầu đường dẫn file nếu được dùng. Mọi trường cấu hình đều có mặc định hoặc có thể bỏ qua.
-
-| Phần | Các trường đọc | Mặc định tích hợp |
-| --- | --- | --- |
-| `px4` | `listen_address`, `listen_port`, `expected_sysid` | `0.0.0.0`, `14600`, `1` |
-| Phần tử `gateways` có `id: "A"` | `address`, `port` | `127.0.0.1`, `14550` |
-| `position` | `stale_timeout_ms`, `transform` | `1000` ms, chưa hiệu chỉnh |
-| `metrics` | `enabled`, `destination_address`, `destination_port`, `interval_ms` | `true`, `127.0.0.1`, `9871`, `100` ms |
-
-Dùng địa chỉ IPv4 dạng số. Chu kỳ metrics nhận giá trị nguyên từ 100 đến 60.000 ms. Timeout vị trí nhận giá trị nguyên từ 1 đến 600.000 ms. Bảng trên liệt kê toàn bộ trường được áp dụng ở bước này. Các trường đường dẫn trong JSON hiện thuộc phần tính năng chưa dùng. Đường dẫn truyền cho `--config` tính từ thư mục chạy lệnh. Các đường dẫn tương đối bên trong JSON, khi được dùng, phải tính từ thư mục chứa file cấu hình.
+Chạy theo mục [Chạy cấu hình ba gateway](../../README.md#chạy-cấu-hình-ba-gateway). Tùy chọn `--gateway A` của Proxy chọn gateway ban đầu. Dùng địa chỉ IPv4 dạng số. Proxy tìm `coverage.zones_file` tương đối với thư mục chứa tệp truyền vào `--config`.
 
 Proxy chốt một cặp IP:cổng PX4 từ datagram đầu tiên cho đến khi khởi động lại. SYSID chỉ lọc phép theo dõi vị trí từ endpoint đó. Proxy vẫn chuyển tiếp nguyên datagram MAVLink hai chiều.
 
 ## 3. Mở PX4 SITL và Gazebo
 
-Tiếp tục dùng phiên SITL đang chạy nếu đúng world và model. Khi khởi chạy phiên mới, đưa thư mục tuyệt đối `simulation/worlds` của repo vào đường dẫn tài nguyên Gazebo. Ví dụ từ thư mục PX4-Autopilot trong Bash:
-
-```sh
-export GZ_SIM_RESOURCE_PATH="/duong-dan/PBL3project/simulation/worlds${GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}"
-PX4_GZ_WORLD=gateway_2zones_40m PX4_GZ_MODEL_POSE=0,-10,0.25 make px4_sitl gz_x500
-```
-
-Xác nhận Gazebo đã mở world `gateway_2zones_40m`. Khi Gazebo đã có phiên chạy, PX4 có thể dùng world đang chạy. [Hướng dẫn PX4 với Gazebo](https://docs.px4.io/main/en/sim_gazebo_gz/)
+Mở Gazebo và PX4 theo mục [Chạy world map_PBL3](../../docs/udp_proxy.md#chạy-world-map_pbl3), rồi lấy mẫu hiệu chỉnh cho vị trí spawn thực tế.
 
 ## 4. Định tuyến MAVLink tới proxy
 
@@ -73,7 +47,7 @@ Kiểm tra dòng `LOCAL_POSITION_NED` và tốc độ thực nếu có. Trong pr
 
 ## 6. Đo và xác nhận phép biến đổi
 
-SDF khai báo `world_frame_orientation=ENU`, `heading_deg=0` và trọng lực theo −Z. Trong cấu hình SDF này, X world ứng với East và Y world ứng với North. Điều đó cho giả thuyết góc `θ = π/2` nếu estimator PX4 dùng cùng hướng. Vị trí spawn `(0, -10, 0.25)` chỉ dùng để đặt mô hình.
+World `map_PBL3` có trọng lực theo −Z, khai báo hệ ENU và dùng tọa độ Cartesian theo mét. Proxy đang dùng `θ = π/2`. Cần kiểm chứng yaw và gốc local NED của bộ ước lượng bằng mẫu thực của phiên chạy.
 
 Khi UAV đứng yên và ước lượng đã ổn định, ghi một bộ `N, E, D` từ terminal proxy và một bộ `X, Y, Z` tương ứng từ terminal Gazebo:
 
@@ -95,7 +69,7 @@ origin_z = Z + D - altitude_offset_m
 
 ## 7. Bật và xác minh transform
 
-Lưu file và chạy lại proxy với `--config`. So lại X/Y/Z in trong dòng `[POSITION]` với pose Gazebo ở điểm đứng yên và ở một điểm khác. Trước khi điền đủ, log có `transform=TRANSFORM_NOT_CONFIGURED` và metrics có X/Y/Z bằng `null`. Sau khi hiệu chỉnh và có mẫu mới, mong đợi `status=VALID transform=CONFIGURED`.
+Lưu cấu hình và chạy lại Proxy với `--config`. So X/Y/Z mục `Vi tri World` của bảng `PROXY STATUS` với pose Gazebo ở điểm đứng yên và ở một điểm khác. Khi có mẫu NED mới và phép đổi hợp lệ, trạng thái là `VALID`.
 
 Proxy hủy transform của phiên chạy nếu phát hiện `time_boot_ms` lùi đáng kể. Khi PX4 reboot hoặc estimator reset làm đổi gốc local, kiểm tra lại cặp NED/world và hiệu chỉnh trước khi dùng lại transform. `LOCAL_POSITION_NED` riêng lẻ có thể tiếp tục tăng timestamp sau reset estimator, nên cần phát hiện hoặc xác nhận reset từ PX4. Nếu biết gốc đã đổi, chạy proxy với gốc và yaw để `null` trong lúc đo lại.
 
@@ -103,13 +77,9 @@ Proxy hủy transform của phiên chạy nếu phát hiện `time_boot_ms` lùi
 
 1. Khởi chạy Node-RED. Trong **Manage palette → Install**, cài `@flowfuse/node-red-dashboard` nếu chưa có. [Tài liệu ui-template của FlowFuse](https://dashboard.flowfuse.com/nodes/widgets/ui-template.html)
 2. Trong editor chọn **Import → select a file to import**, chọn `flows.json` trong thư mục này rồi **Deploy**. Flow tự tạo tab **PX4 Proxy - Gazebo** và dashboard riêng. Mã trong node **Gazebo UAV position** khớp với `uav_view.vue`.
-3. Mở [dashboard Gazebo cục bộ](http://localhost:1880/px4-dashboard/gazebo). Nguồn DEMO cũ có thể ở trang riêng. Khi muốn tắt DEMO, chỉ vô hiệu hóa node phát DEMO trong flow cũ. Nếu một flow khác đang chiếm UDP 9871, đổi cấu hình `metrics.destination_port` và cổng của node **PX4 proxy UDP 9871** về cùng một cổng rảnh.
+3. Mở dashboard và gửi mẫu JSON tổng hợp vào UDP 9871 để kiểm tra vị trí. Nếu cổng này đang được dùng, chọn một cổng rảnh cho node UDP và nguồn mẫu. [Dashboard Gazebo cục bộ](http://localhost:1880/px4-dashboard/gazebo)
 
-## 9–12. Đối chiếu khi chạy thật
+## 9. Kiểm tra tọa độ
 
-9. **Đứng yên.** So X/Y/Z trên log với pose Gazebo. Icon giữ vị trí trong giới hạn nhiễu ước lượng. Trước mẫu world hợp lệ đầu tiên, mặt phẳng chỉ có gateway và vòng bán kính 40 m.
-10. **Di chuyển.** So hai dịch chuyển ngang độc lập. Icon phải đi đúng hướng, đúng khoảng cách theo vạch mét, và quỹ đạo giữ tối đa 240 điểm.
-11. **Lên cao.** Khi Gazebo Z tăng thì D giảm. `Cao độ world Z` trên dashboard phải tăng cùng với Gazebo.
-12. **Ngừng dữ liệu.** Tạm dừng stream bằng `mavlink stream -u 14611 -s LOCAL_POSITION_NED -r 0` với cổng local thực. Sau mặc định 1.000 ms, log và dashboard báo `STALE`, tuổi mẫu tiếp tục tăng, icon mờ ở vị trí cuối đã biết và quỹ đạo dừng. Khôi phục stream bằng `-r 10`. Khi dừng proxy, trình duyệt báo **MẤT CẬP NHẬT UDP** sau khoảng 1,5 giây với chu kỳ mặc định. Với chu kỳ dài hơn, timeout là giá trị lớn hơn giữa 1,5 giây và ba chu kỳ metrics.
-
-`metrics_udp_error` ghi mã lỗi Winsock nếu gửi metrics thất bại. Proxy vẫn chuyển tiếp MAVLink. UDP gửi thành công chỉ xác nhận hệ điều hành đã nhận datagram để gửi.
+- Trong Gazebo, đối chiếu log Proxy khi UAV đứng yên, dịch chuyển theo hai hướng ngang và đổi độ cao. Với cấu hình hiện tại, mẫu NED quá hạn sau 3.000 ms.
+- Trong Node-RED, cấp một chuỗi mẫu tổng hợp hợp lệ. X world dương đi sang phải, Y world dương đi lên, và Z được hiển thị bằng số. Gateway C nằm dưới trục X vì Y world của C âm. Khi ngừng gửi mẫu, giao diện giữ điểm cuối và báo mất cập nhật.

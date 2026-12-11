@@ -7,21 +7,22 @@
 
     <svg :viewBox="viewBox" preserveAspectRatio="xMidYMid meet"
          role="img" aria-label="Mặt phẳng world X–Y theo mét và vị trí UAV">
-      <path d="M -46 0 H 107 M 0 47 V -47" class="px4-axis" />
+      <path d="M -46 0 H 107 M 0 96 V -47" class="px4-axis" />
       <g v-for="x in [-40, -20, 0, 20, 40, 60, 80, 100]" :key="'x' + x">
         <path :d="'M ' + x + ' -1 v 2'" class="px4-axis" />
         <text :x="x" y="7" text-anchor="middle">{{ x }}</text>
       </g>
-      <g v-for="y in [-40, -20, 20, 40]" :key="'y' + y">
+      <g v-for="y in [-80, -60, -40, -20, 20, 40]" :key="'y' + y">
         <path :d="'M -1 ' + -y + ' h 2'" class="px4-axis" />
         <text x="-3" :y="-y + 1" text-anchor="end">{{ y }}</text>
       </g>
       <text x="105" y="-3">X (m)</text>
       <text x="3" y="-45">Y (m)</text>
-      <g v-for="(x, index) in [0, 60]" :key="'gateway' + x" :class="index ? 'px4-b' : 'px4-a'">
-        <circle :cx="x" cy="0" r="40" class="px4-zone" />
-        <circle :cx="x" cy="0" r="1.4" class="px4-gateway" />
-        <text :x="x + 3" y="-4">Gateway {{ index ? 'B' : 'A' }}</text>
+      <g v-for="gateway in gateways" :key="gateway.id"
+         :transform="'translate(' + gateway.x + ' ' + -gateway.y + ')'" :style="{ color: gateway.color }">
+        <circle :r="gateway.radius" class="px4-zone" />
+        <circle r="1.4" class="px4-gateway" />
+        <text x="3" y="-4">Gateway {{ gateway.id }}</text>
       </g>
       <polyline v-if="trail.length > 1" :points="trailPoints" class="px4-trail" />
       <g v-if="lastWorld" :transform="'translate(' + lastWorld.x_m + ' ' + -lastWorld.y_m + ')'"
@@ -48,6 +49,12 @@
 export default {
   data() {
     return {
+      // World geometry from config/zones.json.
+      gateways: [
+        { "id": "A", "x": 0, "y": 0, "radius": 40, "color": "#1687ff" },
+        { "id": "B", "x": 60, "y": 0, "radius": 40, "color": "#ff8800" },
+        { "id": "C", "x": 30, "y": -51.96152423, "radius": 40, "color": "#a645ed" }
+      ],
       latest: null,
       lastWorld: null,
       trail: [],
@@ -77,8 +84,14 @@ export default {
       return this.trail.map(point => point.x_m + ',' + -point.y_m).join(' ')
     },
     viewBox() {
-      // Include both coverage circles and recent UAV positions at the same scale.
+      // Include the coverage circles and recent UAV positions at the same scale.
       let left = -50, right = 122, top = -51, bottom = 51
+      for (const gateway of this.gateways) {
+        left = Math.min(left, gateway.x - gateway.radius - 8)
+        right = Math.max(right, gateway.x + gateway.radius + 8)
+        top = Math.min(top, -gateway.y - gateway.radius - 8)
+        bottom = Math.max(bottom, -gateway.y + gateway.radius + 8)
+      }
       for (const point of this.trail) {
         left = Math.min(left, point.x_m - 8)
         right = Math.max(right, point.x_m + 17)
@@ -139,8 +152,6 @@ export default {
 .px4-world svg { display: block; width: 100%; height: clamp(230px, 45vw, 540px); background: #ecf3f8; margin: 14px 0; border-radius: 8px; }
 .px4-world svg text { font: 3px system-ui, sans-serif; fill: #18354c; }
 .px4-world .px4-axis { stroke: #648096; stroke-width: .28; fill: none; }
-.px4-world .px4-a { color: #116ab0; }
-.px4-world .px4-b { color: #a95510; }
 .px4-world .px4-zone { fill: currentColor; fill-opacity: .07; stroke: currentColor; stroke-width: .45; stroke-dasharray: 1.4 1; }
 .px4-world .px4-gateway { fill: currentColor; }
 .px4-world .px4-trail { fill: none; stroke: #098779; stroke-width: .55; }

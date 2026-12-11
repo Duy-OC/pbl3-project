@@ -43,6 +43,7 @@ public:
         }
         if (it->second.gatewayId == gatewayId)
         {
+            it->second.confirmed = true;
             it->second.lastTelemetryAt = now;
         }
         else
@@ -60,6 +61,16 @@ public:
                 it->second.lastSwitchedAt = now;
                 ++it->second.epoch;
             }
+        }
+    }
+
+    void seedRoute(std::uint8_t sysid, const std::string &gatewayId, Clock::time_point now)
+    {
+        auto [it, created] = routes_.try_emplace(sysid);
+        if (created)
+        {
+            it->second.gatewayId = gatewayId;
+            it->second.lastSwitchedAt = now;
         }
     }
 

@@ -3,10 +3,12 @@
 #endif
 #include "../common/envelope.h"
 #include "../common/network.h"
+#include "../common/console_status.h"
 #include "coverage_gate.h"
 #include "coverage_model.h"
 #include "handover_executor.h"
 #include "link_monitor.h"
+#include "metrics_csv.h"
 #include "position_tracker.h"
 #include "proxy_config.h"
 #include "rssi_model.h"
@@ -19,6 +21,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -47,11 +50,19 @@ struct GatewayPeer {
     sockaddr_in addr{};
     std::unique_ptr<Socket> sock = std::make_unique<Socket>();
     std::optional<GatewayZone> zone;
+    bool syntheticNlos = false;
     double lastRssiDbm = -120.0;
     bool hasRssi = false;
     bool wasInRange = false;
     bool hadRangeState = false;
+
+    double additionalLossDb() const { return syntheticNlos ? 15.0 : 0.0; }
 };
+
+std::int64_t unixTimeMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
 
 unsigned short port(const char* text) {
     const std::string value(text);
@@ -123,6 +134,9 @@ int main(int argc, char** argv) {
                 firstArg += 2;
             }
             settings.load(argv[2], gatewayId);
+        } else {
+            // The positional CLI forwards UDP without a world configuration.
+            settings.coveragePolicy.enabled = false;
         }
         const int countArgs = argc - firstArg;
         if (countArgs > 4) throw std::runtime_error("Too many arguments; use --help");
@@ -142,9 +156,12 @@ int main(int argc, char** argv) {
             }
         }
 
-        if (!settings.transform.valid())
+        if (settings.coveragePolicy.enabled && !settings.transform.valid())
             std::cerr << "NED-to-Gazebo calibration missing or invalid. "
                          "See docs/udp_proxy.md and scripts/calibrate_proxy_position.py.\n";
+
+        if (settings.gateways.size() >= FD_SETSIZE)
+            throw std::runtime_error("Too many gateways for the Winsock socket set");
 
         Network::Runtime runtime;
         if (runtime.error() != 0) throw std::runtime_error("WSAStartup failed: " + std::to_string(runtime.error()));
@@ -170,6 +187,7 @@ int main(int argc, char** argv) {
             peer.id = cfgGw.id;
             peer.ip = cfgGw.ip;
             peer.port = static_cast<unsigned short>(cfgGw.port);
+            peer.syntheticNlos = cfgGw.syntheticNlos;
             peer.addr = address(peer.ip.c_str(), peer.port);
             peer.sock->value = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
             if (peer.sock->value == INVALID_SOCKET)
@@ -184,6 +202,8 @@ int main(int argc, char** argv) {
                     break;
                 }
             }
+            if (settings.coveragePolicy.enabled && !peer.zone)
+                throw std::runtime_error("Missing coverage zone for gateway " + peer.id);
             peers.push_back(std::move(peer));
         }
         for (auto& peer : peers) {
@@ -205,8 +225,26 @@ int main(int argc, char** argv) {
         RssiModel rssiModel(settings.rssiConfig);
         LinkMonitor linkMonitor(settings.probeConfig);
         HandoverExecutor handoverExecutor(settings.handoverMode == "rssi" || settings.handoverMode == "auto");
+        const bool centralHandover = settings.handoverMode == "central";
+        const auto proxyEpoch = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count());
+        std::uint32_t metricsSequence = 0;
+        EnvelopeCodec::HandoverPayload lastRequest;
+        std::string lastRequestTarget;
 
         using Clock = PositionTracker::Clock;
+        const auto started = Clock::now();
+        MetricsCsv metrics;
+        std::string metricsPath;
+        if (!settings.metricsDirectory.empty()) {
+            const auto path = settings.metricsDirectory /
+                ("proxy_metrics_" + std::to_string(unixTimeMs()) + "_" +
+                 std::to_string(GetCurrentProcessId()) + ".csv");
+            metrics.open(path);
+            metricsPath = path.string();
+            std::cout << "Proxy metrics CSV: " << metricsPath << '\n' << std::flush;
+        }
+        ConsoleStatus console;
         const auto staleAfter = std::chrono::milliseconds(settings.staleMs);
         const auto worldPosition = [&](const PositionTracker::Snapshot& ned) -> std::optional<WorldPosition> {
             if (ned.status != PositionTracker::Status::Fresh) return std::nullopt;
@@ -224,6 +262,7 @@ int main(int argc, char** argv) {
 
         auto nextLog = Clock::time_point::min();
         auto nextReport = Clock::time_point::min();
+        auto nextMetrics = Clock::time_point::min();
         std::string previousStatus;
         auto previousMotion = PositionTracker::Motion::Stationary;
         bool previousTransform = settings.transform.valid();
@@ -243,7 +282,7 @@ int main(int argc, char** argv) {
             if (select(0, &readable, nullptr, nullptr, &timeout) == SOCKET_ERROR)
                 throw std::runtime_error("select failed: " + std::to_string(WSAGetLastError()));
 
-            const auto now = Clock::now();
+            auto now = Clock::now();
 
             if (FD_ISSET(px4Socket.value, &readable)) {
                 sockaddr_in source{};
@@ -266,6 +305,7 @@ int main(int argc, char** argv) {
                             settings.transform.invalidate();
                             std::cout << "[POSITION] PX4 boot time moved backwards; verify NED origin before re-enabling transform.\n";
                         }
+                        now = Clock::now();
                         const auto world = worldPosition(positionTracker.snapshot(settings.sysid, now, staleAfter));
                         const auto activeSt = peerStatus(*activePeer, world);
                         if (coverageGate.allow(activeSt, CoverageGate::TrafficKind::Telemetry))
@@ -291,8 +331,44 @@ int main(int argc, char** argv) {
                 if (EnvelopeCodec::isEnvelope(buffer.data(), static_cast<std::size_t>(count))) {
                     EnvelopeCodec::Envelope env;
                     if (EnvelopeCodec::decode(buffer.data(), static_cast<std::size_t>(count), env)) {
-                        if (env.type == EnvelopeCodec::MessageType::ProbePong) {
-                            linkMonitor.onPong(env, now);
+                        if (env.type == EnvelopeCodec::MessageType::ProbePong &&
+                            env.gatewayId == peer.id && env.sysid == settings.sysid) {
+                            linkMonitor.onPong(env, Clock::now());
+                        }
+                        if (centralHandover && env.type == EnvelopeCodec::MessageType::HandoverRequest &&
+                            env.sysid == settings.sysid && env.gatewayId == peer.id && env.targetGatewayId == peer.id &&
+                            ((std::uint64_t{env.sessionId} << 32) | env.sequence) == proxyEpoch) {
+                            EnvelopeCodec::HandoverPayload request;
+                            if (!EnvelopeCodec::decodeHandover(env.payload, request) ||
+                                !request.handoverId || !request.centralEpoch) continue;
+                            if (request.centralEpoch < lastRequest.centralEpoch ||
+                                (request.centralEpoch == lastRequest.centralEpoch &&
+                                 request.handoverId < lastRequest.handoverId)) continue;
+                            if (request.centralEpoch == lastRequest.centralEpoch &&
+                                request.handoverId == lastRequest.handoverId) {
+                                if (lastRequestTarget != peer.id) continue;
+                                request = lastRequest;
+                            } else {
+                                if (!world)
+                                    request.status = EnvelopeCodec::HandoverStatus::StalePosition;
+                                else if (!peerStatus(peer, world).inRange)
+                                    request.status = EnvelopeCodec::HandoverStatus::OutOfRange;
+                                else {
+                                    request.status = EnvelopeCodec::HandoverStatus::Accepted;
+                                    if (&peer != activePeer)
+                                        std::cout << "[HANDOVER] Central: " << activePeer->id << " -> " << peer.id << '\n';
+                                    activePeer = &peer;
+                                }
+                                lastRequest = request;
+                                lastRequestTarget = peer.id;
+                            }
+                            env.type = EnvelopeCodec::MessageType::HandoverAck;
+                            env.sequence = 0;
+                            env.sessionId = 0;
+                            env.payload = EnvelopeCodec::encodeHandover(request);
+                            const auto wire = EnvelopeCodec::encode(env);
+                            sendPacket(peer.sock->value, reinterpret_cast<const char*>(wire.data()),
+                                       static_cast<int>(wire.size()), nullptr);
                         }
                     }
                     continue;
@@ -306,13 +382,14 @@ int main(int argc, char** argv) {
                 }
             }
 
+            now = Clock::now();
             // Probe, RSSI & coverage-change notifications per gateway.
             std::vector<HandoverExecutor::Candidate> handoverCandidates;
             handoverCandidates.reserve(peers.size());
             for (auto& peer : peers) {
                 const auto st = peerStatus(peer, world);
                 if (rssiModel.enabled() && world && peer.zone) {
-                    peer.lastRssiDbm = rssiModel.estimateDbm(st.distance3dM);
+                    peer.lastRssiDbm = rssiModel.estimateDbm(st.distance3dM, peer.additionalLossDb());
                     peer.hasRssi = true;
                 } else {
                     peer.hasRssi = false;
@@ -338,7 +415,9 @@ int main(int argc, char** argv) {
                 const auto pings = linkMonitor.tickGateway(peer.id, static_cast<std::uint8_t>(settings.sysid), allowProbe, now);
                 for (const auto& ping : pings) {
                     const auto wire = EnvelopeCodec::encode(ping);
-                    sendPacket(peer.sock->value, reinterpret_cast<const char*>(wire.data()), static_cast<int>(wire.size()), nullptr);
+                    if (!sendPacket(peer.sock->value, reinterpret_cast<const char*>(wire.data()),
+                                    static_cast<int>(wire.size()), nullptr))
+                        linkMonitor.discardUnsent(ping);
                 }
             }
 
@@ -379,8 +458,9 @@ int main(int argc, char** argv) {
                     const auto q = linkMonitor.qualityFor(peer.id);
                     EnvelopeCodec::LinkReportPayload rep;
                     rep.rssiDbm = peer.hasRssi ? static_cast<float>(peer.lastRssiDbm) : -120.0f;
-                    rep.rttMs = static_cast<float>(q.lastRttMs);
-                    rep.probeLossRatio = static_cast<float>(q.probeLossRatio);
+                    // Preserve the phase 1 LinkReport wire format until Central is updated.
+                    rep.rttMs = static_cast<float>(q.lastRttMs.value_or(0.0));
+                    rep.probeLossRatio = static_cast<float>(q.probeLossRatio.value_or(0.0));
                     rep.consecutiveTimeouts = q.consecutiveTimeouts;
                     rep.positionAgeMs = ned.position ? static_cast<std::uint32_t>(ned.age.count()) : 0u;
                     rep.inRange = st.inRange ? 1u : 0u;
@@ -411,6 +491,59 @@ int main(int argc, char** argv) {
             } else if (ned.status == PositionTracker::Status::Fresh) {
                 positionStatus = world ? "VALID" : "TRANSFORM_NOT_CONFIGURED";
             }
+            if ((metrics.enabled() || centralHandover) && now >= nextMetrics) {
+                nextMetrics = now + std::chrono::milliseconds(500);
+                const auto velocity = world
+                    ? settings.transform.applyVelocity(ned.position->vx, ned.position->vy, ned.position->vz)
+                    : std::nullopt;
+                const MetricsCsv::Sample sample{
+                    std::chrono::duration_cast<std::chrono::milliseconds>(now - started).count(),
+                    unixTimeMs(), settings.sysid, positionStatus,
+                    ned.position ? std::optional<std::uint32_t>(ned.position->timeBootMs) : std::nullopt,
+                    ned.position ? std::optional<std::int64_t>(ned.age.count()) : std::nullopt,
+                    world, velocity
+                };
+                ++metricsSequence;
+                for (const auto& peer : peers) {
+                    const auto status = world && peer.zone
+                        ? std::optional<CoverageModel::GatewayStatus>(peerStatus(peer, world)) : std::nullopt;
+                    const auto residence = status && velocity
+                        ? ResidenceTime::estimate(*peer.zone, *world, *velocity) : std::nullopt;
+                    const auto probe = linkMonitor.qualityFor(peer.id);
+                    if (metrics.enabled())
+                        metrics.write(sample, {peer.id, &peer == activePeer, peer.syntheticNlos,
+                                               peer.additionalLossDb(), status,
+                                               peer.hasRssi ? std::optional<double>(peer.lastRssiDbm) : std::nullopt,
+                                               residence, probe});
+                    if (centralHandover) {
+                        EnvelopeCodec::ProxyMetricsPayload report;
+                        report.sourceEpoch = proxyEpoch;
+                        report.unixTimeMs = sample.unixMs;
+                        if (world) report.position = EnvelopeCodec::PositionStatus::Valid;
+                        else if (ned.status == PositionTracker::Status::Stale)
+                            report.position = EnvelopeCodec::PositionStatus::Stale;
+                        else if (ned.status == PositionTracker::Status::Fresh)
+                            report.position = EnvelopeCodec::PositionStatus::Uncalibrated;
+                        if (status) report.inRange = status->inRange;
+                        if (peer.hasRssi) report.rssiDbm = static_cast<float>(peer.lastRssiDbm);
+                        if (residence) report.residenceSeconds = static_cast<float>(residence->seconds);
+                        if (probe.meanRttMs) report.meanRttMs = static_cast<float>(*probe.meanRttMs);
+                        report.resolvedProbes = static_cast<std::uint32_t>(probe.resolvedProbes);
+                        report.validReplies = static_cast<std::uint32_t>(probe.validReplies);
+                        EnvelopeCodec::Envelope env;
+                        env.type = EnvelopeCodec::MessageType::ProxyMetricsReport;
+                        env.sysid = static_cast<std::uint8_t>(settings.sysid);
+                        env.gatewayId = peer.id;
+                        env.targetGatewayId = activePeer->id;
+                        env.sequence = metricsSequence;
+                        env.payload = EnvelopeCodec::encodeProxyMetrics(report);
+                        const auto wire = EnvelopeCodec::encode(env);
+                        sendPacket(peer.sock->value, reinterpret_cast<const char*>(wire.data()),
+                                   static_cast<int>(wire.size()), nullptr);
+                    }
+                }
+                if (metrics.enabled()) metrics.flush();
+            }
             const auto motion = ned.position ? ned.position->motion : PositionTracker::Motion::Stationary;
             if (now >= nextLog || previousStatus != positionStatus ||
                 previousMotion != motion || previousTransform != transformValid || previousCoverage != coverage) {
@@ -440,7 +573,7 @@ int main(int argc, char** argv) {
 
                 out << "  Dang phuc vu : Gateway " << activePeer->id
                     << " (" << coverage << ")"
-                    << " | Handover=" << (handoverExecutor.enabled() ? "RSSI_AUTO" : "MANUAL") << "\n"
+                    << " | Handover=" << (centralHandover ? "CENTRAL" : handoverExecutor.enabled() ? "RSSI_AUTO" : "MANUAL") << "\n"
                     << "  Cac vung GW  :\n";
                 for (const auto& peer : peers) {
                     const auto st = peerStatus(peer, world);
@@ -462,8 +595,12 @@ int main(int argc, char** argv) {
                         out << " | RSSI=     - dBm";
                     if (linkMonitor.enabled()) {
                         const auto q = linkMonitor.qualityFor(peer.id);
-                        out << " | RTT=" << std::setw(5) << std::setprecision(2) << q.lastRttMs << " ms"
-                            << " | loss=" << std::setw(5) << std::setprecision(1) << (q.probeLossRatio * 100.0) << "%";
+                        out << " | RTT_mean=";
+                        if (q.meanRttMs) out << std::setprecision(2) << *q.meanRttMs << " ms";
+                        else out << "-";
+                        out << " | loss=";
+                        if (q.probeLossRatio) out << std::setprecision(1) << (*q.probeLossRatio * 100.0) << "%";
+                        else out << "-";
                     }
                     if (isAct) out << "  <-- ACTIVE";
                     out << "\n";
@@ -471,7 +608,9 @@ int main(int argc, char** argv) {
                 out << "  Goi tin      : GW fwd=" << forwardedToGateway << " drop=" << droppedToGateway
                     << " | PX4 fwd=" << forwardedToPx4 << " drop=" << droppedToPx4 << "\n"
                     << "================================================================\n";
-                std::cout << out.str() << std::flush;
+                if (console.interactive() && !metricsPath.empty())
+                    out << "  CSV          : " << metricsPath << '\n';
+                console.draw(out.str());
             }
         }
         SetConsoleCtrlHandler(onControl, FALSE);

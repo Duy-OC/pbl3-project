@@ -110,34 +110,55 @@ Thay cac chu bang so do. Bo --write de xem truoc ket qua. Khoi dong lai
 proxy voi --config config/proxy.json va doi chieu dong status=VALID, X/Y/Z
 voi pose Gazebo o mot diem khac. Hieu chinh lai neu goc PX4 thay doi.
 
-## Kiem tra vung phu A/B
+## Chạy world map_PBL3
 
-World gateway_2zones_40m co A tai (0,0) va B tai (60,0). Proxy doc
-tam va ban kinh ngang tu zones.json. Voi --config config/proxy.json,
-coverage duoc bat va chi cho qua datagram hai chieu khi UAV cach gateway
-dang chon khong qua 40 m. Thieu vi tri world hop le hoac vi tri qua han
-se chan duong gateway. PX4 van gui vi tri cho proxy khi bi chan.
+Dừng phiên PX4/Gazebo cũ trước khi chạy lại. Trong hai terminal đã vào môi trường PX4/Gazebo, chẳng hạn container `px4`, dùng cùng `GZ_PARTITION` để PX4 tìm đúng Gazebo.
 
-Build hai executable bang `build.bat gateways`. Chay A va B trong hai terminal Windows:
-```powershell
-.\bin\gatewayA.exe
-.\bin\gatewayB.exe
+Terminal Gazebo mở bản đồ có plugin cảm biến từ repository PBL3.
+
+```bash
+cd ~/PX4-Autopilot
+GZ_PARTITION=pbl3 GZ_SIM_RESOURCE_PATH="$PWD/Tools/simulation/gz/models${GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}" \
+  gz sim -r ~/pbl3-project/simulation/worlds/map_PBL3.sdf
 ```
 
-Gateway A mac dinh UDP 14560 / TCP 5760. Gateway B mac dinh UDP 14561 / TCP 5761.
+Terminal PX4 khởi động X500 trong world vừa mở.
 
-Chay proxy voi A, sau do dung proxy va chay lai voi B de thu rieng:
-```powershell
-.\bin\udp_proxy.exe --config .\config\proxy.json --gateway A
-.\bin\udp_proxy.exe --config .\config\proxy.json --gateway B
+```bash
+cd ~/PX4-Autopilot
+GZ_PARTITION=pbl3 PX4_GZ_STANDALONE=1 PX4_GZ_WORLD=map_PBL3 \
+  PX4_GZ_MODEL_POSE=0,0,1,0,0,0 make px4_sitl gz_x500
 ```
 
-Neu gateway A cua phien hien tai van dung 14550, them
-14600 127.0.0.1 14550 sau --gateway A. Truong hop dat ten file build rieng,
-thay udp_proxy.exe bang ten file da build.
+Khởi động lại Proxy nếu nó còn chạy từ phiên cũ. Tại console `pxh>`, kiểm tra `listener vehicle_local_position`. Khi PX4 đã ước lượng được vị trí, `xy_valid` và `z_valid` sẽ là `True`. Nếu PX4 trong Podman dùng mạng host và chưa có luồng MAVLink tới UDP `14600`, chạy `mavlink start -u 14611 -o 14600 -t 127.0.0.1 -m onboard` với cổng nguồn `14611` còn trống. Xem trạng thái `VALID` trong Proxy, rồi đối chiếu phép đổi NED sang world theo vị trí spawn thực tế.
 
-Doc gateway, coverage va distance_xy_m tren dong [POSITION].
-IN_RANGE cho qua; OUT_OF_RANGE chan; BLOCKED_NO_POSITION nghia la chua co
-toa do world moi hop le. Thu vuot bien va quay lai. Neu UAV o trong vung
-con lai nhung ngoai vung gateway dang chon, duong hien tai van bi chan.
-QGC co the van giu ket noi TCP toi gateway trong luc mat du lieu UAV.
+## Kiểm tra vùng phủ A/B/C
+
+World hiện tại là `map_PBL3`. Proxy đọc tâm và bán kính ngang từ
+`config/zones.json`. Với `--config config/proxy.json`, cổng vùng phủ
+cho phép truyền hai chiều khi UAV cách gateway đang phục vụ tối đa 40 m.
+Khi mẫu vị trí world thiếu hoặc quá hạn, Proxy chặn đường gateway và
+tiếp tục nhận dữ liệu vị trí từ PX4.
+
+Chạy các tiến trình theo mục [Chạy cấu hình ba gateway](../README.md#chạy-cấu-hình-ba-gateway).
+Mục `Cac vung GW` trong bảng `PROXY STATUS` hiển thị khoảng cách ngang cùng
+trạng thái `IN_RANGE`, `OUT_OF_RANGE` hoặc `NO_POS` cho từng gateway.
+Đối chiếu trạng thái khi qua rìa vùng, vào vùng giao nhau và trở lại vùng.
+
+## Xem vùng phủ trên QGroundControl
+
+Chạy từ thư mục gốc repo bằng Python có Pillow.
+
+```bash
+python3 scripts/serve_qgc_coverage.py
+```
+
+Trong QGC 4.3, vào **Application Settings → Offline Maps → Options**, dán URL dưới đây vào **Custom Map URL**. Sau đó vào **General → Miscellaneous → Map Provider**, chọn **CustomURL** và quay lại **Fly**. Zoom quanh X500 để thấy ba vòng phủ.
+
+```text
+http://127.0.0.1:8765/tiles/{z}/{x}/{y}.png
+```
+
+Bản đồ sử dụng ảnh hàng không khu Irchelpark, Zürich. Tâm và bán kính lấy từ `config/zones.json` và quy chiếu theo gốc địa lý của `map_PBL3.sdf`. Các vòng trên bản đồ dùng để quan sát vùng phủ.
+
+Ảnh nền `simulation/maps/irchelpark-swissimage.jpg` lấy từ lớp SWISSIMAGE, © swisstopo. Khung ảnh dùng EPSG:3857 với BBOX `950907,6006855,951675,6007623`. [Nguồn SWISSIMAGE](https://www.swisstopo.admin.ch/en/orthoimage-swissimage-10)

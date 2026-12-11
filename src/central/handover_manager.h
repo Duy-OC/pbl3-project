@@ -37,6 +37,7 @@ public:
         std::uint32_t handoverId = 0;
         int attempts = 0;
         Clock::time_point lastSentAt{};
+        std::uint64_t proxyEpoch = 0;
     };
 
     HandoverManager() = default;
@@ -47,7 +48,7 @@ public:
 
     std::optional<PendingSwitch> requestManualSwitch(std::uint8_t sysid,
                                                      const std::string &targetGatewayId,
-                                                     Clock::time_point now)
+                                                     Clock::time_point now, std::uint64_t proxyEpoch = 0)
     {
         if (pending_.count(sysid))
         {
@@ -59,6 +60,7 @@ public:
         sw.handoverId = ++nextHandoverId_;
         sw.attempts = 1;
         sw.lastSentAt = now;
+        sw.proxyEpoch = proxyEpoch;
         pending_[sysid] = sw;
         return sw;
     }

@@ -9,6 +9,7 @@
 #endif
 
 #include <winsock2.h>
+#include <ws2tcpip.h>
 #include <iostream>
 
 namespace Network
@@ -73,8 +74,18 @@ namespace Network
 
     inline SOCKET createBoundSocket(
         int type,
-        unsigned short port)
+        unsigned short port,
+        const char *listenAddress = "0.0.0.0")
     {
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_port = htons(port);
+        if (inet_pton(AF_INET, listenAddress, &address.sin_addr) != 1)
+        {
+            std::cerr << "Invalid listen IPv4 address: " << listenAddress << '\n';
+            return INVALID_SOCKET;
+        }
+
         SOCKET socket = ::socket(
             AF_INET,
             type,
@@ -87,13 +98,6 @@ namespace Network
 
             return INVALID_SOCKET;
         }
-
-        sockaddr_in address{};
-        address.sin_family = AF_INET;
-        address.sin_port = htons(port);
-
-        // Bind to all local interfaces for UDP and TCP.
-        address.sin_addr.s_addr = htonl(INADDR_ANY);
 
         if (bind(
                 socket,

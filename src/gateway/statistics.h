@@ -1,12 +1,13 @@
 #pragma once
 
+#include "../common/console_status.h"
 #include "time_utils.h"
 #include "mavlink_codec.h"
 #include "uav_manager.h"
 #include "config.h"
 
 #include <cstddef>
-#include <iostream>
+#include <sstream>
 
 struct Statistics
 {
@@ -66,7 +67,10 @@ public:
         const std::map<int, Uav> &uavs,
         std::size_t clients,
         std::size_t queued,
-        TimePoint now)
+        std::size_t queuedCommands,
+        TimePoint now,
+        const std::string &gatewayId,
+        ConsoleStatus &console)
     {
         double seconds = elapsedSeconds(now, last_);
 
@@ -85,8 +89,10 @@ public:
             }
         }
 
-        std::cout
-            << "\n=== STATS ==="
+        std::ostringstream out;
+        out << "\n=== STATS ===";
+        if (console.interactive()) out << " Gateway " << gatewayId;
+        out
             << "\nUAV online=" << online
             << " | UAV da hoc=" << uavs.size()
             << " | Clients=" << clients
@@ -108,12 +114,15 @@ public:
             << "\nUDP queued=" << queued
             << " | UDP dropped/cancelled="
             << stats.droppedUdpFrames
+            << "\nUDP commands queued=" << queuedCommands << '/' << Config::MAX_UDP_COMMAND_PENDING
 
             << "\nClient MAVLink bi chan=" << stats.blockedMessages
-            << " (chinh sach dieu khien=" << stats.blockedByPolicy
+            << (console.interactive() ? "\n  Chinh sach dieu khien=" : " (chinh sach dieu khien=")
+            << stats.blockedByPolicy
             << ", khong co duong den UAV=" << stats.blockedNoRoute
             << ", thieu metadata="
-            << stats.blockedUnknownMetadata << ")"
+            << stats.blockedUnknownMetadata
+            << (console.interactive() ? "" : ")")
             << " | Slow clients=" << stats.slowClients
 
             << "\nUDP RX rate="
@@ -126,7 +135,7 @@ public:
 
         for (const auto &item : uavs)
         {
-            std::cout
+            out
                 << "  UAV " << item.first
                 << ": "
                 << (isOnline(item.second, now)
@@ -137,7 +146,9 @@ public:
                 << '\n';
         }
 
-        std::cout << "=============\n\n";
+        out << "=============\n";
+        if (!console.interactive()) out << '\n';
+        console.draw(out.str());
 
         previousBytes_ = stats.udpRxBytes;
         previousFrames_ = stats.uavFrames;

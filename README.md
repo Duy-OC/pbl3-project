@@ -1,6 +1,6 @@
 # PBL3project · MAVLink Gateway và chuyển vùng UAV PX4
 
-PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua hai vùng gateway A/B trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID, chọn gateway phục vụ và giữ kết nối với QGroundControl hoặc TCP client. Node-RED hiển thị vị trí, vùng phủ và số liệu đường truyền.
+PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua ba vùng gateway A/B/C trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID và kết nối với QGroundControl hoặc TCP client. Dashboard Node-RED có bản đồ vùng phủ và có thể hiển thị mẫu vị trí theo định dạng JSON của flow.
 
 ## Kiến trúc hệ thống
 
@@ -9,35 +9,36 @@ flowchart TD
     PX["PX4 SITL trong Gazebo"] <-->|"UDP 14600 tại proxy"| P["Proxy UAV"]
     P <-->|"UDP 14560 tại A"| A["Gateway A"]
     P <-->|"UDP 14561 tại B"| B["Gateway B"]
-    A <-->|"UDP 14700 tại central"| C["Central"]
-    B <-->|"UDP 14700 tại central"| C
-    C <-->|"TCP 5760 tại central"| Q["QGroundControl / TCP client"]
-    P -->|"UDP 9871 tại Node-RED"| D["Node-RED"]
-    C -.->|"Cổng xuất sự kiện chưa xác định"| D
+    P <-->|"UDP 14562 tại C"| C["Gateway C"]
+    A <-->|"UDP 14700 tại central"| CT["Central"]
+    B <-->|"UDP 14700 tại central"| CT
+    C <-->|"UDP 14700 tại central"| CT
+    CT <-->|"TCP 5760 tại central"| Q["QGroundControl / TCP client"]
+    P -.->|"Luồng JSON UDP 9871 dự kiến"| D["Node-RED"]
 ```
 
 | Thành phần | Chức năng |
 | --- | --- |
 | PX4 SITL và Gazebo | Mô phỏng UAV, cập nhật trạng thái bay và phát bản tin MAVLink. |
 | Proxy | Nhận và chuyển tiếp MAVLink hai chiều, theo dõi vị trí, áp dụng vùng phủ, đo chất lượng đường và thực thi chuyển gateway. |
-| Gateway A/B | Chuyển tiếp giữa proxy và central, phản hồi probe và báo trạng thái. Hai tiến trình dùng chung chương trình gateway. |
+| Gateway A/B/C | Chuyển tiếp giữa proxy và central, phản hồi probe và báo trạng thái. Ba tiến trình dùng chung chương trình gateway. |
 | Central | Quản lý gateway và client, định tuyến theo SYSID, kiểm tra quyền điều khiển và quyết định chuyển tuyến. |
 | QGroundControl / TCP client | Nhận telemetry qua central. Client được cấp quyền có thể gửi lệnh tới UAV đích. |
-| Node-RED | Hiển thị UAV, vùng phủ, gateway đang dùng, RSSI mô phỏng, RTT và sự kiện chuyển vùng. |
+| Node-RED | Hiển thị ba vùng phủ và vị trí UAV từ mẫu JSON hợp lệ. |
 
 ### Giao thức và cổng kết nối
 
-Bảng ghi cổng ở phía lắng nghe theo cấu hình thiết kế A/B.
+Bảng ghi cổng ở phía lắng nghe theo cấu hình A/B/C.
 
 | Kết nối | Giao thức | Cổng đích | Dữ liệu |
 | --- | --- | --- | --- |
 | PX4 → Proxy | UDP | 14600 tại proxy | Telemetry MAVLink. Chiều về dùng endpoint PX4 được proxy ghi nhận. |
 | Proxy → Gateway A | UDP | 14560 tại A | MAVLink và probe trên đường A. |
 | Proxy → Gateway B | UDP | 14561 tại B | MAVLink và probe trên đường B. |
-| Gateway A/B → Central | UDP | 14700 tại central | Đăng ký, trạng thái đường, dữ liệu và yêu cầu điều phối. |
+| Proxy → Gateway C | UDP | 14562 tại C | MAVLink và probe trên đường C. |
+| Gateway A/B/C → Central | UDP | 14700 tại central | Đăng ký, trạng thái đường, dữ liệu và yêu cầu điều phối. |
 | QGC/TCP client → Central | TCP | 5760 tại central | Telemetry và lệnh đi hai chiều trên kết nối TCP do client mở. |
-| Proxy → Node-RED | UDP | 9871 tại Node-RED | JSON giám sát vị trí và trạng thái. |
-| Central → Node-RED | Chưa xác định | Chưa xác định | Luồng sự kiện dự kiến. |
+| Nguồn mẫu → Node-RED | UDP | 9871 tại Node-RED | JSON vị trí. Proxy hiện ghi vị trí ra terminal. |
 
 Chiều trả lời UDP dùng endpoint nguồn đã ghi nhận hoặc endpoint đã đăng ký theo từng thành phần. Cổng nguồn có thể khác cổng đích trong bảng.
 
@@ -47,19 +48,19 @@ Chiều trả lời UDP dùng endpoint nguồn đã ghi nhận hoặc endpoint �
 | --- | --- | --- | --- |
 | MAVLink instance của PX4 | UDP | 14611 tại PX4 | Cổng local trong ví dụ ở `docs/udp_proxy.md`. PX4 gửi từ instance này đến UDP 14600 của proxy. |
 | Proxy → Gateway trực tiếp | UDP | 14550 tại gateway | Chế độ một gateway có sẵn. |
-| QGC/TCP client → Gateway trực tiếp | TCP | 5760 tại gateway | Chế độ một gateway. Trong kiến trúc A/B, client kết nối TCP 5760 của central. |
-| Trình duyệt → Node-RED | HTTP qua TCP | 1880 tại Node-RED | Cổng mặc định để mở editor và dashboard. Dữ liệu JSON từ proxy đi vào cổng UDP 9871. |
+| QGC/TCP client → Gateway trực tiếp | TCP | 5760 tại gateway | Chế độ một gateway. Với ba gateway, client kết nối TCP 5760 của central. |
+| Trình duyệt → Node-RED | HTTP qua TCP | 1880 tại Node-RED | Cổng mặc định để mở editor và dashboard. |
 
 Khi gateway trực tiếp và central cùng chạy trên một máy, mỗi chương trình cần một cổng TCP lắng nghe riêng nếu chúng bind cùng địa chỉ.
 
 ## Cách hệ thống vận hành
 
 1. **Nhận vị trí.** PX4 gửi telemetry tới proxy. Proxy đọc `LOCAL_POSITION_NED`, theo dõi tuổi mẫu theo SYSID và chuyển vị trí sang tọa độ world Gazebo để so sánh với tâm các vùng phủ.
-2. **Xác định đường khả dụng.** Proxy tính khoảng cách ngang tới A và B. Mỗi vùng có bán kính 40 m. Gate áp dụng hai chiều cho từng đường proxy ↔ gateway. PX4 vẫn cập nhật vị trí cho proxy khi UAV ra ngoài cả hai vùng.
+2. **Xác định đường khả dụng.** Proxy tính khoảng cách ngang tới A, B và C. Mỗi vùng có bán kính 40 m. Gate áp dụng hai chiều cho từng đường proxy ↔ gateway. PX4 vẫn cập nhật vị trí cho proxy khi UAV ra ngoài các vùng phủ.
 3. **Đo chất lượng.** Proxy tính RSSI mô phỏng theo khoảng cách 3D tới anten, đồng thời gửi probe qua các đường khả dụng. Gateway phản hồi probe để proxy tính RTT và số probe hết hạn.
 4. **Truyền telemetry và lệnh.** Telemetry đi từ PX4 qua proxy, gateway đang phục vụ và central tới các client. Ở chiều ngược lại, central kiểm tra quyền, tra SYSID đích và chuyển lệnh qua tuyến đã xác nhận. Phản hồi MAVLink của PX4 đi trở lại client qua hệ thống.
-5. **Chuyển gateway.** Trong vùng giao nhau, A và B có thể cùng khả dụng. Central chọn đường dựa trên độ mới của báo cáo, chất lượng đường và các ngưỡng chống chuyển qua lại. Proxy thực thi và xác nhận đường mới để central cập nhật bảng tuyến. Nếu đường hiện tại mất, central có thể phối hợp chuyển qua đường ứng viên còn khả dụng.
-6. **Giám sát.** Node-RED nhận dữ liệu quan sát riêng. Giao diện hiển thị **vùng UAV đang ở** và **gateway đang phục vụ** thành hai thông tin riêng, cùng các sự kiện như mất đường, phục hồi và chuyển A → B.
+5. **Chuyển gateway.** Nhiều gateway có thể cùng khả dụng trong vùng giao nhau. Với cấu hình hiện tại, Proxy chọn theo RSSI và gửi xác nhận để Central cập nhật tuyến. Central chạy ở chế độ `manual` theo `central.json`.
+6. **Giám sát.** Proxy ghi tọa độ NED, tọa độ world và trạng thái các đường ra terminal. Có thể kiểm tra vị trí trên dashboard bằng mẫu JSON tổng hợp.
 
 ### Mô hình vùng phủ và chất lượng đường
 
@@ -67,15 +68,141 @@ Khi gateway trực tiếp và central cùng chạy trên một máy, mỗi chư�
 | --- | --- | ---: | ---: |
 | A | (0, 0) | 3,6 | 40 |
 | B | (60, 0) | 3,6 | 40 |
+| C | (30, −51,96152423) | 3,6 | 40 |
 
 - **Vùng phủ.** Một đường nằm trong vùng khi khoảng cách ngang từ UAV tới tâm trạm nhỏ hơn hoặc bằng 40 m.
 - **RSSI mô phỏng.** Mô hình log-distance dùng khoảng cách 3D tới anten và các tham số suy hao. RSSI là dữ liệu đầu vào cho khảo sát chất lượng đường.
 - **RTT.** Proxy lấy hiệu thời điểm nhận phản hồi và thời điểm gửi probe trên cùng đồng hồ monotonic. RTT này đại diện cho đường proxy ↔ gateway.
 - **Chống chuyển qua lại.** Hysteresis yêu cầu ứng viên tốt hơn đường hiện tại một mức đủ lớn. Time-to-trigger yêu cầu điều kiện đó duy trì một khoảng thời gian. Khoảng giữ tuyến sau chuyển giúp hạn chế dao động khi UAV ở vùng giao nhau.
 
+## Tiến độ và nghiệm thu
+
+Đề tài nghiên cứu phân hệ truyền thông và quản lý kết nối đa Gateway trong hệ thống quan trắc môi trường diện rộng bằng UAV. Phạm vi hiện tại là mô phỏng PX4 SITL/Gazebo. Thực nghiệm dùng A/B/C; danh sách Gateway của đường truyền có thể cấu hình. MDP v1.1 hiện dùng không gian trạng thái cho ba Gateway.
+
+| Giai đoạn | Đã làm và đã kiểm chứng | Còn lại |
+| --- | --- | --- |
+| 1 · Tích hợp hệ thống | Ba Gateway cùng chạy, tọa độ NED → Gazebo, QGC nhận telemetry qua TCP Central trong lượt SITL đã ghi. | Đối chiếu ACK ở PX4 khi đánh giá từng lệnh. [Nghiệm thu GĐ1](docs/STAGE_01_REPORT.md) |
+| 2 · Công thức v1.1 | Chốt vùng phủ, RSSI tổng hợp, RT/STN, chất lượng đường và mô hình SAW/MDP. Các báo cáo sau dẫn theo số phương trình v1.1. | Hiệu chuẩn tham số nghiên cứu bằng dữ liệu có căn cứ. [Đối chiếu công thức với mã](docs/PROJECT_TECHNICAL_AUDIT.md) |
+| 3 · Proxy | Theo dõi vị trí, vùng phủ, mô phỏng RSSI, RT/STN, probe và CSV. Qua unit và loopback. | Thu thêm lượt bay với che khuất trong vùng phủ. [Nghiệm thu GĐ3](docs/STAGE_03_REPORT.md) · [Rà soát LoS/NLoS](docs/STAGE_03_LOS_NLOS_REVIEW.md) |
+| 4 · Gateway | Đo hàng đợi lệnh $q/Q$, độ trễ gửi và đối chiếu CSV tại Central. Đã thử 1, 3 và 4 Gateway ở loopback. | Đo biến động hàng đợi trong SITL và thử dừng Gateway đang phục vụ. [Nghiệm thu GĐ4](docs/STAGE_04_REPORT.md) · [Nghiệm thu bổ sung GĐ3–4](docs/STAGE_03_04_ACCEPTANCE.md) |
+| 5 · Central và thuật toán | RSSI và SAW + Hysteresis + TTT làm đối chứng. Có pipeline MDP ngoại tuyến và policy kiểm thử trên dữ liệu có nhãn. | Log thụ động có 0 chuyển tiếp đủ điều kiện. Policy nghiên cứu còn cần quan sát có nhãn hành động và căn cứ cho chi phí, gamma. [Nghiệm thu GĐ5](docs/STAGE_05_REPORT.md) |
+| 5.5 · Rà soát trước dashboard | Replay LoS/NLoS động theo map và nhánh nhãn cố định. Có công cụ phân tích PLR, throughput, RTT/P95, gap, handover, ping-pong và CPU/RAM. Gateway 13/13, Proxy 5/5 qua Wine, MDP 6/6 và bộ ngoại tuyến 6/6 đạt. | ULog/CSV lịch sử chưa gặp NLoS trong vòng phủ. Cần lượt SITL có che khuất trong phủ, trace đầu cuối và thử lỗi tiến trình đang phục vụ. [Nghiệm thu GĐ5.5](docs/STAGE_05_5_REPORT.md) |
+| 6 · Dashboard | Có flow và giao diện mẫu Node-RED. | Tích hợp nguồn dữ liệu trực tiếp và phân biệt metric thiếu/quá hạn, tuyến yêu cầu và tuyến đã xác nhận. |
+| 7 · Thực nghiệm | Có kế hoạch tách dữ liệu xây dựng mô hình và đánh giá, phân tích thống kê và độ nhạy. | Thu pilot, đánh giá các phương pháp trong cùng điều kiện và báo độ bất định. [Chuẩn bị nghiên cứu](docs/RESEARCH_READINESS_REPORT.md) · [Phương pháp thực nghiệm](docs/research/05_EXPERIMENTAL_METHODOLOGY.md) |
+
+## Chạy cấu hình ba gateway
+
+Theo thứ tự, chạy PX4/Gazebo, mở năm terminal cho Central, A, B, C và Proxy, thêm luồng MAVLink trong console PX4, rồi kết nối QGroundControl. Các lệnh tiến trình PBL3 chạy từ thư mục gốc repo. Mỗi Gateway dùng cùng một `gateway.exe` với file cấu hình riêng.
+
+### 1. Build và chạy trên Ubuntu
+
+Cần Git, MinGW-w64 x86-64, Wine và PX4-Autopilot đã thiết lập Gazebo. Ví dụ dùng đường dẫn `~/pbl3-project` và `~/PX4-Autopilot`. [Cài môi trường PX4 trên Ubuntu](https://docs.px4.io/main/en/dev_setup/dev_env_linux_ubuntu.html)
+
+```bash
+sudo apt update
+sudo apt install git g++-mingw-w64-x86-64-posix wine python3
+git clone --recurse-submodules https://github.com/Duy-OC/pbl3-project.git ~/pbl3-project
+cd ~/pbl3-project
+git submodule update --init --recursive
+mkdir -p bin
+x86_64-w64-mingw32-g++-posix -std=c++17 -O2 -iquote src/common -static src/central/central.cpp -o bin/central.exe -lws2_32
+x86_64-w64-mingw32-g++-posix -std=c++17 -O2 -iquote src/common -static src/gateway/gateway.cpp -o bin/gateway.exe -lws2_32
+x86_64-w64-mingw32-g++-posix -std=c++17 -O2 -static src/proxy/udp_proxy.cpp -o bin/udp_proxy.exe -lws2_32
+```
+
+Nếu repo đã có, bắt đầu từ dòng `cd` sau khi cập nhật nhánh. Các lệnh sau dùng `wine`. Có thể dùng `wine64` nếu đó là tên lệnh trên máy.
+
+Mở một terminal Linux cho PX4 và Gazebo. Lệnh `make` khởi động cả hai. Nếu đã có phiên Gazebo mở từ trước, dừng phiên đó trước khi chạy lệnh.
+
+```bash
+cd ~/PX4-Autopilot
+cp ~/pbl3-project/simulation/worlds/map_PBL3.sdf Tools/simulation/gz/worlds/map_PBL3.sdf
+QT_QPA_PLATFORM=xcb PX4_GZ_WORLD=map_PBL3 PX4_GZ_MODEL_POSE="0,0,1,0,0,0" make px4_sitl gz_x500
+```
+
+Nếu bản SDF bên PX4 đã được chỉnh riêng, lưu bản đó trước khi chép map từ repo. Nếu đã mở Gazebo riêng, xem cách gắn PX4 vào world đang chạy trong tài liệu Proxy. [PX4 Gazebo](https://docs.px4.io/main/en/sim_gazebo_gz/) · [Khởi động Gazebo và PX4 riêng](docs/udp_proxy.md#chạy-world-map_pbl3)
+
+Mở năm terminal mới. Mỗi terminal chạy `cd ~/pbl3-project` rồi chạy một dòng sau, theo thứ tự.
+
+```bash
+wine bin/central.exe --config config/central.json
+wine bin/gateway.exe --config config/gateways/gateway_a.json
+wine bin/gateway.exe --config config/gateways/gateway_b.json
+wine bin/gateway.exe --config config/gateways/gateway_c.json
+wine bin/udp_proxy.exe --config config/proxy.json --gateway A
+```
+
+### 2. Build và chạy trên Windows
+
+Cài Git và MinGW-w64 x86-64, đưa thư mục chứa `g++.exe` vào PATH, rồi mở PowerShell mới. PX4 và Gazebo chạy trong Ubuntu WSL2 theo hướng dẫn PX4, còn các chương trình PBL3 và QGroundControl chạy trên Windows. [Môi trường PX4 trên WSL2](https://docs.px4.io/main/en/dev_setup/dev_env_windows_wsl) · [Bộ công cụ MinGW-w64 của MSYS2](https://www.msys2.org/docs/environments/)
+
+```powershell
+Set-Location $HOME
+git clone --recurse-submodules https://github.com/Duy-OC/pbl3-project.git
+Set-Location "$HOME\pbl3-project"
+git submodule update --init --recursive
+g++ --version
+.\build.bat
+.\scripts\build_udp_proxy.bat
+```
+
+Trong Ubuntu WSL2, dùng các lệnh ở phần khởi động PX4/Gazebo trên Ubuntu. Nếu repo PBL3 chỉ có ở Windows, thay đường dẫn nguồn của lệnh `cp` bằng đường dẫn dưới `/mnt/c/Users/…/pbl3-project/` tương ứng.
+
+Mở năm tab PowerShell. Trong mỗi tab, chạy `Set-Location "$HOME\pbl3-project"` rồi chạy một dòng sau.
+
+```powershell
+.\bin\central.exe --config .\config\central.json
+.\bin\gateway.exe --config .\config\gateways\gateway_a.json
+.\bin\gateway.exe --config .\config\gateways\gateway_b.json
+.\bin\gateway.exe --config .\config\gateways\gateway_c.json
+.\bin\udp_proxy.exe --config .\config\proxy.json --gateway A
+```
+
+`--gateway A` đặt Gateway ban đầu. Proxy theo dõi cả A/B/C. Ba Gateway và Central dùng loopback trên Windows. Bước bên dưới chỉ thay IP đích của luồng PX4 nếu đi từ WSL2 sang Windows qua NAT.
+
+### 3. Nối PX4 tới Proxy
+
+Trong console `pxh>`, chạy `mavlink status`. Nếu chưa có instance gửi tới UDP `14600` của Proxy và cổng nguồn `14611` còn trống, chạy lệnh sau khi PX4 và Proxy dùng cùng mạng loopback. Lệnh này áp dụng cho Ubuntu cùng máy và WSL2 ở chế độ mirrored có thể truy cập Windows qua `127.0.0.1`.
+
+```text
+mavlink start -u 14611 -o 14600 -t 127.0.0.1 -m onboard
+```
+
+Với **WSL2 NAT** và Proxy chạy trên Windows, tìm IP Windows trong terminal Ubuntu WSL2 bằng `ip route show default`. Lấy IP sau `via`, thay cho `127.0.0.1` ở tham số `-t`. Với container mạng riêng, dùng IP của máy Proxy mà container có thể truy cập. Nếu Windows Firewall chặn luồng, cho phép UDP `14600` vào Proxy từ địa chỉ WSL2. [Cách định tuyến WSL2 NAT và mirrored](https://learn.microsoft.com/windows/wsl/networking)
+
+Kiểm tra lại `mavlink status` và chờ Proxy hiện endpoint PX4. Nếu Proxy vẫn `NO_POSITION`, kiểm tra `listener vehicle_local_position` ở PX4. Khi `xy_valid` và `z_valid` đã đúng nhưng chưa thấy bản tin vị trí trên instance, yêu cầu stream ở đúng cổng nguồn.
+
+```text
+mavlink stream -u 14611 -s LOCAL_POSITION_NED -r 5
+```
+
+### 4. Kết nối QGroundControl qua Central
+
+Đường truyền cần kiểm thử là **QGC ↔ TCP Central ↔ Gateway đang phục vụ ↔ Proxy ↔ PX4**. QGC trên cùng máy với Central dùng TCP `127.0.0.1:5760`. Proxy nhận UDP `14600` từ PX4.
+
+1. Mở **Application Settings → General**. Trong QGC 4.3, cuộn tới **AutoConnect to the following devices** và bỏ chọn riêng **UDP**. Nếu QGC đã bắt kết nối UDP trực tiếp từ PX4, khởi động lại QGC sau khi lưu. Ở QGC mới, tùy chọn UDP có thể nằm trong **Comm Links**.
+2. Vào **Application Settings → Comm Links → Add**. Điền **Name** là `PBL3 Central`, **Type** là `TCP`, **Server Address** là `127.0.0.1` và **Port** là `5760`. Nếu QGC ở máy khác, dùng IP máy chạy Central. Có thể để **Automatically Connect on Start** tắt khi kiểm thử từng bước.
+3. Bấm **OK**, chọn dòng **PBL3 Central** trong danh sách rồi bấm **Connect**. Khi đã kết nối và cần nối lại, chọn dòng đó, bấm **Disconnect** rồi **Connect**.
+4. Quay lại **Fly**. Dùng monitor trạng thái bên dưới để xác nhận telemetry đi qua Central.
+
+Hướng dẫn giao diện chính thức theo phiên bản. [QGC 4.3 General](https://docs.qgroundcontrol.com/Stable_V4.3/en/qgc-user-guide/settings_view/general.html) · [QGC Comm Links](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/settings_view/comm_links.html)
+
+### 5. Xác nhận hệ thống đã lên
+
+| Nơi kiểm tra | Dấu hiệu lúc X500 ở gần điểm spawn trong A |
+| --- | --- |
+| Central | A/B/C đều hiện UP. Sau khi có telemetry có `route[1]=A`. Khi QGC vào, hiện `clients=1` và bộ đếm chuyển telemetry tăng. |
+| Proxy | Vị trí `VALID`, A `IN_RANGE`, Gateway đang phục vụ là A và `GW fwd` tăng. B/C thường ngoài vùng ở điểm spawn. |
+| QGroundControl | Thấy X500 và telemetry cập nhật. Nếu QGC đã hiện xe mà Central vẫn `clients=0`, kiểm tra lại liên kết tự động và cấu hình TCP. |
+| Gazebo | Đúng world `map_PBL3`, có X500. Nếu PX4 thiếu cảm biến và vị trí vắng, kiểm tra world và phiên PX4/Gazebo. |
+
+Thử mất phủ bằng cách cho X500 đến gần tọa độ Gazebo `(X=0, Y=+50 m)` trong SITL. Proxy vẫn cập nhật vị trí, cả ba Gateway chuyển `OUT_OF_RANGE` và `GW drop` tăng. Quan sát Gazebo để theo dõi mô phỏng trong đoạn QGC thiếu telemetry. [Kịch bản GĐ1](docs/STAGE_01_REPORT.md)
+
+Các bảng trạng thái cập nhật tại chỗ. Dùng `Ctrl+C` để dừng từng tiến trình. CSV từng lượt nằm trong `out/proxy_metrics/`, `out/gateway_metrics/` và `out/central_metrics/`. `bin/` và `out/` được tạo cục bộ. Node-RED là phần giám sát tùy chọn. Nếu cần xem ba vòng phủ trên bản đồ QGC, có thể dùng tile ảnh cục bộ. [Ba vòng phủ trên QGroundControl](docs/udp_proxy.md#xem-vùng-phủ-trên-qgroundcontrol)
+
 ## Cấu trúc thư mục
 
-Cây dưới đây mô tả thiết kế đầy đủ của hệ thống theo các thành phần A/B.
+Cây dưới đây mô tả các thành phần chính.
 
 ```text
 PBL3project/
@@ -84,13 +211,14 @@ PBL3project/
 │
 ├── bin/
 │   ├── udp_proxy.exe                     # Chạy proxy UAV
-│   ├── gateway.exe                       # Chạy một phiên gateway A hoặc B
+│   ├── gateway.exe                       # Chạy một phiên gateway A, B hoặc C
 │   ├── central.exe                       # Chạy trung tâm định tuyến và handover
 │   └── tcpclient.exe                     # Chạy client TCP trên terminal
 │
 ├── src/
 │   ├── common/
 │   │   ├── config.h                      # Kiểu và thông số cấu hình dùng chung
+│   │   ├── config_json.h                 # Bộ đọc JSON dùng chung
 │   │   ├── network.h                     # Hàm hỗ trợ socket Winsock
 │   │   ├── mavlink_codec.h               # Giải mã và kiểm tra khung MAVLink
 │   │   ├── sequence_tracker.h            # Theo dõi số thứ tự và khung thiếu
@@ -102,7 +230,7 @@ PBL3project/
 │   │   ├── udp_proxy.cpp                 # Điều phối vòng nhận/gửi, chuyển tiếp MAVLink hai chiều, gọi các module vị trí, vùng phủ, probe, handover và xuất dữ liệu quan sát
 │   │   ├── position_tracker.h            # Lưu mẫu vị trí và vận tốc mới nhất theo UAV, tính tuổi mẫu và nhận diện dữ liệu quá hạn
 │   │   ├── coordinate_transform.h        # Chuyển vị trí PX4 sang tọa độ world Gazebo để dùng chung hệ với các trạm
-│   │   ├── coverage_model.h              # Tính khoảng cách ngang, xác định UAV trong A, B, vùng giao nhau hoặc ngoài cả hai
+│   │   ├── coverage_model.h              # Tính khoảng cách và đánh giá từng vùng phủ
 │   │   ├── coverage_gate.h               # Áp dụng quy tắc cho phép hoặc chặn telemetry, lệnh và probe trên từng đường
 │   │   ├── rssi_model.h                  # Ước lượng RSSI mô phỏng riêng cho từng gateway
 │   │   ├── link_monitor.h                # Đo RTT, phát hiện timeout và tổng hợp chất lượng theo từng đường
@@ -128,16 +256,17 @@ PBL3project/
 │       └── tcpclient.cpp                 # Nhận và hiển thị telemetry qua TCP
 │
 ├── config/
-│   ├── proxy.json                        # Endpoint PX4, gateway và Node-RED
+│   ├── proxy.json                        # Endpoint PX4 và gateway
 │   ├── central.json                      # Cổng central, quyền và chính sách handover
 │   ├── zones.json                        # Tâm trạm, cao độ và bán kính vùng
 │   └── gateways/
 │       ├── gateway_a.json                # Định danh và endpoint của A
-│       └── gateway_b.json                # Định danh và endpoint của B
+│       ├── gateway_b.json                # Định danh và endpoint của B
+│       └── gateway_c.json                # Định danh và endpoint của C
 │
 ├── simulation/
 │   └── worlds/
-│       └── gateway_2zones_40m.sdf        # World Gazebo với hai vùng 40 m
+│       └── map_PBL3.sdf                 # World Giai đoạn 1 với ba vùng 40 m
 │
 ├── dashboard/
 │   └── node-red/
@@ -146,9 +275,7 @@ PBL3project/
 │
 ├── scripts/
 │   ├── build_udp_proxy.bat               # Biên dịch proxy
-│   ├── run_px4.sh                        # Khởi chạy PX4 cùng world Gazebo
-│   ├── start_ground.ps1                  # Khởi chạy các tiến trình mặt đất
-│   └── stop_ground.ps1                   # Dừng các tiến trình mặt đất
+│   └── calibrate_proxy_position.py       # Tính phép đổi NED sang world từ mẫu đối chiếu
 │
 ├── logs/
 ├── tools/
@@ -166,7 +293,7 @@ PBL3project/
 | `udp_proxy.cpp` | Datagram UDP từ PX4 và gateway, trạng thái đường | Điều phối vòng nhận/gửi, chuyển tiếp MAVLink hai chiều, gọi các module vị trí, vùng phủ, probe, handover và xuất dữ liệu quan sát. |
 | `position_tracker.h` | `LOCAL_POSITION_NED`, SYSID, thời điểm nhận | Lưu mẫu vị trí và vận tốc mới nhất theo UAV, tính tuổi mẫu và nhận diện dữ liệu quá hạn. |
 | `coordinate_transform.h` | Tọa độ NED, hướng trục và độ lệch gốc | Chuyển vị trí PX4 sang tọa độ world Gazebo để dùng chung hệ với các trạm. |
-| `coverage_model.h` | Tọa độ world, tâm và bán kính vùng | Tính khoảng cách ngang, xác định UAV trong A, B, vùng giao nhau hoặc ngoài cả hai. |
+| `coverage_model.h` | Tọa độ world, tâm và bán kính vùng | Tính khoảng cách ngang và trạng thái trong hoặc ngoài vùng của từng gateway. |
 | `coverage_gate.h` | Kết quả vùng, gateway, chiều và loại gói | Áp dụng quy tắc cho phép hoặc chặn telemetry, lệnh và probe trên từng đường. |
 | `rssi_model.h` | Khoảng cách 3D tới anten, tham số suy hao | Ước lượng RSSI mô phỏng riêng cho từng gateway. |
 | `link_monitor.h` | Probe đang chờ, phản hồi và thời hạn | Đo RTT, phát hiện timeout và tổng hợp chất lượng theo từng đường. |
@@ -190,7 +317,7 @@ PBL3project/
 | `src/common/` | Dùng chung kiểu cấu hình, xử lý socket, parser MAVLink, sequence, thời gian, QoS và định dạng gói nội bộ. |
 | `src/gateway/` | Nhận/chuyển tiếp MAVLink, quản lý đầu cuối UAV hoặc proxy, trả lời probe, giao tiếp với central và ghi thống kê. `client_manager.h` hỗ trợ luồng dùng gateway trực tiếp. |
 | `src/client/` | TCP client theo dõi telemetry trên terminal. |
-| `config/` | Mô tả endpoint proxy, central, gateway A/B và hình học vùng phủ. |
+| `config/` | Mô tả endpoint Proxy, Central, Gateway A/B/C và hình học vùng phủ. |
 | `simulation/` và `dashboard/` | Chứa world Gazebo, flow Node-RED và giao diện giám sát. |
 | `scripts/`, `tools/`, `tests/` | Hỗ trợ build, vận hành, khảo sát và kiểm tra chức năng. |
 | `logs/` và `docs/ketqua/` | Lưu log vận hành và kết quả khảo sát. |

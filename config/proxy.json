@@ -10,12 +10,20 @@
     {
       "id": "A",
       "address": "127.0.0.1",
-      "port": 14560
+      "port": 14560,
+      "synthetic_channel": "los"
     },
     {
       "id": "B",
       "address": "127.0.0.1",
-      "port": 14561
+      "port": 14561,
+      "synthetic_channel": "los"
+    },
+    {
+      "id": "C",
+      "address": "127.0.0.1",
+      "port": 14562,
+      "synthetic_channel": "los"
     }
   ],
   "position": {
@@ -26,7 +34,7 @@
       "type": "configured_ned_to_world",
       "world_origin_of_ned_m": [
         -0.0017770000000000008,
-        -10.0271,
+        0,
         -0.044
       ],
       "world_yaw_of_ned_rad": 1.5707963267948966,
@@ -63,6 +71,7 @@
   },
   "logging": {
     "level": "info",
-    "directory": "../logs/proxy"
+    "directory": "../logs/proxy",
+    "metrics_directory": "../out/proxy_metrics"
   }
 }

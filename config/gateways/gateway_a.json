@@ -27,6 +27,7 @@
   },
 
   "logging": {
+    "metrics_directory": "../../out/gateway_metrics",
     "level": "info",
     "directory": "../../logs/gateway_a"
   }

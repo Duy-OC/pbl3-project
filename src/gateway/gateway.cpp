@@ -1,9 +1,12 @@
 #include "network.h"
+#include "../common/console_status.h"
 #include "config.h"
+#include "config_json.h"
 #include "mavlink_codec.h"
 #include "uav_manager.h"
 #include "client_manager.h"
 #include "statistics.h"
+#include "../common/gateway_load_csv.h"
 #include "central_link.h"
 #include "probe_handler.h"
 #include <cmath>
@@ -18,9 +21,23 @@
 #include <cstdlib>
 #include <cerrno>
 #include <cctype>
+#include <filesystem>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <set>
+
+namespace
+{
+    volatile LONG stopping = 0;
+
+    BOOL WINAPI onControl(DWORD event)
+    {
+        if (event != CTRL_C_EVENT && event != CTRL_BREAK_EVENT) return FALSE;
+        InterlockedExchange(&stopping, 1);
+        return TRUE;
+    }
+}
 
 struct RunOptions
 {
@@ -43,8 +60,13 @@ struct RunOptions
     bool centralMode = false;
     std::string gatewayId = "A";
 #endif
+    std::string udpAddress = "0.0.0.0";
     std::string centralIp = "127.0.0.1";
     unsigned short centralPort = 14700;
+    int centralHeartbeatMs = 1000;
+    int centralTimeoutMs = 3000;
+    bool probeEnabled = true;
+    std::filesystem::path metricsDirectory;
     std::string runId;
     std::uint64_t testHoldUdpMs = 0;
     bool testSendtoInvalidAddrlenOnce = false;
@@ -60,13 +82,58 @@ static std::string safeName(const std::string &value)
     return value;
 }
 
+static void loadConfig(RunOptions &options, const char *path)
+{
+    using config_json::integer;
+    using config_json::setting;
+    const auto config = config_json::readFile(path);
+    const auto &proxy = config.get("proxy_transport");
+    const auto &central = config.get("central");
+    if (setting(proxy, "protocol", std::string("udp")) != "udp" ||
+        setting(central, "protocol", std::string("udp")) != "udp")
+    {
+        throw std::runtime_error("Gateway requires UDP for Proxy and Central");
+    }
+
+    options.gatewayId = safeName(setting(config, "gateway_id", std::string{}));
+    options.udpAddress = setting(proxy, "listen_address", options.udpAddress);
+    options.udpPort = integer(proxy, "listen_port", 0, 1, 65535);
+    options.centralIp = setting(central, "address", options.centralIp);
+    options.centralPort = integer(central, "port", 0, 1, 65535);
+    if (options.udpPort == 0 || options.centralPort == 0)
+    {
+        throw std::runtime_error("Gateway config requires proxy_transport.listen_port and central.port");
+    }
+    options.centralHeartbeatMs = integer(central, "heartbeat_interval_ms", options.centralHeartbeatMs, 1, 600000);
+    options.centralTimeoutMs = integer(central, "timeout_ms", options.centralTimeoutMs, 1, 600000);
+    const auto &probe = config.get("probe");
+    if (!probe.empty())
+    {
+        options.probeEnabled = setting(probe, "enabled", options.probeEnabled);
+    }
+    const auto &logging = config.get("logging");
+    if (!logging.empty())
+    {
+        const auto directory = setting(logging, "metrics_directory", std::string{});
+        if (!directory.empty())
+            options.metricsDirectory = std::filesystem::path(path).parent_path() / directory;
+    }
+    options.centralMode = true;
+}
+
 static RunOptions parseOptions(int argc, char **argv)
 {
     RunOptions options;
     options.runId = std::to_string(
         std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::system_clock::now().time_since_epoch()).count());
-    for (int i = 1; i < argc; i += 2)
+    const bool hasConfig = argc > 1 && std::string(argv[1]) == "--config";
+    if (hasConfig)
+    {
+        if (argc < 3) throw std::runtime_error("--config requires a JSON file");
+        loadConfig(options, argv[2]);
+    }
+    for (int i = hasConfig ? 3 : 1; i < argc; i += 2)
     {
         if (i + 1 >= argc)
             throw std::invalid_argument("Thieu gia tri cho tham so");
@@ -120,6 +187,8 @@ static RunOptions parseOptions(int argc, char **argv)
             else throw std::invalid_argument("Tham so khong biet: " + key);
         }
     }
+    if (!EnvelopeCodec::validGatewayId(options.gatewayId))
+        throw std::invalid_argument("Gateway ID must fit in 1 to 4 bytes");
     return options;
 }
 
@@ -129,6 +198,7 @@ struct UdpFrame
     int target;
     unsigned int generation;
     TimePoint queuedAt{};
+    bool isCommand = false;
 
     sockaddr_in destination;
     std::string data;
@@ -157,7 +227,7 @@ private:
     void handleText(Client &client, const std::string &line);
     void sendCommand(int sysid, unsigned int owner, uint16_t command, float param1, float param7, unsigned int attempt);
     std::string detail(TimePoint now) const;
-    void maintenance();
+    void maintenance(ConsoleStatus &console);
 
     bool routeClientFrame(
         const Client &client,
@@ -170,6 +240,12 @@ private:
 
     void purgeUavQueue(int sysid);
     void purgeClientQueue(SOCKET owner);
+    void enqueueUdp(UdpFrame frame);
+    void popUdp();
+    std::size_t queuedUdp(bool command) const;
+    template <class Predicate>
+    std::size_t cancelUdp(Predicate shouldCancel);
+    void reportLoad(TimePoint now);
 
     SOCKET udp_ = INVALID_SOCKET;
     SOCKET listener_ = INVALID_SOCKET;
@@ -201,9 +277,24 @@ private:
 
     std::map<SourceKey, UdpSource> sources_;
     std::deque<UdpFrame> outgoingUdp_;
+    std::size_t queuedCommands_ = 0;
+    std::uint64_t sentCommandSamples_ = 0;
+    double totalQueueDelayMs_ = 0;
+    double totalDispatchProcessingMs_ = 0;
+    TimePoint nextLoadSample_ = TimePoint::min();
+    const TimePoint loadStarted_ = Clock::now();
+    std::optional<GatewayLoadCsv> loadCsv_;
     bool testSendtoInjected_ = false;
     CentralLink centralLink_;
     ProbeHandler probeHandler_;
+    struct ProxyRoute
+    {
+        sockaddr_in endpoint{};
+        std::uint64_t epoch = 0;
+        std::uint32_t sequence = 0;
+        TimePoint seen{};
+    };
+    std::map<std::uint8_t, ProxyRoute> proxyRoutes_;
 };
 
 Gateway::~Gateway()
@@ -216,7 +307,8 @@ bool Gateway::openSockets()
 {
     udp_ = Network::createBoundSocket(
         SOCK_DGRAM,
-        options_.udpPort);
+        options_.udpPort,
+        options_.udpAddress.c_str());
 
     if (udp_ == INVALID_SOCKET)
     {
@@ -224,6 +316,7 @@ bool Gateway::openSockets()
     }
 
     probeHandler_.setGatewayId(options_.gatewayId);
+    probeHandler_.setEnabled(options_.probeEnabled);
 
     if (options_.centralMode)
     {
@@ -232,6 +325,8 @@ bool Gateway::openSockets()
         cfg.gatewayId = options_.gatewayId;
         cfg.centralIp = options_.centralIp;
         cfg.centralPort = options_.centralPort;
+        cfg.heartbeatIntervalMs = options_.centralHeartbeatMs;
+        cfg.timeoutMs = options_.centralTimeoutMs;
         if (!centralLink_.open(cfg, err))
         {
             std::cerr << "CentralLink loi: " << err << '\n';
@@ -265,10 +360,28 @@ int Gateway::run()
     if (!openSockets())
         return 1;
 
+    if (!options_.metricsDirectory.empty())
+    {
+        const auto timestamp = GatewayLoadCsv::unixTimeMs();
+        const auto path = options_.metricsDirectory /
+            ("gateway_metrics_" + options_.gatewayId + "_" + std::to_string(timestamp) +
+             "_" + std::to_string(GetCurrentProcessId()) + ".csv");
+        try
+        {
+            loadCsv_.emplace().open(path);
+            std::cout << "Gateway metrics CSV: " << path.string() << '\n';
+        }
+        catch (const std::exception &error)
+        {
+            loadCsv_.reset();
+            std::cerr << "Gateway metrics CSV: " << error.what() << '\n';
+        }
+    }
+
     std::cout
         << "=== PBL3 GATEWAY: HEADER MODULES ===\n"
         << "Gateway ID: " << options_.gatewayId << '\n'
-        << "UDP: 0.0.0.0:" << options_.udpPort << '\n';
+        << "UDP: " << options_.udpAddress << ":" << options_.udpPort << '\n';
     if (options_.centralMode)
     {
         std::cout << "Central UDP: " << options_.centralIp << ":" << options_.centralPort << '\n';
@@ -282,9 +395,10 @@ int Gateway::run()
         << "Heartbeat timeout: "
         << Config::HEARTBEAT_TIMEOUT_SECONDS << " giay\n\n";
 
-    while (true)
+    ConsoleStatus console;
+    while (InterlockedCompareExchange(&stopping, 0, 0) == 0)
     {
-        maintenance();
+        maintenance(console);
         if (options_.centralMode)
         {
             centralLink_.tick();
@@ -335,7 +449,7 @@ int Gateway::run()
             return 1;
         }
 
-        maintenance();
+        maintenance(console);
 
         if (!options_.centralMode)
         {
@@ -379,9 +493,10 @@ int Gateway::run()
             receiveUavData();
         }
     }
+    return 0;
 }
 
-void Gateway::maintenance()
+void Gateway::maintenance(ConsoleStatus &console)
 {
     TimePoint now = Clock::now();
 
@@ -392,7 +507,7 @@ void Gateway::maintenance()
         mavlink_msg_heartbeat_pack(255, MAV_COMP_ID_MISSIONPLANNER, &heartbeat,
                                    MAV_TYPE_GCS, MAV_AUTOPILOT_INVALID, 0, 0, MAV_STATE_ACTIVE);
         for (const auto &item : uavs_.all())
-            if (isOnline(item.second, now) && outgoingUdp_.size() < Config::MAX_UDP_PENDING)
+            if (isOnline(item.second, now) && queuedUdp(false) < Config::MAX_UDP_PENDING)
             {
                 UdpFrame frame{};
                 frame.owner = INVALID_SOCKET;
@@ -400,7 +515,7 @@ void Gateway::maintenance()
                 frame.generation = item.second.generation;
                 frame.destination = item.second.address;
                 frame.data = serialize(heartbeat);
-                outgoingUdp_.push_back(frame);
+                enqueueUdp(std::move(frame));
             }
     }
 
@@ -457,30 +572,96 @@ void Gateway::maintenance()
         }
     }
 
+    reportLoad(Clock::now());
     reporter_.printIfDue(
         stats_,
         uavs_.all(),
         clients_.size(),
         outgoingUdp_.size(),
-        now);
+        queuedCommands_,
+        now,
+        options_.gatewayId,
+        console);
 }
 
-void Gateway::purgeUavQueue(int sysid)
+std::size_t Gateway::queuedUdp(bool command) const
 {
-    std::size_t before = outgoingUdp_.size();
+    return command ? queuedCommands_ : outgoingUdp_.size() - queuedCommands_;
+}
 
+void Gateway::enqueueUdp(UdpFrame frame)
+{
+    if (frame.isCommand) frame.queuedAt = Clock::now();
+    outgoingUdp_.push_back(std::move(frame));
+    if (outgoingUdp_.back().isCommand) ++queuedCommands_;
+}
+
+void Gateway::popUdp()
+{
+    if (outgoingUdp_.front().isCommand) --queuedCommands_;
+    outgoingUdp_.pop_front();
+}
+
+template <class Predicate>
+std::size_t Gateway::cancelUdp(Predicate shouldCancel)
+{
+    const auto before = outgoingUdp_.size();
     outgoingUdp_.erase(
         std::remove_if(
             outgoingUdp_.begin(),
             outgoingUdp_.end(),
-            [sysid](const UdpFrame &frame)
+            [&](const UdpFrame &frame)
             {
-                return frame.target == sysid;
+                if (!shouldCancel(frame)) return false;
+                if (frame.isCommand) --queuedCommands_;
+                return true;
             }),
         outgoingUdp_.end());
-
     const std::size_t cancelled = before - outgoingUdp_.size();
     stats_.droppedUdpFrames += cancelled;
+    return cancelled;
+}
+
+void Gateway::reportLoad(TimePoint now)
+{
+    if (now < nextLoadSample_ || (!options_.centralMode && !loadCsv_)) return;
+    nextLoadSample_ = now + std::chrono::milliseconds(500);
+
+    EnvelopeCodec::GatewayLoadPayload sample;
+    sample.commandQueued = static_cast<std::uint32_t>(queuedCommands_);
+    sample.commandCapacity = Config::MAX_UDP_COMMAND_PENDING;
+    sample.sentCommandSamples = sentCommandSamples_;
+    sample.unixTimeMs = GatewayLoadCsv::unixTimeMs();
+    if (sentCommandSamples_ != 0)
+    {
+        sample.meanQueueDelayMs = static_cast<float>(totalQueueDelayMs_ / sentCommandSamples_);
+        sample.meanDispatchProcessingMs = static_cast<float>(totalDispatchProcessingMs_ / sentCommandSamples_);
+    }
+    GatewayLoadCsv::LogSample log;
+    log.elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - loadStarted_).count();
+    if (options_.centralMode)
+    {
+        EnvelopeCodec::Envelope env;
+        env.type = EnvelopeCodec::MessageType::GatewayLoadReport;
+        env.payload = EnvelopeCodec::encodeGatewayLoad(sample);
+        log.udpSent = centralLink_.sendEnvelope(env);
+        log.sessionId = env.sessionId;
+        log.sequence = env.sequence;
+    }
+    if (loadCsv_)
+    {
+        try { loadCsv_->write(options_.gatewayId, sample, log); }
+        catch (const std::exception &error)
+        {
+            loadCsv_.reset();
+            std::cerr << "Gateway metrics CSV stopped: " << error.what() << '\n';
+        }
+    }
+}
+
+void Gateway::purgeUavQueue(int sysid)
+{
+    const auto cancelled = cancelUdp([sysid](const UdpFrame &frame) { return frame.target == sysid; });
     if (cancelled != 0)
         std::cout << "QUEUE CANCEL: reason=route_offline sysid=" << sysid
                   << " count=" << cancelled << '\n';
@@ -491,20 +672,7 @@ void Gateway::purgeClientQueue(SOCKET owner)
     if (controller_ == owner) controller_ = INVALID_SOCKET;
     for (auto it = commands_.begin(); it != commands_.end();)
         if (it->second.owner == owner) it = commands_.erase(it); else ++it;
-    std::size_t before = outgoingUdp_.size();
-
-    outgoingUdp_.erase(
-        std::remove_if(
-            outgoingUdp_.begin(),
-            outgoingUdp_.end(),
-            [owner](const UdpFrame &frame)
-            {
-                return frame.owner == owner;
-            }),
-        outgoingUdp_.end());
-
-    const std::size_t cancelled = before - outgoingUdp_.size();
-    stats_.droppedUdpFrames += cancelled;
+    const auto cancelled = cancelUdp([owner](const UdpFrame &frame) { return frame.owner == owner; });
     if (cancelled != 0)
         std::cout << "QUEUE CANCEL: reason=client_disconnected count="
                   << cancelled << '\n';
@@ -639,7 +807,7 @@ void Gateway::sendCommand(int sysid, unsigned int, uint16_t command,
     auto found = commands_.find(sysid);
     const Uav *uav = uavs_.get(sysid);
     if (found == commands_.end() || !uav) return;
-    if (outgoingUdp_.size() >= Config::MAX_UDP_PENDING) return;
+    if (queuedCommands_ >= Config::MAX_UDP_COMMAND_PENDING) return;
 
     mavlink_message_t message{};
     mavlink_msg_command_long_pack(255, MAV_COMP_ID_MISSIONPLANNER, &message,
@@ -647,11 +815,12 @@ void Gateway::sendCommand(int sysid, unsigned int, uint16_t command,
         static_cast<uint8_t>(attempt - 1), param1, 0, 0, 0, 0, 0, param7);
     UdpFrame frame{};
     frame.owner = found->second.owner;
+    frame.isCommand = true;
     frame.target = sysid;
     frame.generation = uav->generation;
     frame.destination = uav->address;
     frame.data = serialize(message);
-    outgoingUdp_.push_back(frame);
+    enqueueUdp(std::move(frame));
     found->second.attempts = attempt;
     found->second.sentAt = Clock::now();
 }
@@ -841,13 +1010,15 @@ bool Gateway::routeClientFrame(
         }
     }
 
-    if (outgoingUdp_.size() + destinations.size() >
-        Config::MAX_UDP_PENDING)
+    const bool command = isCommand(message);
+    const auto pending = queuedUdp(command);
+    const auto capacity = command ? Config::MAX_UDP_COMMAND_PENDING : Config::MAX_UDP_PENDING;
+    if (pending + destinations.size() > capacity)
     {
         std::cout << "QUEUE FULL: client=" << client.id
-                  << " queued=" << outgoingUdp_.size()
+                  << " queued=" << pending
                   << " incoming=" << destinations.size()
-                  << " limit=" << Config::MAX_UDP_PENDING << '\n';
+                  << " limit=" << capacity << '\n';
 
         // ClientManager se ngat client nay
         return false;
@@ -861,15 +1032,16 @@ bool Gateway::routeClientFrame(
 
         UdpFrame frame;
         frame.owner = client.socket;
+        frame.isCommand = command;
         frame.target = sysid;
         frame.generation = uav.generation;
         frame.queuedAt = Clock::now();
         frame.destination = uav.address;
         frame.data = packet;
 
-        outgoingUdp_.push_back(frame);
+        enqueueUdp(std::move(frame));
 
-        if (isCommand(message))
+        if (command)
         {
             std::cout
                 << "ROUTE: Client #" << client.id
@@ -903,17 +1075,18 @@ void Gateway::sendPendingUdp()
     }
 
     const UdpFrame &frame = outgoingUdp_.front();
+    const auto started = Clock::now();
 
     bool valid = uavs_.routeValid(
         frame.target,
         frame.generation,
         frame.destination,
-        Clock::now());
+        started);
 
     if (!valid)
     {
         ++stats_.droppedUdpFrames;
-        outgoingUdp_.pop_front();
+        popUdp();
 
         return;
     }
@@ -950,13 +1123,20 @@ void Gateway::sendPendingUdp()
         sent == static_cast<int>(frame.data.size()))
     {
         ++stats_.udpTxFrames;
+        if (frame.isCommand)
+        {
+            using Milliseconds = std::chrono::duration<double, std::milli>;
+            totalQueueDelayMs_ += Milliseconds(started - frame.queuedAt).count();
+            totalDispatchProcessingMs_ += Milliseconds(Clock::now() - started).count();
+            ++sentCommandSamples_;
+        }
     }
     else
     {
         ++stats_.droppedUdpFrames;
     }
 
-    outgoingUdp_.pop_front();
+    popUdp();
 }
 
 void Gateway::receiveUavData()
@@ -998,10 +1178,33 @@ void Gateway::receiveUavData()
     if (options_.centralMode && EnvelopeCodec::isEnvelope(buffer, static_cast<std::size_t>(n)))
     {
         EnvelopeCodec::Envelope env;
-        if (EnvelopeCodec::decode(buffer, static_cast<std::size_t>(n), env) &&
-            (env.type == EnvelopeCodec::MessageType::LinkReport ||
-             env.type == EnvelopeCodec::MessageType::HandoverAck))
+        if (!EnvelopeCodec::decode(buffer, static_cast<std::size_t>(n), env)) return;
+        if (env.type == EnvelopeCodec::MessageType::ProxyMetricsReport)
         {
+            EnvelopeCodec::ProxyMetricsPayload report;
+            if (!env.sysid || env.gatewayId != options_.gatewayId ||
+                !EnvelopeCodec::decodeProxyMetrics(env.payload, report)) return;
+            auto &route = proxyRoutes_[env.sysid];
+            if (report.sourceEpoch < route.epoch ||
+                (report.sourceEpoch == route.epoch &&
+                 (env.sequence <= route.sequence || !Network::sameAddress(route.endpoint, sender)))) return;
+            route = {sender, report.sourceEpoch, env.sequence, Clock::now()};
+            centralLink_.sendEnvelope(env);
+        }
+        else if (env.type == EnvelopeCodec::MessageType::LinkReport ||
+                 env.type == EnvelopeCodec::MessageType::HandoverAck)
+        {
+            if (env.type == EnvelopeCodec::MessageType::HandoverAck)
+            {
+                EnvelopeCodec::HandoverPayload ack;
+                if (!EnvelopeCodec::decodeHandover(env.payload, ack)) return;
+                if (ack.centralEpoch)
+                {
+                    const auto route = proxyRoutes_.find(env.sysid);
+                    if (route == proxyRoutes_.end() || env.targetGatewayId != options_.gatewayId ||
+                        !Network::sameAddress(route->second.endpoint, sender)) return;
+                }
+            }
             centralLink_.sendEnvelope(env);
         }
         return;
@@ -1118,22 +1321,52 @@ void Gateway::receiveCentralData()
         if (env.type == EnvelopeCodec::MessageType::CommandForward && !env.payload.empty())
         {
             const Uav *uav = uavs_.get(env.sysid);
-            if (!uav || outgoingUdp_.size() >= Config::MAX_UDP_PENDING)
+            if (!uav) continue;
+            // Central forwards one validated MAVLink frame per envelope.
+            MavlinkParser parser;
+            bool command = false;
+            for (const auto byte : env.payload)
             {
+                if (parser.feed(byte) == MAVLINK_FRAMING_OK)
+                {
+                    command = isCommand(parser.message);
+                    break;
+                }
+            }
+            const auto capacity = command ? Config::MAX_UDP_COMMAND_PENDING : Config::MAX_UDP_PENDING;
+            if (queuedUdp(command) >= capacity)
+            {
+                ++stats_.droppedUdpFrames;
                 continue;
             }
             UdpFrame frame{};
             frame.owner = INVALID_SOCKET;
+            frame.isCommand = command;
             frame.target = env.sysid;
             frame.generation = uav->generation;
             frame.destination = uav->address;
             frame.data.assign(reinterpret_cast<const char *>(env.payload.data()), env.payload.size());
-            outgoingUdp_.push_back(std::move(frame));
+            enqueueUdp(std::move(frame));
         }
         else if (env.type == EnvelopeCodec::MessageType::HandoverRequest)
         {
+            EnvelopeCodec::HandoverPayload request;
+            if (!EnvelopeCodec::decodeHandover(env.payload, request)) continue;
+            if (request.centralEpoch)
+            {
+                const auto route = proxyRoutes_.find(env.sysid);
+                const auto proxyEpoch = (std::uint64_t{env.sessionId} << 32) | env.sequence;
+                if (env.targetGatewayId != options_.gatewayId || env.gatewayId != options_.gatewayId ||
+                    route == proxyRoutes_.end() || proxyEpoch != route->second.epoch ||
+                    Clock::now() - route->second.seen > std::chrono::milliseconds(options_.centralTimeoutMs)) continue;
+                const auto wire = EnvelopeCodec::encode(env);
+                const auto &destination = route->second.endpoint;
+                sendto(udp_, reinterpret_cast<const char *>(wire.data()), static_cast<int>(wire.size()), 0,
+                       reinterpret_cast<const sockaddr *>(&destination), sizeof(destination));
+                continue;
+            }
             const Uav *uav = uavs_.get(env.sysid);
-            if (!uav || outgoingUdp_.size() >= Config::MAX_UDP_PENDING)
+            if (!uav || queuedUdp(false) >= Config::MAX_UDP_PENDING)
             {
                 continue;
             }
@@ -1144,7 +1377,7 @@ void Gateway::receiveCentralData()
             frame.generation = uav->generation;
             frame.destination = uav->address;
             frame.data.assign(reinterpret_cast<const char *>(wire.data()), wire.size());
-            outgoingUdp_.push_back(std::move(frame));
+            enqueueUdp(std::move(frame));
         }
     }
 }
@@ -1157,7 +1390,7 @@ int main(int argc, char **argv)
     try { options = parseOptions(argc, argv); }
     catch (const std::exception &error)
     {
-        std::cerr << error.what() << "\nUsage: gateway.exe [--scenario NAME] "
+        std::cerr << error.what() << "\nUsage: gateway.exe [--config FILE] [--scenario NAME] "
                   << "[--udp-port PORT] [--tcp-port PORT] "
                   << "[--run-id ID] "
                   << "[--test-hold-udp-ms N] "
@@ -1180,5 +1413,12 @@ int main(int argc, char **argv)
     // dong socket truoc khi WSACleanup.
     Gateway gateway(options);
 
-    return gateway.run();
+    if (!SetConsoleCtrlHandler(onControl, TRUE))
+    {
+        std::cerr << "Cannot install Ctrl+C handler\n";
+        return 1;
+    }
+    const int result = gateway.run();
+    SetConsoleCtrlHandler(onControl, FALSE);
+    return result;
 }

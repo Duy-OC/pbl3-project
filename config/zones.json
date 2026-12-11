@@ -1,5 +1,5 @@
 {
-  "world_name": "gateway_2zones_40m",
+  "world_name": "map_PBL3",
 
   "coordinate_frame": {
     "name": "gazebo_world",
@@ -40,6 +40,19 @@
       "display": {
         "label": "Gateway B",
         "color": "#ff8800"
+      }
+    },
+    {
+      "id": "C",
+      "antenna_position_m": {
+        "x": 30.0,
+        "y": -51.96152423,
+        "z": 3.6
+      },
+      "coverage_radius_m": 40.0,
+      "display": {
+        "label": "Gateway C",
+        "color": "#a645ed"
       }
     }
   ]

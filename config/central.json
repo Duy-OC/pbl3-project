@@ -6,7 +6,7 @@
     "listen_address": "0.0.0.0",
     "listen_port": 14700,
     "gateway_timeout_ms": 3000,
-    "allowed_gateway_ids": ["A", "B"]
+    "allowed_gateway_ids": ["A", "B", "C"]
   },
 
   "clients": {
@@ -35,6 +35,10 @@
   "handover": {
     "mode": "manual",
     "initial_gateway": "A",
+    "saw": {
+      "hysteresis_score": null,
+      "time_to_trigger_ms": null
+    },
     "automatic": {
       "selection_policy": "rssi_with_quality_guard",
       "rssi_hysteresis_db": 5.0,
@@ -60,6 +64,7 @@
   },
 
   "logging": {
+    "metrics_directory": "../out/central_metrics",
     "level": "info",
     "directory": "../logs/central",
     "record_handover_events": true

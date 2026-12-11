@@ -15,6 +15,13 @@ class GatewayManager
 public:
     using Clock = std::chrono::steady_clock;
 
+    struct GatewayLoad
+    {
+        EnvelopeCodec::GatewayLoadPayload report;
+        std::uint32_t sequence;
+        Clock::time_point receivedAt;
+    };
+
     struct GatewayInfo
     {
         std::string id;
@@ -22,6 +29,7 @@ public:
         std::uint32_t sessionId = 0;
         Clock::time_point lastSeen{};
         bool registered = false;
+        std::optional<GatewayLoad> load;
     };
 
     struct LinkMetrics
@@ -29,6 +37,14 @@ public:
         std::string gatewayId;
         EnvelopeCodec::LinkReportPayload report{};
         Clock::time_point updatedAt{};
+    };
+
+    struct ProxyMetrics
+    {
+        EnvelopeCodec::ProxyMetricsPayload report;
+        std::uint32_t sequence;
+        Clock::time_point receivedAt;
+        std::string activeGateway;
     };
 
     explicit GatewayManager(std::set<std::string> allowedIds = {"A", "B"}, int timeoutMs = 3000)
@@ -55,12 +71,76 @@ public:
         {
             restartedOut = true;
         }
+        if (info.sessionId != sessionId || !Network::sameAddress(info.endpoint, sender))
+        {
+            info.load.reset();
+            proxyMetrics_[gatewayId].clear();
+        }
         info.id = gatewayId;
         info.endpoint = sender;
         info.sessionId = sessionId;
         info.lastSeen = now;
         info.registered = true;
         return true;
+    }
+
+    bool isRegisteredSender(const EnvelopeCodec::Envelope &env, const sockaddr_in &sender,
+                            Clock::time_point now) const
+    {
+        if (!isAlive(env.gatewayId, now)) return false;
+        const auto &info = gateways_.at(env.gatewayId);
+        return info.sessionId == env.sessionId && Network::sameAddress(info.endpoint, sender);
+    }
+
+    bool updateProxyMetrics(const EnvelopeCodec::Envelope &env, const sockaddr_in &sender,
+                            const EnvelopeCodec::ProxyMetricsPayload &report, Clock::time_point now)
+    {
+        if (!env.sysid || !env.sequence || !isRegisteredSender(env, sender, now) ||
+            !isAllowed(env.targetGatewayId) || !EnvelopeCodec::validGatewayId(env.targetGatewayId)) return false;
+        auto &bySysid = proxyMetrics_[env.gatewayId];
+        const auto previous = bySysid.find(env.sysid);
+        if (previous != bySysid.end() &&
+            (report.sourceEpoch < previous->second.report.sourceEpoch ||
+             (report.sourceEpoch == previous->second.report.sourceEpoch &&
+              env.sequence <= previous->second.sequence))) return false;
+        bySysid.insert_or_assign(env.sysid, ProxyMetrics{report, env.sequence, now, env.targetGatewayId});
+        return true;
+    }
+
+    const ProxyMetrics *proxyMetricsFor(const std::string &id, std::uint8_t sysid) const
+    {
+        const auto gateway = proxyMetrics_.find(id);
+        if (gateway == proxyMetrics_.end()) return nullptr;
+        const auto entry = gateway->second.find(sysid);
+        return entry == gateway->second.end() ? nullptr : &entry->second;
+    }
+
+    std::optional<EnvelopeCodec::GatewayLoadPayload> updateLoad(
+        const EnvelopeCodec::Envelope &env, const sockaddr_in &sender, Clock::time_point now)
+    {
+        if (env.sysid != 0 || !isAlive(env.gatewayId, now)) return std::nullopt;
+        auto &info = gateways_.at(env.gatewayId);
+        if (env.sessionId != info.sessionId || !Network::sameAddress(info.endpoint, sender)) return std::nullopt;
+        if (info.load)
+        {
+            const std::uint32_t advance = env.sequence - info.load->sequence;
+            if (advance == 0 || advance >= 0x80000000u) return std::nullopt;
+        }
+        EnvelopeCodec::GatewayLoadPayload report;
+        if (!EnvelopeCodec::decodeGatewayLoad(env.payload, report)) return std::nullopt;
+        info.load = GatewayLoad{report, env.sequence, now};
+        return report;
+    }
+
+    std::optional<EnvelopeCodec::GatewayLoadPayload> loadFor(const std::string &gatewayId, Clock::time_point now) const
+    {
+        if (isAlive(gatewayId, now))
+        {
+            const auto &load = gateways_.at(gatewayId).load;
+            if (load && now - load->receivedAt <= std::chrono::milliseconds(timeoutMs_))
+                return load->report;
+        }
+        return std::nullopt;
     }
 
     void updateLinkReport(std::uint8_t sysid,
@@ -153,4 +233,5 @@ private:
     int timeoutMs_ = 3000;
     std::map<std::string, GatewayInfo> gateways_;
     std::map<std::uint8_t, std::map<std::string, LinkMetrics>> linkReports_;
+    std::map<std::string, std::map<std::uint8_t, ProxyMetrics>> proxyMetrics_;
 };

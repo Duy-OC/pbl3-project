@@ -2,20 +2,29 @@
 #define _WIN32_WINNT 0x0600
 #endif
 
+#include "../common/config_json.h"
 #include "../common/envelope.h"
 #include "../common/network.h"
+#include "../common/gateway_load_csv.h"
+#include "../common/console_status.h"
 #include "client_manager.h"
 #include "control_policy.h"
 #include "gateway_manager.h"
 #include "handover_manager.h"
+#include "proxy_metrics_csv.h"
 #include "route_table.h"
+#include "saw_handover.h"
 
 #include <windows.h>
 
 #include <array>
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
 #include <iostream>
+#include <optional>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -47,9 +56,105 @@ namespace
     {
         unsigned short udpPort = 14700;
         unsigned short tcpPort = 5760;
+        std::string udpAddress = "0.0.0.0";
+        std::string tcpAddress = "0.0.0.0";
+        std::set<std::string> allowedGatewayIds = {"A", "B"};
+        int gatewayTimeoutMs = 3000;
         std::string initialGateway = "A";
         bool autoHandover = false;
+        std::optional<Saw::Config> selection;
+        std::filesystem::path metricsDirectory;
     };
+
+    bool parseMode(const std::string &mode)
+    {
+        if (mode == "auto") return true;
+        if (mode == "manual") return false;
+        throw std::runtime_error("Invalid mode (use manual or auto): " + mode);
+    }
+
+    void loadConfig(CentralOptions &opts, const char *path)
+    {
+        using config_json::integer;
+        using config_json::setting;
+        const auto config = config_json::readFile(path);
+        const auto &gateways = config.get("gateway_transport");
+        const auto &clients = config.get("clients");
+        if (setting(gateways, "protocol", std::string("udp")) != "udp" ||
+            setting(clients, "protocol", std::string("tcp")) != "tcp")
+        {
+            throw std::runtime_error("Central requires UDP gateways and TCP clients");
+        }
+
+        opts.udpPort = integer(gateways, "listen_port", opts.udpPort, 1, 65535);
+        opts.tcpPort = integer(clients, "listen_port", opts.tcpPort, 1, 65535);
+        opts.udpAddress = setting(gateways, "listen_address", opts.udpAddress);
+        opts.tcpAddress = setting(clients, "listen_address", opts.tcpAddress);
+        opts.gatewayTimeoutMs = integer(gateways, "gateway_timeout_ms", opts.gatewayTimeoutMs, 1, 600000);
+
+        const auto &ids = std::get<config_json::Json::Array>(gateways.get("allowed_gateway_ids").value);
+        opts.allowedGatewayIds.clear();
+        for (const auto &entry : ids)
+        {
+            const auto &id = std::get<std::string>(entry.value);
+            if (!EnvelopeCodec::validGatewayId(id) ||
+                !opts.allowedGatewayIds.insert(id).second)
+            {
+                throw std::runtime_error("Invalid or duplicate allowed gateway ID: " + id);
+            }
+        }
+        if (opts.allowedGatewayIds.empty())
+        {
+            throw std::runtime_error("allowed_gateway_ids must contain at least one ID");
+        }
+
+        const auto &handover = config.get("handover");
+        if (!handover.empty())
+        {
+            opts.initialGateway = setting(handover, "initial_gateway", opts.initialGateway);
+            const auto mode = setting(handover, "mode", std::string("manual"));
+            if (mode == "saw")
+            {
+                const auto &configured = handover.get("saw");
+                if (configured.empty())
+                    throw std::runtime_error("SAW requires handover.saw configuration");
+                const auto *margin = std::get_if<double>(&configured.get("hysteresis_score").value);
+                const auto trigger = integer(configured, "time_to_trigger_ms", -1, 0, 600000);
+                if (!margin || !std::isfinite(*margin) || *margin < 0 || *margin > 1 || trigger < 0)
+                    throw std::runtime_error("SAW requires hysteresis_score in [0,1] and time_to_trigger_ms");
+                Saw::Config saw{*margin, trigger, 1500};
+                const auto &failure = handover.get("failure_detection");
+                if (!failure.empty())
+                    saw.freshnessMs = integer(failure, "metrics_stale_timeout_ms", saw.freshnessMs, 1, 600000);
+                opts.selection = saw;
+            }
+            else if (mode == "rssi")
+            {
+                Saw::Config rssi{5, 1000, 1500, true, 3000};
+                const auto &automatic = handover.get("automatic");
+                if (!automatic.empty())
+                {
+                    rssi.hysteresis = setting(automatic, "rssi_hysteresis_db", rssi.hysteresis);
+                    rssi.timeToTriggerMs = integer(automatic, "time_to_trigger_ms", rssi.timeToTriggerMs, 0, 600000);
+                    rssi.minimumHoldMs = integer(automatic, "minimum_hold_ms", rssi.minimumHoldMs, 0, 600000);
+                }
+                if (!std::isfinite(rssi.hysteresis) || rssi.hysteresis < 0)
+                    throw std::runtime_error("RSSI hysteresis must be finite and nonnegative");
+                const auto &failure = handover.get("failure_detection");
+                if (!failure.empty())
+                    rssi.freshnessMs = integer(failure, "metrics_stale_timeout_ms", rssi.freshnessMs, 1, 600000);
+                opts.selection = rssi;
+            }
+            else opts.autoHandover = parseMode(mode);
+        }
+        const auto &logging = config.get("logging");
+        if (!logging.empty())
+        {
+            const auto directory = setting(logging, "metrics_directory", std::string{});
+            if (!directory.empty())
+                opts.metricsDirectory = std::filesystem::path(path).parent_path() / directory;
+        }
+    }
 
     unsigned short parsePort(const char *text)
     {
@@ -69,12 +174,18 @@ namespace
     CentralOptions parseArgs(int argc, char **argv)
     {
         CentralOptions opts;
-        for (int i = 1; i < argc; ++i)
+        const bool hasConfig = argc > 1 && std::string(argv[1]) == "--config";
+        if (hasConfig)
+        {
+            if (argc < 3) throw std::runtime_error("--config requires a JSON file");
+            loadConfig(opts, argv[2]);
+        }
+        for (int i = hasConfig ? 3 : 1; i < argc; ++i)
         {
             const std::string key(argv[i]);
             if (key == "--help")
             {
-                std::cout << "Usage: central.exe [--udp-port 14700] [--tcp-port 5760] "
+                std::cout << "Usage: central.exe [--config FILE] [--udp-port 14700] [--tcp-port 5760] "
                              "[--initial-gateway A] [--mode manual|auto]\n";
                 std::exit(0);
             }
@@ -97,23 +208,17 @@ namespace
             }
             else if (key == "--mode")
             {
-                if (val == "auto")
-                {
-                    opts.autoHandover = true;
-                }
-                else if (val == "manual")
-                {
-                    opts.autoHandover = false;
-                }
-                else
-                {
-                    throw std::runtime_error("Invalid mode (use manual or auto): " + val);
-                }
+                opts.autoHandover = parseMode(val);
+                opts.selection.reset();
             }
             else
             {
                 throw std::runtime_error("Unknown option: " + key);
             }
+        }
+        if (hasConfig && !opts.allowedGatewayIds.count(opts.initialGateway))
+        {
+            throw std::runtime_error("Initial gateway is not in allowed_gateway_ids: " + opts.initialGateway);
         }
         return opts;
     }
@@ -146,14 +251,14 @@ int main(int argc, char **argv)
         }
 
         SocketGuard udpSocket;
-        udpSocket.value = Network::createBoundSocket(SOCK_DGRAM, opts.udpPort);
+        udpSocket.value = Network::createBoundSocket(SOCK_DGRAM, opts.udpPort, opts.udpAddress.c_str());
         if (udpSocket.value == INVALID_SOCKET || !Network::setNonblocking(udpSocket.value))
         {
             throw std::runtime_error("Cannot open Central UDP socket on port " + std::to_string(opts.udpPort));
         }
 
         SocketGuard tcpListener;
-        tcpListener.value = Network::createBoundSocket(SOCK_STREAM, opts.tcpPort);
+        tcpListener.value = Network::createBoundSocket(SOCK_STREAM, opts.tcpPort, opts.tcpAddress.c_str());
         if (tcpListener.value == INVALID_SOCKET ||
             ::listen(tcpListener.value, SOMAXCONN) == SOCKET_ERROR ||
             !Network::setNonblocking(tcpListener.value))
@@ -166,21 +271,59 @@ int main(int argc, char **argv)
             throw std::runtime_error("Cannot install Ctrl+C handler");
         }
 
-        GatewayManager gateways({"A", "B"}, 3000);
+        GatewayManager gateways(opts.allowedGatewayIds, opts.gatewayTimeoutMs);
         RouteTable routes(opts.initialGateway, 3000, true);
         HandoverManager::Config hoConfig;
         hoConfig.automatic = opts.autoHandover;
         HandoverManager handover(hoConfig);
+        std::optional<Saw::Selector> selector;
+        if (opts.selection) selector.emplace(*opts.selection);
+        const char *method = opts.selection && opts.selection->useRssi ? "RSSI" : "SAW";
+        const auto centralEpoch = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::system_clock::now().time_since_epoch()).count());
         CentralClientManager clients(10, 1048576);
         ControlPolicy controlPolicy(true);
 
         std::cout << "[Central] Listening UDP gateways on " << opts.udpPort
                   << ", TCP clients on " << opts.tcpPort
-                  << ", mode=" << (opts.autoHandover ? "auto" : "manual")
+                  << ", mode=" << (selector ? (opts.selection->useRssi ? "rssi" : "saw") :
+                                              opts.autoHandover ? "auto" : "manual")
                   << ", initial_gateway=" << opts.initialGateway << '\n'
                   << std::flush;
+        std::optional<GatewayLoadCsv> loadCsv;
+        std::optional<ProxyMetricsCsv> proxyCsv;
+        if (!opts.metricsDirectory.empty())
+        {
+            const auto path = opts.metricsDirectory /
+                ("central_gateway_load_" + std::to_string(GatewayLoadCsv::unixTimeMs()) +
+                 "_" + std::to_string(GetCurrentProcessId()) + ".csv");
+            try
+            {
+                loadCsv.emplace().open(path);
+                std::cout << "[Central] Gateway load CSV: " << path.string() << '\n' << std::flush;
+            }
+            catch (const std::exception &error)
+            {
+                loadCsv.reset();
+                std::cerr << "[Central] Gateway load CSV: " << error.what() << '\n';
+            }
+            try
+            {
+                const auto proxyPath = opts.metricsDirectory /
+                    ("central_proxy_metrics_" + std::to_string(centralEpoch) + ".csv");
+                proxyCsv.emplace().open(proxyPath);
+                std::cout << "[Central] Proxy metrics CSV: " << proxyPath.string() << '\n' << std::flush;
+            }
+            catch (const std::exception &error)
+            {
+                proxyCsv.reset();
+                std::cerr << "[Central] Proxy metrics CSV: " << error.what() << '\n';
+            }
+        }
+        ConsoleStatus console;
 
         using Clock = std::chrono::steady_clock;
+        const auto started = Clock::now();
         std::uint32_t commandSeq = 0;
         std::array<char, 65535> udpBuffer{};
 
@@ -192,7 +335,7 @@ int main(int argc, char **argv)
         std::uint64_t droppedCmdsNoRoute = 0;
         std::uint64_t rxLinkReports = 0;
         std::uint64_t handoverAcks = 0;
-        auto nextStatsLog = Clock::now() + std::chrono::seconds(3);
+        auto nextStatsLog = Clock::now() + (console.interactive() ? std::chrono::seconds(0) : std::chrono::seconds(3));
 
         const auto onDisconnect = [&](unsigned int clientId)
         {
@@ -290,11 +433,53 @@ int main(int argc, char **argv)
                     {
                         continue;
                     }
+                    const auto receivedAt = Clock::now();
                     EnvelopeCodec::Envelope env;
                     if (!EnvelopeCodec::decode(udpBuffer.data(), static_cast<std::size_t>(count), env))
                     {
                         continue;
                     }
+                    if (env.type == EnvelopeCodec::MessageType::GatewayLoadReport)
+                    {
+                        const auto report = gateways.updateLoad(env, sender, receivedAt);
+                        if (report && loadCsv)
+                        {
+                            const GatewayLoadCsv::LogSample log{
+                                env.sessionId, env.sequence,
+                                std::chrono::duration_cast<std::chrono::milliseconds>(receivedAt - started).count(),
+                                GatewayLoadCsv::unixTimeMs(), std::nullopt};
+                            try { loadCsv->write(env.gatewayId, *report, log); }
+                            catch (const std::exception &error)
+                            {
+                                loadCsv.reset();
+                                std::cerr << "[Central] Gateway load CSV stopped: " << error.what() << '\n';
+                            }
+                        }
+                        continue;
+                    }
+                    if (env.type == EnvelopeCodec::MessageType::ProxyMetricsReport)
+                    {
+                        EnvelopeCodec::ProxyMetricsPayload report;
+                        if (EnvelopeCodec::decodeProxyMetrics(env.payload, report) &&
+                            gateways.updateProxyMetrics(env, sender, report, receivedAt))
+                        {
+                            ++rxLinkReports;
+                            if (proxyCsv)
+                            {
+                                try { proxyCsv->write(env, report, GatewayLoadCsv::unixTimeMs()); }
+                                catch (const std::exception &error)
+                                {
+                                    proxyCsv.reset();
+                                    std::cerr << "[Central] Proxy metrics CSV stopped: " << error.what() << '\n';
+                                }
+                            }
+                            if (selector && report.position == EnvelopeCodec::PositionStatus::Valid)
+                                routes.seedRoute(env.sysid, env.targetGatewayId, receivedAt);
+                        }
+                        continue;
+                    }
+                    if (selector && env.type == EnvelopeCodec::MessageType::HandoverAck &&
+                        !gateways.isRegisteredSender(env, sender, receivedAt)) continue;
                     bool restarted = false;
                     if (!gateways.handleRegisterOrHeartbeat(env.gatewayId, sender, env.sessionId, now, restarted))
                     {
@@ -349,6 +534,8 @@ int main(int argc, char **argv)
                         EnvelopeCodec::HandoverPayload ack;
                         if (EnvelopeCodec::decodeHandover(env.payload, ack))
                         {
+                            if (selector && (ack.centralEpoch != centralEpoch || env.targetGatewayId != env.gatewayId))
+                                break;
                             const bool confirmed =
                                 (ack.handoverId == 0 && ack.status == EnvelopeCodec::HandoverStatus::Accepted)
                                     ? (routes.confirmRoute(env.sysid, env.targetGatewayId, now), true)
@@ -368,7 +555,25 @@ int main(int argc, char **argv)
                 }
             }
 
-            const auto pendingSwitches = handover.evaluate(gateways, routes, now);
+            const auto decisionTime = Clock::now();
+            auto pendingSwitches = handover.evaluate(gateways, routes, decisionTime);
+            if (selector)
+            {
+                const auto wall = GatewayLoadCsv::unixTimeMs();
+                for (const auto &[sysid, route] : routes.entries())
+                {
+                    if (auto choice = selector->evaluate(gateways, sysid, route.gatewayId,
+                                                         decisionTime, wall, route.lastSwitchedAt))
+                    {
+                        if (auto sw = handover.requestManualSwitch(sysid, choice->target, decisionTime, choice->proxyEpoch))
+                        {
+                            std::cout << "[Central] " << method << " requested: SYSID=" << static_cast<unsigned>(sysid)
+                                      << " -> Gateway " << choice->target << '\n';
+                            pendingSwitches.push_back(*sw);
+                        }
+                    }
+                }
+            }
             for (const auto &sw : pendingSwitches)
             {
                 const auto endpoint = gateways.endpointOf(sw.targetGatewayId, now);
@@ -381,32 +586,53 @@ int main(int argc, char **argv)
                 req.sysid = sw.sysid;
                 req.gatewayId = sw.targetGatewayId;
                 req.targetGatewayId = sw.targetGatewayId;
-                req.payload = EnvelopeCodec::encodeHandover({sw.handoverId, EnvelopeCodec::HandoverStatus::Accepted});
+                if (sw.proxyEpoch)
+                {
+                    req.sessionId = static_cast<std::uint32_t>(sw.proxyEpoch >> 32);
+                    req.sequence = static_cast<std::uint32_t>(sw.proxyEpoch);
+                }
+                req.payload = EnvelopeCodec::encodeHandover(
+                    {sw.handoverId, EnvelopeCodec::HandoverStatus::Accepted, sw.proxyEpoch ? centralEpoch : 0});
                 sendEnvelopeTo(udpSocket.value, *endpoint, req);
             }
 
             if (now >= nextStatsLog)
             {
                 nextStatsLog = now + std::chrono::seconds(3);
-                std::cout << "[Central STATS] clients=" << clients.size()
-                          << " controller=" << (controlPolicy.controllerId()
-                                                    ? ("#" + std::to_string(*controlPolicy.controllerId()))
-                                                    : "none")
-                          << " gwA=" << (gateways.isAlive("A", now) ? "UP" : "DOWN")
-                          << " gwB=" << (gateways.isAlive("B", now) ? "UP" : "DOWN")
-                          << " telemetry_rx=" << rxTelemetryPkts
-                          << " client_tx_bytes=" << txTelemetryBytes
-                          << " cmd_rx=" << rxClientCmds
-                          << " cmd_tx_gw=" << txGatewayCmds
-                          << " cmd_drop_no_ctrl=" << droppedCmdsNoCtrl
-                          << " cmd_drop_no_route=" << droppedCmdsNoRoute
-                          << " link_reports=" << rxLinkReports
-                          << " ho_acks=" << handoverAcks;
+                std::ostringstream stats;
+                const char section = console.interactive() ? '\n' : ' ';
+                stats << "[Central STATS]" << section
+                      << "clients=" << clients.size()
+                      << " controller=" << (controlPolicy.controllerId()
+                                                ? ("#" + std::to_string(*controlPolicy.controllerId()))
+                                                : "none");
+                std::size_t gatewayIndex = 0;
+                for (const auto &gatewayId : opts.allowedGatewayIds)
+                {
+                    stats << (gatewayIndex++ % 5 == 0 ? section : ' ')
+                          << "gw" << gatewayId << '=' << (gateways.isAlive(gatewayId, now) ? "UP" : "DOWN");
+                }
+                stats << section << "telemetry_rx=" << rxTelemetryPkts
+                      << " client_tx_bytes=" << txTelemetryBytes
+                      << section << "cmd_rx=" << rxClientCmds
+                      << " cmd_tx_gw=" << txGatewayCmds
+                      << section << "cmd_drop_no_ctrl=" << droppedCmdsNoCtrl
+                      << " cmd_drop_no_route=" << droppedCmdsNoRoute
+                      << section << "link_reports=" << rxLinkReports
+                      << " ho_acks=" << handoverAcks;
                 for (const auto &[sysid, entry] : routes.entries())
                 {
-                    std::cout << " route[" << static_cast<unsigned>(sysid) << "]=" << entry.gatewayId;
+                    stats << section << "route[" << static_cast<unsigned>(sysid) << "]=" << entry.gatewayId;
                 }
-                std::cout << '\n' << std::flush;
+                for (const auto &gatewayId : opts.allowedGatewayIds)
+                {
+                    stats << section << "queue[" << gatewayId << "]=";
+                    const auto load = gateways.loadFor(gatewayId, now);
+                    if (load) stats << load->commandQueued << '/' << load->commandCapacity;
+                    else stats << '-';
+                }
+                stats << '\n';
+                console.draw(stats.str());
             }
         }
 

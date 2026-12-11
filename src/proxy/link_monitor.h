@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <deque>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -24,12 +25,12 @@ public:
 
     struct LinkQuality
     {
-        double lastRttMs = 0.0;
-        double probeLossRatio = 0.0;
+        std::optional<double> lastRttMs;
+        std::optional<double> meanRttMs;
+        std::optional<double> probeLossRatio;
         std::uint32_t consecutiveTimeouts = 0;
-        std::uint64_t probesSent = 0;
-        std::uint64_t pongsReceived = 0;
-        bool hasSample = false;
+        std::size_t resolvedProbes = 0;
+        std::size_t validReplies = 0;
     };
 
     LinkMonitor() = default;
@@ -49,11 +50,10 @@ public:
         // Check timeouts on pending probes.
         for (auto it = state.pending.begin(); it != state.pending.end();)
         {
-            const auto ageMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - it->second).count();
-            if (ageMs >= config_.timeoutMs)
+            if (now - it->second >= std::chrono::milliseconds(config_.timeoutMs))
             {
-                state.history.push_back({now, false});
-                ++state.quality.consecutiveTimeouts;
+                state.history.push_back({now, std::nullopt});
+                ++state.consecutiveTimeouts;
                 it = state.pending.erase(it);
             }
             else
@@ -63,7 +63,6 @@ public:
         }
 
         pruneWindow(state, now);
-        recomputeLoss(state);
 
         if (!config_.enabled || !allowProbe)
         {
@@ -75,22 +74,24 @@ public:
         {
             state.lastSent = now;
             const std::uint32_t seq = ++state.nextSeq;
-            const std::uint64_t nowUs = static_cast<std::uint64_t>(
-                std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count());
-
             state.pending[seq] = now;
-            ++state.quality.probesSent;
 
             EnvelopeCodec::Envelope ping;
             ping.type = EnvelopeCodec::MessageType::ProbePing;
             ping.sysid = sysid;
             ping.gatewayId = gatewayId;
             ping.sequence = seq;
-            ping.payload = EnvelopeCodec::encodeProbe({nowUs, seq});
+            ping.payload = EnvelopeCodec::encodeProbe({timestampUs(now), seq});
             outgoing.push_back(std::move(ping));
         }
 
         return outgoing;
+    }
+
+    void discardUnsent(const EnvelopeCodec::Envelope &ping)
+    {
+        const auto it = gateways_.find(ping.gatewayId);
+        if (it != gateways_.end()) it->second.pending.erase(ping.sequence);
     }
 
     bool onPong(const EnvelopeCodec::Envelope &pong, Clock::time_point now)
@@ -111,39 +112,49 @@ public:
         }
         auto &state = it->second;
         const auto pendingIt = state.pending.find(payload.probeSeq);
-        if (pendingIt != state.pending.end())
-        {
-            state.pending.erase(pendingIt);
-        }
+        if (pendingIt == state.pending.end() || pong.sequence != payload.probeSeq ||
+            payload.timestampUs != timestampUs(pendingIt->second) || now < pendingIt->second ||
+            now - pendingIt->second >= std::chrono::milliseconds(config_.timeoutMs))
+            return false;
 
-        const std::uint64_t nowUs = static_cast<std::uint64_t>(
-            std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch()).count());
-        const double rttMs = nowUs >= payload.timestampUs
-                                 ? static_cast<double>(nowUs - payload.timestampUs) / 1000.0
-                                 : 0.0;
-
-        state.quality.lastRttMs = rttMs;
-        state.quality.consecutiveTimeouts = 0;
-        ++state.quality.pongsReceived;
-        state.quality.hasSample = true;
-        state.history.push_back({now, true});
-
+        const double rttMs = std::chrono::duration<double, std::milli>(now - pendingIt->second).count();
+        state.pending.erase(pendingIt);
+        state.lastRttMs = rttMs;
+        state.consecutiveTimeouts = 0;
+        state.history.push_back({now, rttMs});
         pruneWindow(state, now);
-        recomputeLoss(state);
         return true;
     }
 
     LinkQuality qualityFor(const std::string &gatewayId) const
     {
         const auto it = gateways_.find(gatewayId);
-        return it == gateways_.end() ? LinkQuality{} : it->second.quality;
+        if (it == gateways_.end()) return {};
+        const auto &state = it->second;
+        LinkQuality quality;
+        quality.lastRttMs = state.lastRttMs;
+        quality.consecutiveTimeouts = state.consecutiveTimeouts;
+        quality.resolvedProbes = state.history.size();
+        double totalRttMs = 0;
+        for (const auto &sample : state.history)
+        {
+            if (!sample.rttMs) continue;
+            totalRttMs += *sample.rttMs;
+            ++quality.validReplies;
+        }
+        if (quality.validReplies > 0)
+            quality.meanRttMs = totalRttMs / quality.validReplies;
+        if (quality.resolvedProbes > 0)
+            quality.probeLossRatio =
+                static_cast<double>(quality.resolvedProbes - quality.validReplies) / quality.resolvedProbes;
+        return quality;
     }
 
 private:
     struct Sample
     {
         Clock::time_point time;
-        bool ok;
+        std::optional<double> rttMs;
     };
 
     struct GatewayState
@@ -152,7 +163,8 @@ private:
         Clock::time_point lastSent{};
         std::map<std::uint32_t, Clock::time_point> pending;
         std::deque<Sample> history;
-        LinkQuality quality{};
+        std::optional<double> lastRttMs;
+        std::uint32_t consecutiveTimeouts = 0;
     };
 
     void pruneWindow(GatewayState &state, Clock::time_point now) const
@@ -173,22 +185,10 @@ private:
         }
     }
 
-    static void recomputeLoss(GatewayState &state)
+    static std::uint64_t timestampUs(Clock::time_point time)
     {
-        if (state.history.empty())
-        {
-            state.quality.probeLossRatio = 0.0;
-            return;
-        }
-        std::size_t lost = 0;
-        for (const auto &sample : state.history)
-        {
-            if (!sample.ok)
-            {
-                ++lost;
-            }
-        }
-        state.quality.probeLossRatio = static_cast<double>(lost) / static_cast<double>(state.history.size());
+        return static_cast<std::uint64_t>(
+            std::chrono::duration_cast<std::chrono::microseconds>(time.time_since_epoch()).count());
     }
 
     Config config_{};
