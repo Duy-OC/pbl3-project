@@ -2,7 +2,7 @@
 
 PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua ba vùng gateway A/B/C trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID và kết nối với QGroundControl hoặc TCP client. Dashboard Node-RED/FlowFuse đọc dữ liệu của phiên mô phỏng và hiển thị kết quả.
 
-## Dashboard giám sát Giai đoạn 6
+## Dashboard giám sát 
 
 Node-RED và FlowFuse Dashboard 2.0 hiển thị dữ liệu PX4 SITL/Gazebo đang chạy. Dùng Node.js 22 LTS. Từ thư mục gốc dự án, cài Node-RED và khởi chạy với cấu hình PBL3.
 
@@ -13,7 +13,7 @@ node-red --settings dashboard/node-red/settings.js
 
 Mở [Node-RED editor](http://127.0.0.1:1880), vào **Manage palette → Install** và cài `@flowfuse/node-red-dashboard`. Import `dashboard/node-red/flows.json`, bấm **Deploy**, rồi mở [Network Monitoring](http://127.0.0.1:1880/px4-dashboard/monitoring). Nếu đã import bản cũ, thay tab PBL3 cũ để mỗi Node-RED chỉ có một cấu hình giao diện PBL3.
 
-Chạy mô phỏng và các tiến trình PBL3 theo phần bên dưới. Dashboard tìm mẫu CSV đang được ghi trong `out/proxy_metrics` và `out/central_metrics`. Để xem thuật toán thực tế, trạng thái Central/Gateway và dòng xác nhận, ghi stdout vào `out/dashboard-live/proxy.log` và `out/dashboard-live/central.log` theo hướng dẫn. Khi chưa có mẫu hợp lệ, giao diện hiện Offline, Unknown hoặc N/A.
+Chạy mô phỏng và các tiến trình theo phần bên dưới. Dashboard tìm mẫu CSV đang được ghi trong `out/proxy_metrics` và `out/central_metrics`. Để xem thuật toán thực tế, trạng thái Central/Gateway và dòng xác nhận, ghi stdout vào `out/dashboard-live/proxy.log` và `out/dashboard-live/central.log` theo hướng dẫn. Khi chưa có mẫu hợp lệ, giao diện hiện Offline, Unknown hoặc N/A.
 
 | Trang | Nội dung |
 | --- | --- |
