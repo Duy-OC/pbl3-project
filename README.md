@@ -227,41 +227,6 @@ Thử mất phủ bằng cách cho X500 đến gần tọa độ Gazebo `(X=0, Y
 
 Các bảng trạng thái cập nhật tại chỗ. Dùng `Ctrl+C` để dừng từng tiến trình. CSV từng lượt nằm trong `out/proxy_metrics/`, `out/gateway_metrics/` và `out/central_metrics/`. `bin/` và `out/` được tạo cục bộ. Node-RED là phần giám sát tùy chọn. Nếu cần xem ba vòng phủ trên bản đồ QGC, có thể dùng tile ảnh cục bộ. [Ba vòng phủ trên QGroundControl](docs/udp_proxy.md#xem-vùng-phủ-trên-qgroundcontrol)
 
-### 6. Thử handover MDP v2 trong PX4 SITL
-
-Để tái lập thử nghiệm v2, dùng `config/central_mdp_v2.json` cho Central và `config/proxy.json` cho Proxy. Chạy ba Gateway và kết nối PX4/QGC như các bước trên.
-
-```bash
-wine bin/central.exe --config config/central_mdp_v2.json
-wine bin/udp_proxy.exe --config config/proxy.json --gateway A
-```
-
-```powershell
-.\bin\central.exe --config .\config\central_mdp_v2.json
-.\bin\udp_proxy.exe --config .\config\proxy.json --gateway A
-```
-
-Trong Central, `reason=table` là quyết định từ bảng MDP, `reason=rssi_fallback` là quyết định dự phòng. Dòng `Handover confirmed` mới xác nhận tuyến đã đổi. Muốn ghi trace request/ACK, đặt `logging.handover_trace_file` trong cấu hình Central thành một tên CSV mới cho mỗi lượt.
-
-Tái lập benchmark và chính sách kèm repo bằng Python 3.10+ với NumPy và Matplotlib. Chạy từ gốc repo và dùng một thư mục đầu ra chưa tồn tại. Seed `20261214203` cố định trong script, manifest ghi seed từng lượt và SHA-256 của đầu vào.
-
-```bash
-python3 -m pip install numpy matplotlib
-python3 scripts/mdp_handover_v2.py sweep docs/research/mdp_v2/calibration.json out/mdp-v2-rebuild \
-  --observations docs/research/mdp_v2/calibration/*-proxy.csv
-sha256sum docs/research/mdp_v2/policy_v2.json out/mdp-v2-rebuild/policy_v2.json
-```
-
-Trên PowerShell, truyền các đường dẫn observation theo danh sách `$logs` để Python nhận từng CSV.
-
-```powershell
-python -m pip install numpy matplotlib
-$logs = (Get-ChildItem docs/research/mdp_v2/calibration/*-proxy.csv).FullName
-python scripts/mdp_handover_v2.py sweep docs/research/mdp_v2/calibration.json out/mdp-v2-rebuild --observations $logs
-Get-FileHash docs/research/mdp_v2/policy_v2.json, out/mdp-v2-rebuild/policy_v2.json
-```
-
-Giữ MDP v2 ở chế độ thử nghiệm SITL. Kết quả ghép cặp, mức độ phủ, cách giải riêng bằng `prepare`/`fit`/`solve` và log đối chiếu được lưu trong [báo cáo MDP v2](docs/MDP_V2_EXOGENOUS_REPORT.md).
 
 ### 7. Handover MDP v3 và chạy đối chứng
 
