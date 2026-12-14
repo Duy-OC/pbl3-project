@@ -48,8 +48,8 @@ COMMAND_INT = mavlink(
 )
 
 
-def pack(kind, gateway, sysid, payload, sequence=0, session=0):
-    return HEADER.pack(b"PBL3", 1, kind, 0, sysid, 0, gateway.encode(), b"", sequence, session,
+def pack(kind, gateway, sysid, payload, sequence=0, session=0, target=""):
+    return HEADER.pack(b"PBL3", 1, kind, 0, sysid, 0, gateway.encode(), target.encode(), sequence, session,
                        len(payload)) + payload
 
 
@@ -182,14 +182,21 @@ class GatewayLoadTest(unittest.TestCase):
     def row_with(self, gateway, predicate):
         return next((row for row in self.rows(gateway) if predicate(row)), None)
 
-    def central(self, gateways, **handover):
+    def central(self, gateways, *, mode="manual", **handover):
         config = load_config("central.json")
         udp_port = available_port(socket.SOCK_DGRAM)
         tcp_port = available_port(socket.SOCK_STREAM)
         config["gateway_transport"].update(listen_address=LOCAL, listen_port=udp_port, allowed_gateway_ids=gateways)
         config["clients"].update(listen_address=LOCAL, listen_port=tcp_port)
         config["handover"]["initial_gateway"] = gateways[0]
+        if mode is not None:
+            config["handover"]["mode"] = mode
         config["handover"].update(handover)
+        if config["handover"]["mode"] == "mdp" and "mdp" not in handover:
+            policy = ROOT / "config" / config["handover"]["mdp"]["policy_file"]
+            local_policy = self.directory / policy.name
+            shutil.copyfile(policy, local_policy)
+            config["handover"]["mdp"]["policy_file"] = local_policy.name
         config["logging"]["metrics_directory"] = "metrics"
         _, log = self.spawn(ARGS.central, "central", config)
         self.wait_for(lambda: "Listening UDP" in log.read_text(), "Central did not start")
@@ -238,6 +245,26 @@ class GatewayLoadTest(unittest.TestCase):
         )
         self.compare_load_rows(dispatched, received)
         self.assertGreaterEqual(float(received["mean_dispatch_processing_ms"]), 0)
+
+    def test_legacy_auto_handover(self):
+        central_port, tcp_port, log = self.central(["A", "B"], mode="auto")
+        central = LOCAL, central_port
+        a, b = self.udp(), self.udp()
+        b.settimeout(0.1)
+        client = self.stack.enter_context(socket.create_connection((LOCAL, tcp_port), timeout=2))
+        a.sendto(pack(3, "A", 1, HEARTBEAT, session=1), central)
+        self.assertEqual(self.receive_tcp(client, len(HEARTBEAT)), HEARTBEAT)
+
+        def request():
+            report = struct.pack("!fffIIBB", -48.0, 1.0, 0.0, 0, 0, 1, 1)
+            b.sendto(pack(7, "B", 1, report, session=2), central)
+            wire = self.read_udp(b)
+            return wire[HEADER.size:] if len(wire) > HEADER.size and wire[5] == 8 else None
+
+        payload = self.wait_for(request, "Legacy auto mode did not request Gateway B")
+        b.sendto(pack(9, "B", 1, payload, session=2, target="B"), central)
+        self.wait_for(lambda: "Handover confirmed: SYSID=1 -> Gateway B" in log.read_text(),
+                      "Legacy auto ACK did not confirm the route")
 
     @staticmethod
     def receive_tcp(client, size):
@@ -661,10 +688,11 @@ class GatewayLoadTest(unittest.TestCase):
         self.assertEqual(job.wait(timeout=8), 1)
         self.assertIn("Invalid or duplicate gateway ID: B", log.read_text())
 
-    def handover_stack(self, **handover):
+    def handover_stack(self, *, gateway_options=None, **handover):
         ids = ["A", "B", "C"]
         central_port, tcp_port, central_log = self.central(ids, **handover)
-        endpoints = {key: self.gateway(key, central_port) for key in ids}
+        options = gateway_options or {}
+        endpoints = {key: self.gateway(key, central_port, *options.get(key, ())) for key in ids}
         port = available_port(socket.SOCK_DGRAM)
         config = load_config("proxy.json")
         config["px4"].update(listen_address=LOCAL, listen_port=port)
@@ -673,7 +701,6 @@ class GatewayLoadTest(unittest.TestCase):
         )
         config["logging"]["metrics_directory"] = "metrics"
         config["coverage"]["zones_file"] = "zones.json"
-        config["handover"]["mode"] = "central"
         for peer in config["gateways"]:
             peer["port"] = endpoints[peer["id"]][1]
         shutil.copyfile(ROOT / "config/zones.json", self.directory / "zones.json")
@@ -685,9 +712,9 @@ class GatewayLoadTest(unittest.TestCase):
         return central_log, proxy_log, client, px4, (LOCAL, port)
 
     @staticmethod
-    def fly_sample(px4, endpoint, seq, east, east_velocity):
+    def fly_sample(px4, endpoint, seq, east, east_velocity, *, north=0):
         px4.sendto(HEARTBEAT, endpoint)
-        px4.sendto(local_position(0, seq, east=east, down=-3.6, east_velocity=east_velocity), endpoint)
+        px4.sendto(local_position(north, seq, east=east, down=-3.6, east_velocity=east_velocity), endpoint)
         time.sleep(0.055)
 
     def test_saw_handover_through_proxy_gateway_central(self):
@@ -709,6 +736,145 @@ class GatewayLoadTest(unittest.TestCase):
         self.assertTrue(any(r["gateway_id"] == "C" and r["in_range"] == "0" and not r["rt_est_s"] for r in rows))
         self.assertTrue(any(r["gateway_id"] == "A" and r["in_range"] == "1" and not r["rt_est_s"] for r in rows))
         self.assertTrue(any(r["gateway_id"] == "B" and r["active_gateway"] == "B" and r["rtt_mean_ms"] for r in rows))
+
+    def test_mdp_v2_table_and_transaction(self):
+        policy = self.directory / "fixture_policy.json"
+        # At x=24 and east velocity 5, A is in RSSI bin 1 and RT bin 0.
+        # B is in RSSI bin 1 and RT bin 2. The table chooses B for both overlap states.
+        policy.write_text(json.dumps({
+            "version":"pbl3-exogenous-v2", "step_ms":500, "gateways":["A","B","C"],
+            "parameters":{"gamma":0.9,"lambda_ho":0.2},
+            "rssi_edges_dbm":[-73.33333333333333,-56.666666666666664],
+            "rt_edges_s":[10/3,20/3],
+            "policy":[{"serving":"A","x":[4,6,0],"action":"B"},
+                      {"serving":"B","x":[4,6,0],"action":"B"}],
+        }), encoding="utf-8")
+        central_log, proxy_log, _, px4, endpoint = self.handover_stack(
+            mode="mdp", mdp={"policy_file":policy.name,"minimum_hold_ms":1500},
+        )
+        for seq in range(1,90):
+            self.fly_sample(px4,endpoint,seq,24,0 if seq<15 else 5)
+        central = central_log.read_text()
+        self.assertIn("reason=incomplete_metrics",central)
+        self.assertIn("serving=A x=4,6,0 action=B reason=table",central)
+        self.assertEqual(central.count("MDP v2 requested: SYSID=1 -> Gateway B"),1)
+        self.assertIn("Handover confirmed: SYSID=1 -> Gateway B",central)
+        self.assertIn("[HANDOVER] Central: A -> B",proxy_log.read_text())
+
+    def test_mdp_v3_blackout_and_emergency_without_fixed_hold(self):
+        policy = self.directory / "fixture_v3.json"
+        policy.write_text(json.dumps({
+            "version":"pbl3-blackout-v3","step_ms":500,"gateways":["A","B","C"],
+            "parameters":{"gamma":.9,"epsilon":.05,"p2":.4,"blackout_after_ack_ms":1200},
+            "rssi_edges_dbm":[-76,-66,-56],"rt_edges_s":[1,2.5,5],
+            "policy":[{"serving":serving,"blk":blk,"x":[7,8,0],"action":"B"}
+                      for serving in "AB" for blk in (0,1)],
+        }),encoding="utf-8")
+        log, proxy, _, px4, endpoint = self.handover_stack(
+            mode="mdp",mdp={"policy_file":policy.name,"minimum_hold_ms":600000},
+        )
+        for seq in range(1,32):
+            self.fly_sample(px4,endpoint,seq,24,5)
+        self.assertIn("serving=A blk=0 x=7,8,0 action=B reason=table",log.read_text())
+        self.assertIn("serving=B blk=1",log.read_text())
+        for seq in range(32,58):
+            self.fly_sample(px4,endpoint,seq,0,0)
+        self.assertIn("Handover confirmed: SYSID=1 -> Gateway A",log.read_text())
+        self.assertIn("[HANDOVER] Central: B -> A",proxy.read_text())
+
+    def test_default_configs_use_mdp_v3_for_handover(self):
+        log, proxy, _, px4, endpoint = self.handover_stack(mode=None)
+        for seq in range(1,63):
+            east = 10 if seq < 22 else 48
+            px4.sendto(HEARTBEAT, endpoint)
+            px4.sendto(local_position(0, seq, east=east, down=-25, east_velocity=5), endpoint)
+            time.sleep(.055)
+        central = log.read_text()
+        self.assertIn("mode=mdp", central)
+        self.assertIn("serving=A blk=0 x=0,8,0 action=B reason=table", central)
+        self.assertIn("Handover confirmed: SYSID=1 -> Gateway B", central)
+        self.assertIn("Handover=CENTRAL", proxy.read_text())
+
+    def mdp_load_stay_case(self, **load_settings):
+        policy = self.directory / "fixture_load.json"
+        policy.write_text(json.dumps({
+            "version":"pbl3-blackout-v3","step_ms":500,"gateways":["A","B","C"],
+            "parameters":{"gamma":.9,"epsilon":.2,"p2":.4,"blackout_after_ack_ms":8},
+            "rssi_edges_dbm":[-76,-66,-56],"rt_edges_s":[1,2.5,5],
+            "policy":[{"serving":serving,"blk":blk,"x":x,"action":serving,
+                       "action_values":{serving:2., "B" if serving=="A" else "A":other}}
+                      for serving in ("A","B") for blk in (0,1)
+                      for x,other in (([7,8,0],1.99),([6,8,0],1.95))],
+        }),encoding="utf-8")
+        log, proxy, client, px4, endpoint = self.handover_stack(
+            mode="mdp",mdp={"policy_file":policy.name,"load_tiebreak_q_margin":.02,**load_settings},
+            gateway_options={"A":("--test-hold-udp-ms","15000")},
+        )
+        for seq in range(1,31):
+            self.fly_sample(px4,endpoint,seq,24,5)
+        self.assertIn("x=7,8,0 action=A reason=table",log.read_text())
+        self.assertNotIn("Handover confirmed",log.read_text())
+
+        for seq in range(31,49):
+            self.fly_sample(px4,endpoint,seq,30,5)
+        client.sendall(COMMAND_LONG * 128)
+        self.wait_for(lambda: any(r["gateway_id"]=="A" and int(r["command_queued"])>=128
+                                  for r in self.read_rows("metrics/central_gateway_load_*.csv")),
+                      "Central did not receive Gateway A's high load")
+        for seq in range(49,68):
+            self.fly_sample(px4,endpoint,seq,30,5)
+        self.assertIn("x=6,8,0 action=A reason=table",log.read_text())
+        self.assertNotIn("Handover confirmed",log.read_text())
+
+        for seq in range(68,114):
+            self.fly_sample(px4,endpoint,seq,24,5)
+        return log.read_text(), proxy.read_text()
+
+    def test_mdp_load_breaks_only_near_ties(self):
+        log,proxy = self.mdp_load_stay_case()
+        self.assertRegex(log,r"x=7,8,0 action=A reason=table [^\r\n]*load_blocked=stay")
+        self.assertNotIn("reason=load_tiebreak",log)
+        self.assertNotIn("Handover confirmed:",log)
+        self.assertNotIn("[HANDOVER] Central:",proxy)
+
+    def test_mdp_load_can_leave_only_when_enabled(self):
+        log,proxy = self.mdp_load_stay_case(load_tiebreak_may_leave_serving=True,
+                                          load_tiebreak_min_load_gap=0,load_tiebreak_cooldown_ms=0)
+        self.assertIn("x=7,8,0 action=B reason=load_tiebreak",log)
+        self.assertIn("table_action=A q_gap=0.01 table_load=0.25 selected_load=0",log)
+        self.assertEqual(log.count("Handover confirmed:"),1)
+        self.assertIn("[HANDOVER] Central: A -> B",proxy)
+
+    def test_mdp_load_selects_between_two_departure_targets(self):
+        policy = self.directory / "fixture_load_targets.json"
+        policy.write_text(json.dumps({
+            "version":"pbl3-blackout-v3","step_ms":500,"gateways":["A","B","C"],
+            "parameters":{"gamma":.9,"epsilon":.2,"p2":.4,"blackout_after_ack_ms":8},
+            "rssi_edges_dbm":[-76,-66,-56],"rt_edges_s":[1,2.5,5],
+            "policy":[{"serving":serving,"blk":blk,"x":[8,8,8],"action":action,"action_values":scores}
+                      for serving,action,scores in (("A","B",{"A":1.9,"B":2.,"C":1.99}),
+                                                    ("C","C",{"A":1.9,"B":1.9,"C":2.}))
+                      for blk in (0,1)],
+        }),encoding="utf-8")
+        log,proxy,client,px4,endpoint = self.handover_stack(
+            mode="mdp",mdp={"policy_file":policy.name,"load_tiebreak_q_margin":.02,"load_tiebreak_cooldown_ms":0},
+            gateway_options={"B":("--test-hold-udp-ms","15000")},
+        )
+        for seq in range(1,25):
+            self.fly_sample(px4,endpoint,seq,48,5)
+        self.assertIn("Handover confirmed: SYSID=1 -> Gateway B",log.read_text())
+        client.sendall(COMMAND_LONG * 128)
+        self.wait_for(lambda: any(r["gateway_id"]=="B" and int(r["command_queued"])>=128
+                                  for r in self.read_rows("metrics/central_gateway_load_*.csv")),
+                      "Central did not receive Gateway B's high load")
+        for seq in range(25,49):
+            self.fly_sample(px4,endpoint,seq,0,0)
+        self.assertIn("Handover confirmed: SYSID=1 -> Gateway A",log.read_text())
+        for seq in range(49,74):
+            self.fly_sample(px4,endpoint,seq,30,0,north=-18)
+        self.assertIn("x=8,8,8 action=C reason=load_tiebreak",log.read_text())
+        self.assertIn("table_action=B q_gap=0.01 table_load=0.25 selected_load=0",log.read_text())
+        self.assertIn("[HANDOVER] Central: A -> C",proxy.read_text())
 
     def test_rssi_handover_uses_db_margin_and_ttt(self):
         central_log, proxy_log, _, px4, endpoint = self.handover_stack(mode="rssi")

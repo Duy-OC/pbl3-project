@@ -64,7 +64,7 @@
     "statistics_window_ms": 2000
   },
   "handover": {
-    "mode": "rssi",
+    "mode": "central",
     "initial_gateway": "A",
     "decision_owner": "central",
     "central_unreachable_policy": "keep_current_if_available"

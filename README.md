@@ -1,6 +1,30 @@
 # PBL3project · MAVLink Gateway và chuyển vùng UAV PX4
 
-PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua ba vùng gateway A/B/C trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID và kết nối với QGroundControl hoặc TCP client. Dashboard Node-RED có bản đồ vùng phủ và có thể hiển thị mẫu vị trí theo định dạng JSON của flow.
+PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua ba vùng gateway A/B/C trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID và kết nối với QGroundControl hoặc TCP client. Dashboard Node-RED/FlowFuse đọc dữ liệu của phiên mô phỏng và hiển thị kết quả nghiên cứu của phân hệ truyền thông phục vụ quan trắc môi trường diện rộng bằng UAV.
+
+## Dashboard giám sát Giai đoạn 6
+
+Node-RED và FlowFuse Dashboard 2.0 hiển thị dữ liệu PX4 SITL/Gazebo đang chạy. Dùng Node.js 22 LTS. Từ thư mục gốc dự án, cài Node-RED và khởi chạy với cấu hình PBL3.
+
+```bash
+npm install -g node-red@4
+node-red --settings dashboard/node-red/settings.js
+```
+
+Mở [Node-RED editor](http://127.0.0.1:1880), vào **Manage palette → Install** và cài `@flowfuse/node-red-dashboard`. Import `dashboard/node-red/flows.json`, bấm **Deploy**, rồi mở [Network Monitoring](http://127.0.0.1:1880/px4-dashboard/monitoring). Nếu đã import bản cũ, thay tab PBL3 cũ để mỗi Node-RED chỉ có một cấu hình giao diện PBL3.
+
+Chạy mô phỏng và các tiến trình PBL3 theo phần bên dưới. Dashboard tìm mẫu CSV đang được ghi trong `out/proxy_metrics` và `out/central_metrics`. Để xem thuật toán thực tế, trạng thái Central/Gateway và dòng xác nhận, ghi stdout vào `out/dashboard-live/proxy.log` và `out/dashboard-live/central.log` theo hướng dẫn. Khi chưa có mẫu hợp lệ, giao diện hiện Offline, Unknown hoặc N/A.
+
+| Trang | Nội dung |
+| --- | --- |
+| Network Monitoring | Trạng thái phiên và thuật toán, bản đồ ENU, RSSI, RT, tải, RTT, probe loss, SAW, handover, ping-pong và ACK |
+| Algorithm Comparison | Benchmark MDP v3 so với RSSI + H/TTT, SAW + H/TTT và Reward tức thời. Các bản ghi nghiệm thu SITL có chế độ xem riêng. |
+
+[Hướng dẫn Ubuntu và Windows](docs/DASHBOARD_USER_GUIDE.md) · [Kiến trúc](docs/DASHBOARD_ARCHITECTURE.md) · [Kiểm thử](docs/DASHBOARD_TEST_REPORT.md) · [Nghiệm thu và ảnh thực tế](docs/STAGE_06_REPORT.md)
+
+![Network Monitoring trong phiên PX4 SITL trên Firefox](docs/screenshots/network-monitoring.png)
+
+[Ảnh Algorithm Comparison trên Firefox](docs/screenshots/algorithm-comparison.png)
 
 ## Kiến trúc hệ thống
 
@@ -10,11 +34,12 @@ flowchart TD
     P <-->|"UDP 14560 tại A"| A["Gateway A"]
     P <-->|"UDP 14561 tại B"| B["Gateway B"]
     P <-->|"UDP 14562 tại C"| C["Gateway C"]
-    A <-->|"UDP 14700 tại central"| CT["Central"]
+    A <-->|"UDP 14700 tại central"| CT["Central · MDP v3"]
     B <-->|"UDP 14700 tại central"| CT
     C <-->|"UDP 14700 tại central"| CT
     CT <-->|"TCP 5760 tại central"| Q["QGroundControl / TCP client"]
-    P -.->|"Luồng JSON UDP 9871 dự kiến"| D["Node-RED"]
+    P -.->|"CSV vị trí và probe"| D["Node-RED · FlowFuse Dashboard 2.0"]
+    CT -.->|"CSV tải và log xác nhận"| D
 ```
 
 | Thành phần | Chức năng |
@@ -22,7 +47,7 @@ flowchart TD
 | PX4 SITL và Gazebo | Mô phỏng UAV, cập nhật trạng thái bay và phát bản tin MAVLink. |
 | Proxy | Nhận và chuyển tiếp MAVLink hai chiều, theo dõi vị trí, áp dụng vùng phủ, đo chất lượng đường và thực thi chuyển gateway. |
 | Gateway A/B/C | Chuyển tiếp giữa proxy và central, phản hồi probe và báo trạng thái. Ba tiến trình dùng chung chương trình gateway. |
-| Central | Quản lý gateway và client, định tuyến theo SYSID, kiểm tra quyền điều khiển và quyết định chuyển tuyến. |
+| Central | Quản lý gateway và client, định tuyến theo SYSID, kiểm tra quyền điều khiển và quyết định chuyển tuyến bằng MDP v3. |
 | QGroundControl / TCP client | Nhận telemetry qua central. Client được cấp quyền có thể gửi lệnh tới UAV đích. |
 | Node-RED | Hiển thị ba vùng phủ và vị trí UAV từ mẫu JSON hợp lệ. |
 
@@ -38,7 +63,6 @@ Bảng ghi cổng ở phía lắng nghe theo cấu hình A/B/C.
 | Proxy → Gateway C | UDP | 14562 tại C | MAVLink và probe trên đường C. |
 | Gateway A/B/C → Central | UDP | 14700 tại central | Đăng ký, trạng thái đường, dữ liệu và yêu cầu điều phối. |
 | QGC/TCP client → Central | TCP | 5760 tại central | Telemetry và lệnh đi hai chiều trên kết nối TCP do client mở. |
-| Nguồn mẫu → Node-RED | UDP | 9871 tại Node-RED | JSON vị trí. Proxy hiện ghi vị trí ra terminal. |
 
 Chiều trả lời UDP dùng endpoint nguồn đã ghi nhận hoặc endpoint đã đăng ký theo từng thành phần. Cổng nguồn có thể khác cổng đích trong bảng.
 
@@ -49,7 +73,7 @@ Chiều trả lời UDP dùng endpoint nguồn đã ghi nhận hoặc endpoint �
 | MAVLink instance của PX4 | UDP | 14611 tại PX4 | Cổng local trong ví dụ ở `docs/udp_proxy.md`. PX4 gửi từ instance này đến UDP 14600 của proxy. |
 | Proxy → Gateway trực tiếp | UDP | 14550 tại gateway | Chế độ một gateway có sẵn. |
 | QGC/TCP client → Gateway trực tiếp | TCP | 5760 tại gateway | Chế độ một gateway. Với ba gateway, client kết nối TCP 5760 của central. |
-| Trình duyệt → Node-RED | HTTP qua TCP | 1880 tại Node-RED | Cổng mặc định để mở editor và dashboard. |
+| Trình duyệt → Node-RED | HTTP qua TCP | 1880 tại Node-RED | Cổng mặc định cho editor và giao diện giám sát chỉ đọc. |
 
 Khi gateway trực tiếp và central cùng chạy trên một máy, mỗi chương trình cần một cổng TCP lắng nghe riêng nếu chúng bind cùng địa chỉ.
 
@@ -59,8 +83,8 @@ Khi gateway trực tiếp và central cùng chạy trên một máy, mỗi chư�
 2. **Xác định đường khả dụng.** Proxy tính khoảng cách ngang tới A, B và C. Mỗi vùng có bán kính 40 m. Gate áp dụng hai chiều cho từng đường proxy ↔ gateway. PX4 vẫn cập nhật vị trí cho proxy khi UAV ra ngoài các vùng phủ.
 3. **Đo chất lượng.** Proxy tính RSSI mô phỏng theo khoảng cách 3D tới anten, đồng thời gửi probe qua các đường khả dụng. Gateway phản hồi probe để proxy tính RTT và số probe hết hạn.
 4. **Truyền telemetry và lệnh.** Telemetry đi từ PX4 qua proxy, gateway đang phục vụ và central tới các client. Ở chiều ngược lại, central kiểm tra quyền, tra SYSID đích và chuyển lệnh qua tuyến đã xác nhận. Phản hồi MAVLink của PX4 đi trở lại client qua hệ thống.
-5. **Chuyển gateway.** Nhiều gateway có thể cùng khả dụng trong vùng giao nhau. Với cấu hình hiện tại, Proxy chọn theo RSSI và gửi xác nhận để Central cập nhật tuyến. Central chạy ở chế độ `manual` theo `central.json`.
-6. **Giám sát.** Proxy ghi tọa độ NED, tọa độ world và trạng thái các đường ra terminal. Có thể kiểm tra vị trí trên dashboard bằng mẫu JSON tổng hợp.
+5. **Chuyển gateway.** Proxy báo vùng phủ, RSSI và thời gian lưu trú cho Central. Theo cấu hình mặc định, Central dùng MDP v3 để chọn Gateway. Proxy thực thi yêu cầu chuyển và trả ACK. Central có thể chọn theo RSSI để dự phòng khi bảng chính sách thiếu trạng thái phù hợp.
+6. **Giám sát.** Proxy ghi tọa độ NED, tọa độ world và trạng thái các đường ra terminal. Node-RED đọc mẫu CSV hiện tại và báo quá hạn khi Proxy dừng cập nhật.
 
 ### Mô hình vùng phủ và chất lượng đường
 
@@ -73,11 +97,11 @@ Khi gateway trực tiếp và central cùng chạy trên một máy, mỗi chư�
 - **Vùng phủ.** Một đường nằm trong vùng khi khoảng cách ngang từ UAV tới tâm trạm nhỏ hơn hoặc bằng 40 m.
 - **RSSI mô phỏng.** Mô hình log-distance dùng khoảng cách 3D tới anten và các tham số suy hao. RSSI là dữ liệu đầu vào cho khảo sát chất lượng đường.
 - **RTT.** Proxy lấy hiệu thời điểm nhận phản hồi và thời điểm gửi probe trên cùng đồng hồ monotonic. RTT này đại diện cho đường proxy ↔ gateway.
-- **Chống chuyển qua lại.** Hysteresis yêu cầu ứng viên tốt hơn đường hiện tại một mức đủ lớn. Time-to-trigger yêu cầu điều kiện đó duy trì một khoảng thời gian. Khoảng giữ tuyến sau chuyển giúp hạn chế dao động khi UAV ở vùng giao nhau.
+- **Chống chuyển qua lại.** MDP v3 tính chi phí báo hiệu và gián đoạn telemetry khi chuyển. Các chế độ đối chứng RSSI và SAW có Hysteresis và Time-to-trigger.
 
 ## Tiến độ và nghiệm thu
 
-Đề tài nghiên cứu phân hệ truyền thông và quản lý kết nối đa Gateway trong hệ thống quan trắc môi trường diện rộng bằng UAV. Phạm vi hiện tại là mô phỏng PX4 SITL/Gazebo. Thực nghiệm dùng A/B/C; danh sách Gateway của đường truyền có thể cấu hình. MDP v1.1 hiện dùng không gian trạng thái cho ba Gateway.
+Đề tài nghiên cứu phân hệ truyền thông và quản lý kết nối đa Gateway trong hệ thống quan trắc môi trường diện rộng bằng UAV. Phạm vi hiện tại là mô phỏng PX4 SITL/Gazebo. MDP v3 là thuật toán handover chính và bảng hiện tại dùng ba Gateway A/B/C.
 
 | Giai đoạn | Đã làm và đã kiểm chứng | Còn lại |
 | --- | --- | --- |
@@ -87,7 +111,10 @@ Khi gateway trực tiếp và central cùng chạy trên một máy, mỗi chư�
 | 4 · Gateway | Đo hàng đợi lệnh $q/Q$, độ trễ gửi và đối chiếu CSV tại Central. Đã thử 1, 3 và 4 Gateway ở loopback. | Đo biến động hàng đợi trong SITL và thử dừng Gateway đang phục vụ. [Nghiệm thu GĐ4](docs/STAGE_04_REPORT.md) · [Nghiệm thu bổ sung GĐ3–4](docs/STAGE_03_04_ACCEPTANCE.md) |
 | 5 · Central và thuật toán | RSSI và SAW + Hysteresis + TTT làm đối chứng. Có pipeline MDP ngoại tuyến và policy kiểm thử trên dữ liệu có nhãn. | Log thụ động có 0 chuyển tiếp đủ điều kiện. Policy nghiên cứu còn cần quan sát có nhãn hành động và căn cứ cho chi phí, gamma. [Nghiệm thu GĐ5](docs/STAGE_05_REPORT.md) |
 | 5.5 · Rà soát trước dashboard | Replay LoS/NLoS động theo map và nhánh nhãn cố định. Có công cụ phân tích PLR, throughput, RTT/P95, gap, handover, ping-pong và CPU/RAM. Gateway 13/13, Proxy 5/5 qua Wine, MDP 6/6 và bộ ngoại tuyến 6/6 đạt. | ULog/CSV lịch sử chưa gặp NLoS trong vòng phủ. Cần lượt SITL có che khuất trong phủ, trace đầu cuối và thử lỗi tiến trình đang phục vụ. [Nghiệm thu GĐ5.5](docs/STAGE_05_5_REPORT.md) |
-| 6 · Dashboard | Có flow và giao diện mẫu Node-RED. | Tích hợp nguồn dữ liệu trực tiếp và phân biệt metric thiếu/quá hạn, tuyến yêu cầu và tuyến đã xác nhận. |
+| 5.7 · Đánh giá ngoại tuyến | So tám phương pháp trên 300 lượt ghép cặp. Reward tức thời làm mốc chính, SAW + H/TTT làm mốc ổn định. | [Đối chứng GĐ5.7](docs/ALGORITHM_COMPARISON.md) |
+| Kiểm chứng các mô hình MDP trước v3 | Đối chiếu solver bằng nghiệm tham chiếu và thử trên 1.050 lượt tổng hợp mới. Reward tức thời là mốc chính ở đợt nghiên cứu này. | [Quyết định khi đánh giá các mô hình cũ](docs/MDP_FINAL_MODEL.md) · [Kết quả và tái lập](docs/MDP_FINAL_EVALUATION.md) |
+| MDP v3 · Handover mặc định | So sánh trên 300 lượt ngoại tuyến và 10 vòng waypoint SITL mỗi chế độ. Cấu hình mặc định dùng Central MDP v3 và Proxy nhận lệnh chuyển từ Central. | Kiểm chứng SITL trên nhiều tuyến và seed. [Nghiệm thu MDP v3](docs/MDP_V3_REPORT.md) |
+| 6 · Dashboard | Hai trang Node-RED/FlowFuse chỉ đọc. Network Monitoring hiển thị nguồn trực tiếp. Algorithm Comparison dùng kết quả MDP v3 đã lưu. | [Kiểm thử Firefox](docs/DASHBOARD_TEST_REPORT.md) |
 | 7 · Thực nghiệm | Có kế hoạch tách dữ liệu xây dựng mô hình và đánh giá, phân tích thống kê và độ nhạy. | Thu pilot, đánh giá các phương pháp trong cùng điều kiện và báo độ bất định. [Chuẩn bị nghiên cứu](docs/RESEARCH_READINESS_REPORT.md) · [Phương pháp thực nghiệm](docs/research/05_EXPERIMENTAL_METHODOLOGY.md) |
 
 ## Chạy cấu hình ba gateway
@@ -191,14 +218,71 @@ Hướng dẫn giao diện chính thức theo phiên bản. [QGC 4.3 General](ht
 
 | Nơi kiểm tra | Dấu hiệu lúc X500 ở gần điểm spawn trong A |
 | --- | --- |
-| Central | A/B/C đều hiện UP. Sau khi có telemetry có `route[1]=A`. Khi QGC vào, hiện `clients=1` và bộ đếm chuyển telemetry tăng. |
-| Proxy | Vị trí `VALID`, A `IN_RANGE`, Gateway đang phục vụ là A và `GW fwd` tăng. B/C thường ngoài vùng ở điểm spawn. |
+| Central | Log có `mode=mdp` và A/B/C đều hiện UP. Sau khi có telemetry có `route[1]=A`. Khi QGC vào, hiện `clients=1` và bộ đếm chuyển telemetry tăng. |
+| Proxy | Log có `Handover=CENTRAL`. Vị trí `VALID`, A `IN_RANGE`, Gateway đang phục vụ là A và `GW fwd` tăng. B/C thường ngoài vùng ở điểm spawn. |
 | QGroundControl | Thấy X500 và telemetry cập nhật. Nếu QGC đã hiện xe mà Central vẫn `clients=0`, kiểm tra lại liên kết tự động và cấu hình TCP. |
 | Gazebo | Đúng world `map_PBL3`, có X500. Nếu PX4 thiếu cảm biến và vị trí vắng, kiểm tra world và phiên PX4/Gazebo. |
 
 Thử mất phủ bằng cách cho X500 đến gần tọa độ Gazebo `(X=0, Y=+50 m)` trong SITL. Proxy vẫn cập nhật vị trí, cả ba Gateway chuyển `OUT_OF_RANGE` và `GW drop` tăng. Quan sát Gazebo để theo dõi mô phỏng trong đoạn QGC thiếu telemetry. [Kịch bản GĐ1](docs/STAGE_01_REPORT.md)
 
 Các bảng trạng thái cập nhật tại chỗ. Dùng `Ctrl+C` để dừng từng tiến trình. CSV từng lượt nằm trong `out/proxy_metrics/`, `out/gateway_metrics/` và `out/central_metrics/`. `bin/` và `out/` được tạo cục bộ. Node-RED là phần giám sát tùy chọn. Nếu cần xem ba vòng phủ trên bản đồ QGC, có thể dùng tile ảnh cục bộ. [Ba vòng phủ trên QGroundControl](docs/udp_proxy.md#xem-vùng-phủ-trên-qgroundcontrol)
+
+### 6. Thử handover MDP v2 trong PX4 SITL
+
+Để tái lập thử nghiệm v2, dùng `config/central_mdp_v2.json` cho Central và `config/proxy.json` cho Proxy. Chạy ba Gateway và kết nối PX4/QGC như các bước trên.
+
+```bash
+wine bin/central.exe --config config/central_mdp_v2.json
+wine bin/udp_proxy.exe --config config/proxy.json --gateway A
+```
+
+```powershell
+.\bin\central.exe --config .\config\central_mdp_v2.json
+.\bin\udp_proxy.exe --config .\config\proxy.json --gateway A
+```
+
+Trong Central, `reason=table` là quyết định từ bảng MDP, `reason=rssi_fallback` là quyết định dự phòng. Dòng `Handover confirmed` mới xác nhận tuyến đã đổi. Muốn ghi trace request/ACK, đặt `logging.handover_trace_file` trong cấu hình Central thành một tên CSV mới cho mỗi lượt.
+
+Tái lập benchmark và chính sách kèm repo bằng Python 3.10+ với NumPy và Matplotlib. Chạy từ gốc repo và dùng một thư mục đầu ra chưa tồn tại. Seed `20261214203` cố định trong script, manifest ghi seed từng lượt và SHA-256 của đầu vào.
+
+```bash
+python3 -m pip install numpy matplotlib
+python3 scripts/mdp_handover_v2.py sweep docs/research/mdp_v2/calibration.json out/mdp-v2-rebuild \
+  --observations docs/research/mdp_v2/calibration/*-proxy.csv
+sha256sum docs/research/mdp_v2/policy_v2.json out/mdp-v2-rebuild/policy_v2.json
+```
+
+Trên PowerShell, truyền các đường dẫn observation theo danh sách `$logs` để Python nhận từng CSV.
+
+```powershell
+python -m pip install numpy matplotlib
+$logs = (Get-ChildItem docs/research/mdp_v2/calibration/*-proxy.csv).FullName
+python scripts/mdp_handover_v2.py sweep docs/research/mdp_v2/calibration.json out/mdp-v2-rebuild --observations $logs
+Get-FileHash docs/research/mdp_v2/policy_v2.json, out/mdp-v2-rebuild/policy_v2.json
+```
+
+Giữ MDP v2 ở chế độ thử nghiệm SITL. Kết quả ghép cặp, mức độ phủ, cách giải riêng bằng `prepare`/`fit`/`solve` và log đối chiếu được lưu trong [báo cáo MDP v2](docs/MDP_V2_EXOGENOUS_REPORT.md).
+
+### 7. Handover MDP v3 và chạy đối chứng
+
+Các lệnh chạy chuẩn ở mục 1 và 2 đã bật MDP v3. `config/central.json` nạp policy v3 và `config/proxy.json` đặt `handover.mode="central"`.
+
+Central ghi `[MDP v3]`, `blk` và `reason=table` khi tra chính sách. `Handover confirmed` cho biết đã nhận ACK. CLI tái lập benchmark, cách chạy 10 vòng SITL và điều kiện đánh giá nằm trong [báo cáo MDP v3](docs/MDP_V3_REPORT.md).
+
+Để chạy đối chứng RSSI, sao chép `config/central.json` trong cùng thư mục, đặt `handover.mode="rssi"` và chạy Central với file đó. Proxy tiếp tục dùng `config/proxy.json`.
+
+### 8. Thử MDP v3 kèm tiêu chí phụ theo tải
+
+Dùng `config/central_mdp_v3_load.json` cho Central và `config/proxy.json` cho Proxy. Cấu hình chạy chuẩn `config/central.json` dùng MDP v3 theo bảng. Tải chỉ là tiêu chí phụ của cấu hình thử nghiệm và nằm ngoài state, Reward của MDP.
+
+| Khóa trong `handover.mdp` | Giá trị thử nghiệm mặc định | Tác dụng |
+| --- | ---: | --- |
+| `load_tiebreak_q_margin` | 0,02 | Chỉ so tải giữa các Gateway còn sống, còn phủ và có chênh Q trong biên. |
+| `load_tiebreak_min_load_gap` | 0,10 | Đích thay thế phải thấp hơn tải gốc ít nhất 10 điểm phần trăm `q/Q`. |
+| `load_tiebreak_may_leave_serving` | `false` | Nếu bảng chọn ở lại, tải giữ nguyên lựa chọn đó. |
+| `load_tiebreak_cooldown_ms` | 5000 | Sau khi chuyển, chờ 5 giây trước khi cho tải thay đổi hành động gốc. Miễn chờ nếu Gateway đang phục vụ mất phủ. |
+
+Central dùng báo cáo tải còn hạn cho cả đích gốc và đích thay thế. Log ghi `reason=load_tiebreak` khi chọn theo tải và `load_blocked=cooldown|stay|min_gap` khi điều kiện tương ứng chặn phân xử. Ba khóa phụ yêu cầu có biên Q. Để tái lập policy đã công bố, chạy `solve --epsilon .2` và thêm `--action-values` cho bảng thử tải. Trainer mặc định dùng `0,05`. [Kết quả so sánh và lệnh tái lập](docs/MDP_V3_LOAD_REPORT.md)
 
 ## Cấu trúc thư mục
 

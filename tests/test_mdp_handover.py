@@ -9,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from mdp_handover import quality_level, reward, estimate_counts, solve, NONE
+from mdp_handover import quality_level, reward, estimate_counts, solve, solve_with_diagnostics, NONE
 
 
 class MdpTest(unittest.TestCase):
@@ -48,10 +48,21 @@ class MdpTest(unittest.TestCase):
         policy, values, _ = solve(counts, 0.8, 0.1, 1)
         self.assertEqual(policy, {a: "B", b: "B"})
         self.assertAlmostEqual(values[b], (5 / 6) / (1 - 0.8), places=8)
+        _, approximation, _, info = solve_with_diagnostics(counts, 0.8, 0.1, 1, tolerance=1e-6,
+                                                          max_iterations=10_000)
+        self.assertEqual(info["status"], "converged")
+        residual = abs((5 / 6 + 0.8 * approximation[b]) - approximation[b])
+        self.assertLessEqual(residual, info["bellman_residual_inf"] + 1e-15)
+        self.assertLessEqual(abs((5 / 6) / (1 - 0.8) - approximation[b]),
+                             info["value_error_bound_inf"] + 1e-14)
+        with self.assertRaisesRegex(ValueError, "did not converge"):
+            solve_with_diagnostics(counts, 0.8, 0.1, 1, tolerance=1e-6, max_iterations=1)
         del counts[b, "A"]
-        policy, _, incomplete = solve(counts, 0.8, 0.1, 1)
+        policy, _, incomplete, info = solve_with_diagnostics(counts, 0.8, 0.1, 1)
         self.assertFalse(policy)
         self.assertNotIn(a, incomplete)
+        self.assertEqual(info["status"], "no_closed_states")
+        self.assertIsNone(info["bellman_residual_inf"])
 
     def test_cli_policy_and_no_observation_state(self):
         script = ROOT / "scripts/mdp_handover.py"

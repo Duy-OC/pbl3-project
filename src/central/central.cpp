@@ -14,6 +14,8 @@
 #include "proxy_metrics_csv.h"
 #include "route_table.h"
 #include "saw_handover.h"
+#include "mdp_selector.h"
+#include "handover_trace.h"
 
 #include <windows.h>
 
@@ -63,6 +65,8 @@ namespace
         std::string initialGateway = "A";
         bool autoHandover = false;
         std::optional<Saw::Config> selection;
+        std::optional<Mdp::Config> mdp;
+        std::filesystem::path tracePath;
         std::filesystem::path metricsDirectory;
     };
 
@@ -145,12 +149,31 @@ namespace
                     rssi.freshnessMs = integer(failure, "metrics_stale_timeout_ms", rssi.freshnessMs, 1, 600000);
                 opts.selection = rssi;
             }
+            else if (mode == "mdp")
+            {
+                if (opts.allowedGatewayIds != std::set<std::string>(Mdp::ids.begin(), Mdp::ids.end()))
+                    throw std::runtime_error("MDP requires allowed_gateway_ids A/B/C");
+                const auto &configured = handover.get("mdp");
+                if (configured.empty()) throw std::runtime_error("Expected handover.mdp configuration");
+                const auto policy = setting(configured, "policy_file", std::string{});
+                if (policy.empty()) throw std::runtime_error("Expected handover.mdp.policy_file");
+                Mdp::Config mdp;
+                mdp.policy = std::filesystem::path(path).parent_path() / policy;
+                mdp.minimumHoldMs = integer(configured, "minimum_hold_ms", mdp.minimumHoldMs, 0, 600000);
+                mdp.loadTiebreak = Mdp::parseLoadTiebreak(configured);
+                const auto &failure = handover.get("failure_detection");
+                if (!failure.empty())
+                    mdp.freshnessMs = integer(failure, "metrics_stale_timeout_ms", mdp.freshnessMs, 1, 600000);
+                opts.mdp = mdp;
+            }
             else opts.autoHandover = parseMode(mode);
         }
         const auto &logging = config.get("logging");
         if (!logging.empty())
         {
             const auto directory = setting(logging, "metrics_directory", std::string{});
+            const auto trace = setting(logging, "handover_trace_file", std::string{});
+            if (!trace.empty()) opts.tracePath = std::filesystem::path(path).parent_path() / trace;
             if (!directory.empty())
                 opts.metricsDirectory = std::filesystem::path(path).parent_path() / directory;
         }
@@ -210,6 +233,7 @@ namespace
             {
                 opts.autoHandover = parseMode(val);
                 opts.selection.reset();
+                opts.mdp.reset();
             }
             else
             {
@@ -278,7 +302,10 @@ int main(int argc, char **argv)
         HandoverManager handover(hoConfig);
         std::optional<Saw::Selector> selector;
         if (opts.selection) selector.emplace(*opts.selection);
-        const char *method = opts.selection && opts.selection->useRssi ? "RSSI" : "SAW";
+        std::optional<Mdp::Selector> mdp;
+        if (opts.mdp) mdp.emplace(*opts.mdp);
+        HandoverTrace trace(opts.tracePath);
+        const char *method = mdp ? mdp->method() : opts.selection && opts.selection->useRssi ? "RSSI" : "SAW";
         const auto centralEpoch = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
             std::chrono::system_clock::now().time_since_epoch()).count());
         CentralClientManager clients(10, 1048576);
@@ -286,7 +313,7 @@ int main(int argc, char **argv)
 
         std::cout << "[Central] Listening UDP gateways on " << opts.udpPort
                   << ", TCP clients on " << opts.tcpPort
-                  << ", mode=" << (selector ? (opts.selection->useRssi ? "rssi" : "saw") :
+                  << ", mode=" << (mdp ? "mdp" : selector ? (opts.selection->useRssi ? "rssi" : "saw") :
                                               opts.autoHandover ? "auto" : "manual")
                   << ", initial_gateway=" << opts.initialGateway << '\n'
                   << std::flush;
@@ -473,12 +500,12 @@ int main(int argc, char **argv)
                                     std::cerr << "[Central] Proxy metrics CSV stopped: " << error.what() << '\n';
                                 }
                             }
-                            if (selector && report.position == EnvelopeCodec::PositionStatus::Valid)
+                            if ((selector || mdp) && report.position == EnvelopeCodec::PositionStatus::Valid)
                                 routes.seedRoute(env.sysid, env.targetGatewayId, receivedAt);
                         }
                         continue;
                     }
-                    if (selector && env.type == EnvelopeCodec::MessageType::HandoverAck &&
+                    if ((selector || mdp) && env.type == EnvelopeCodec::MessageType::HandoverAck &&
                         !gateways.isRegisteredSender(env, sender, receivedAt)) continue;
                     bool restarted = false;
                     if (!gateways.handleRegisterOrHeartbeat(env.gatewayId, sender, env.sessionId, now, restarted))
@@ -513,6 +540,7 @@ int main(int argc, char **argv)
                         routes.recordTelemetry(env.sysid, env.gatewayId, now);
                         if (routes.shouldAcceptTelemetry(env.sysid, env.gatewayId) && !env.payload.empty())
                         {
+                            if (clients.size()) trace.record("telemetry", env.sysid, env.gatewayId);
                             txTelemetryBytes += env.payload.size() * clients.size();
                             clients.broadcastTelemetry(env.payload.data(), env.payload.size(), onDisconnect);
                         }
@@ -534,7 +562,7 @@ int main(int argc, char **argv)
                         EnvelopeCodec::HandoverPayload ack;
                         if (EnvelopeCodec::decodeHandover(env.payload, ack))
                         {
-                            if (selector && (ack.centralEpoch != centralEpoch || env.targetGatewayId != env.gatewayId))
+                            if ((selector || mdp) && (ack.centralEpoch != centralEpoch || env.targetGatewayId != env.gatewayId))
                                 break;
                             const bool confirmed =
                                 (ack.handoverId == 0 && ack.status == EnvelopeCodec::HandoverStatus::Accepted)
@@ -542,6 +570,8 @@ int main(int argc, char **argv)
                                     : handover.onAck(env.sysid, env.targetGatewayId, ack, routes, now);
                             if (confirmed)
                             {
+                                if (mdp && ack.handoverId) mdp->confirmed(env.sysid, env.targetGatewayId, receivedAt);
+                                trace.record("confirmed", env.sysid, env.targetGatewayId, ack.handoverId);
                                 std::cout << "[Central] Handover confirmed: SYSID="
                                           << static_cast<unsigned>(env.sysid)
                                           << " -> Gateway " << env.targetGatewayId << '\n';
@@ -557,13 +587,17 @@ int main(int argc, char **argv)
 
             const auto decisionTime = Clock::now();
             auto pendingSwitches = handover.evaluate(gateways, routes, decisionTime);
-            if (selector)
+            if (selector || mdp)
             {
                 const auto wall = GatewayLoadCsv::unixTimeMs();
                 for (const auto &[sysid, route] : routes.entries())
                 {
-                    if (auto choice = selector->evaluate(gateways, sysid, route.gatewayId,
-                                                         decisionTime, wall, route.lastSwitchedAt))
+                    if (mdp && mdp->usesBlackout() && handover.hasPending(sysid)) continue;
+                    const auto choice = mdp ? mdp->evaluate(gateways, sysid, route.gatewayId, decisionTime,
+                                                            wall, route.lastSwitchedAt)
+                                            : selector->evaluate(gateways, sysid, route.gatewayId, decisionTime,
+                                                                 wall, route.lastSwitchedAt);
+                    if (choice)
                     {
                         if (auto sw = handover.requestManualSwitch(sysid, choice->target, decisionTime, choice->proxyEpoch))
                         {
@@ -593,6 +627,7 @@ int main(int argc, char **argv)
                 }
                 req.payload = EnvelopeCodec::encodeHandover(
                     {sw.handoverId, EnvelopeCodec::HandoverStatus::Accepted, sw.proxyEpoch ? centralEpoch : 0});
+                trace.record("request", sw.sysid, sw.targetGatewayId, sw.handoverId);
                 sendEnvelopeTo(udpSocket.value, *endpoint, req);
             }
 

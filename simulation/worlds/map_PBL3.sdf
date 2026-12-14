@@ -5115,7 +5115,7 @@
         <visual name="coverage_fill">
           <pose>0.000000 0.000000 0.051000 0 0 0.00000000</pose>
           <geometry>
-            <cylinder>
+            <cylinder>Gateway_C
               <radius>40</radius>
               <length>0.02</length>
             </cylinder>

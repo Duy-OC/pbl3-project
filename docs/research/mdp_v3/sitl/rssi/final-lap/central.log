@@ -1,0 +1,27 @@
+[Central] Listening UDP gateways on 26140, TCP clients on 26141, mode=rssi, initial_gateway=A
+[Central] Gateway load CSV: Z:\tmp\pbl3-v3-eval-rssi-final-lap\metrics\central_gateway_load_1797226939318_48.csv
+[Central] Proxy metrics CSV: Z:\tmp\pbl3-v3-eval-rssi-final-lap\metrics\central_proxy_metrics_1797226939318242.csv
+[Central] Gateway B registered
+[Central] Gateway C registered
+[Central STATS] clients=0 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=0 client_tx_bytes=0 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=15 ho_acks=0 queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] Client #1 connected
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=0 client_tx_bytes=0 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=33 ho_acks=0 queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=811 client_tx_bytes=50826 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=56 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=2019 client_tx_bytes=123187 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=80 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=3222 client_tx_bytes=195451 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=104 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=4425 client_tx_bytes=267701 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=128 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=5630 client_tx_bytes=340064 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=152 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=6834 client_tx_bytes=412552 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=176 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=8037 client_tx_bytes=484813 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=203 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] RSSI requested: SYSID=8 -> Gateway B
+[Central] Handover confirmed: SYSID=8 -> Gateway B
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=8864 client_tx_bytes=534541 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=229 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=10071 client_tx_bytes=606981 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=253 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=11271 client_tx_bytes=679122 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=282 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] RSSI requested: SYSID=8 -> Gateway C
+[Central] Handover confirmed: SYSID=8 -> Gateway C
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=12260 client_tx_bytes=738534 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=306 ho_acks=2 route[8]=C queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=13461 client_tx_bytes=810700 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=330 ho_acks=2 route[8]=C queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] RSSI requested: SYSID=8 -> Gateway A
+[Central] Handover confirmed: SYSID=8 -> Gateway A
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=14517 client_tx_bytes=873931 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=359 ho_acks=3 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512

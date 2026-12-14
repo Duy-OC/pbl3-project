@@ -33,8 +33,11 @@
   },
 
   "handover": {
-    "mode": "manual",
+    "mode": "mdp",
     "initial_gateway": "A",
+    "mdp": {
+      "policy_file": "../docs/research/mdp_v3/policy_v3.json"
+    },
     "saw": {
       "hysteresis_score": null,
       "time_to_trigger_ms": null

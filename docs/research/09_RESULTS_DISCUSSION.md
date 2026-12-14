@@ -10,3 +10,11 @@
 | Hồi quy bản hiện tại | Build PASS, 3 chương trình unit PASS, MDP 6/6, Gateway–Central–Proxy 11/11, Proxy 5/5 | Đánh giá chức năng ở môi trường thử đang có. [Audit](../PROJECT_TECHNICAL_AUDIT.md) |
 
 **PENDING** bảng PLR, gap, throughput, ping-pong, ACK latency, hiệu ứng ghép cặp, độ phân tán và độ ổn định theo seed/tải trong SITL. Khi có dữ liệu, thảo luận song song các ca cải thiện, tương đương, kém và thiếu kết luận. Giới hạn ngoại suy theo giả thiết mô phỏng, tải và bộ quỹ đạo đã đo.
+
+## Đối chứng độc lập GĐ5.7
+
+Trên 300 lượt mạng tổng hợp, Reward tức thời có J trung bình 1,748457 và 12 ping-pong. MDP v1.2 rút gọn có reward trung bình 0,534680 và 187 ping-pong. Khoảng 95% cho chênh lệch reward trung bình giữa hai cách vẫn chứa 0. SAW + H/TTT có 0 ping-pong với reward trung bình 0,519615. Kết quả bổ sung bằng chứng về chọn tuyến và mức chiếm hàng đợi, còn các phép đo gói ở SITL vẫn PENDING. [Bảng đối chứng và các nhóm kịch bản](../ALGORITHM_COMPARISON.md)
+
+## Kiểm chứng độc lập MDP
+
+Đợt kiểm chứng 14/12/2026 dùng 1.050 lượt mới và thử một luật tải dịch chuyển. Các ứng viên giải 4 bước thiếu hàng đủ bằng chứng cho hành động thay thế và chọn đúng như Reward tức thời trong cả hai tập đánh giá. Reward tức thời giữ vai trò tham chiếu quyết định. Các policy v1.1/v1.2 thuộc hồ sơ lịch sử. [Kết quả và giới hạn](../MDP_FINAL_EVALUATION.md) · [Quyết định](../MDP_FINAL_MODEL.md)

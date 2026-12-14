@@ -2,124 +2,149 @@
   {
     "id": "2644b3f343801000",
     "type": "tab",
-    "label": "PX4 Proxy - Gazebo",
+    "label": "PBL3 · Live Monitoring",
     "disabled": false,
-    "info": ""
+    "info": "Đọc CSV và log trên máy SITL."
   },
   {
-    "id": "2644b3f343801001",
-    "type": "udp in",
+    "id": "pbl3-live-clock",
+    "type": "inject",
     "z": "2644b3f343801000",
-    "name": "PX4 proxy UDP 9871",
-    "iface": "",
-    "port": "9871",
-    "ipv": "udp4",
-    "multicast": "false",
-    "group": "",
-    "datatype": "utf8",
+    "name": "Đọc nguồn hiện tại · 1 s",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "1",
+    "once": true,
+    "onceDelay": "0.2",
+    "payload": "",
+    "payloadType": "date",
     "x": 160,
-    "y": 100,
+    "y": 120,
     "wires": [
       [
-        "2644b3f343801002"
+        "pbl3-observe"
       ]
     ]
   },
   {
-    "id": "2644b3f343801002",
-    "type": "json",
-    "z": "2644b3f343801000",
-    "name": "Parse telemetry JSON",
-    "property": "payload",
-    "action": "obj",
-    "pretty": false,
-    "x": 380,
-    "y": 100,
-    "wires": [
-      [
-        "2644b3f343801003"
-      ]
-    ]
-  },
-  {
-    "id": "2644b3f343801003",
+    "id": "pbl3-observe",
     "type": "function",
     "z": "2644b3f343801000",
-    "name": "Validate PX4 position",
-    "func": "const p = msg.payload;\nconst integer = (x, min, max) => Number.isSafeInteger(x) && x >= min && x <= max;\nif (!p || p.source !== 'PX4_PROXY' || !integer(p.sysid, 1, 255) ||\n    !integer(p.sequence, 1, Number.MAX_SAFE_INTEGER) ||\n    (p.metrics_interval_ms !== undefined && !integer(p.metrics_interval_ms, 100, 60000)) ||\n    typeof p.transform_valid !== 'boolean') return null;\n\nconst ned = [p.ned_n_m, p.ned_e_m, p.ned_d_m];\nconst world = [p.x_m, p.y_m, p.z_m];\nconst allNull = values => values.every(value => value === null);\nconst hasNed = ned.every(Number.isFinite) && integer(p.position_age_ms, 0, Number.MAX_SAFE_INTEGER);\n\nswitch (p.position_status) {\n    case 'NO_POSITION':\n        if (p.position_valid !== false || p.position_age_ms !== null || !allNull(ned)) return null;\n        break;\n    case 'STALE':\n        if (p.position_valid !== false || !hasNed) return null;\n        break;\n    case 'TRANSFORM_NOT_CONFIGURED':\n        if (p.position_valid !== true || !hasNed) return null;\n        break;\n    case 'VALID':\n        if (p.position_valid !== true || !hasNed ||\n            !p.transform_valid || !world.every(Number.isFinite)) return null;\n        return msg;\n    default:\n        return null;\n}\nreturn allNull(world) ? msg : null;",
+    "name": "Adapter CSV / log chỉ đọc",
     "outputs": 1,
-    "timeout": 0,
-    "noerr": 0,
-    "initialize": "",
-    "finalize": "",
-    "libs": [],
-    "x": 600,
-    "y": 100,
+    "x": 420,
+    "y": 120,
     "wires": [
       [
-        "2644b3f343801004"
+        "pbl3-widget-monitoring"
+      ]
+    ],
+    "func": "const observer = global.get('pbl3');\nif (!observer) {\n    node.status({fill:'red',shape:'ring',text:'Khởi động với dashboard/node-red/settings.js'});\n    return {payload:{error:'Khởi động Node-RED với settings.js của PBL3.'}};\n}\ntry {\n    const live = observer.observe();\n    node.status({fill:live.current?'green':'grey',shape:'dot',text:live.states.proxy});\n    return {payload:live};\n} catch (error) {\n    node.warn(error.message);\n    return {payload:{error:error.message}};\n}"
+  },
+  {
+    "id": "pbl3-research-init",
+    "type": "inject",
+    "z": "2644b3f343801000",
+    "name": "Mở kết quả MDP v3",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "once": true,
+    "onceDelay": "0.2",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 370,
+    "wires": [
+      [
+        "pbl3-research-read"
       ]
     ]
   },
   {
-    "id": "2644b3f343801004",
+    "id": "pbl3-research-read",
+    "type": "function",
+    "z": "2644b3f343801000",
+    "name": "Kết quả công bố",
+    "outputs": 1,
+    "x": 420,
+    "y": 370,
+    "wires": [
+      [
+        "pbl3-widget-research"
+      ]
+    ],
+    "func": "const observer = global.get('pbl3');\nreturn observer && {payload:observer.research};"
+  },
+  {
+    "id": "2644b3f343801005",
+    "type": "ui-base",
+    "name": "PBL3 · Network Operations",
+    "path": "/px4-dashboard",
+    "includeClientData": false,
+    "acceptsClientConfig": [],
+    "showPathInSidebar": false,
+    "showPageTitle": false,
+    "navigationStyle": "fixed",
+    "titleBarStyle": "hidden",
+    "allowInstall": false
+  },
+  {
+    "id": "2644b3f343801008",
+    "type": "ui-theme",
+    "name": "PBL3 NOC",
+    "colors": {
+      "surface": "#131e2e",
+      "primary": "#6ba5ff",
+      "bgPage": "#0b1320",
+      "groupBg": "#0b1320",
+      "groupOutline": "#0b1320"
+    },
+    "sizes": {
+      "density": "default",
+      "pagePadding": "8px",
+      "groupGap": "8px",
+      "groupBorderRadius": "8px",
+      "widgetGap": "8px"
+    }
+  },
+  {
+    "id": "pbl3-style",
     "type": "ui-template",
     "z": "2644b3f343801000",
-    "group": "2644b3f343801007",
+    "ui": "2644b3f343801005",
+    "group": "",
     "page": "",
-    "ui": "",
-    "name": "Gazebo UAV position",
-    "order": 1,
-    "width": 0,
-    "height": 0,
-    "format": "<template>\n  <section class=\"px4-world\">\n    <header>\n      <h2>Vị trí UAV trong Gazebo</h2>\n      <span class=\"px4-state\" :class=\"{ live: tracking }\" role=\"status\">{{ status }}</span>\n    </header>\n\n    <svg :viewBox=\"viewBox\" preserveAspectRatio=\"xMidYMid meet\"\n         role=\"img\" aria-label=\"Mặt phẳng world X–Y theo mét và vị trí UAV\">\n      <path d=\"M -46 0 H 107 M 0 96 V -47\" class=\"px4-axis\" />\n      <g v-for=\"x in [-40, -20, 0, 20, 40, 60, 80, 100]\" :key=\"'x' + x\">\n        <path :d=\"'M ' + x + ' -1 v 2'\" class=\"px4-axis\" />\n        <text :x=\"x\" y=\"7\" text-anchor=\"middle\">{{ x }}</text>\n      </g>\n      <g v-for=\"y in [-80, -60, -40, -20, 20, 40]\" :key=\"'y' + y\">\n        <path :d=\"'M -1 ' + -y + ' h 2'\" class=\"px4-axis\" />\n        <text x=\"-3\" :y=\"-y + 1\" text-anchor=\"end\">{{ y }}</text>\n      </g>\n      <text x=\"105\" y=\"-3\">X (m)</text>\n      <text x=\"3\" y=\"-45\">Y (m)</text>\n      <g v-for=\"gateway in gateways\" :key=\"gateway.id\"\n         :transform=\"'translate(' + gateway.x + ' ' + -gateway.y + ')'\" :style=\"{ color: gateway.color }\">\n        <circle :r=\"gateway.radius\" class=\"px4-zone\" />\n        <circle r=\"1.4\" class=\"px4-gateway\" />\n        <text x=\"3\" y=\"-4\">Gateway {{ gateway.id }}</text>\n      </g>\n      <polyline v-if=\"trail.length > 1\" :points=\"trailPoints\" class=\"px4-trail\" />\n      <g v-if=\"lastWorld\" :transform=\"'translate(' + lastWorld.x_m + ' ' + -lastWorld.y_m + ')'\"\n         :opacity=\"tracking ? 1 : 0.38\">\n        <circle r=\"3\" class=\"px4-uav\" />\n        <path d=\"M -1.6 -1.6 L 1.6 1.6 M -1.6 1.6 L 1.6 -1.6 M 0 -2.2 L 0 0\" stroke=\"white\" stroke-width=\".65\" />\n        <text x=\"4\" y=\"-3\">UAV {{ lastWorld.sysid }}</text>\n      </g>\n    </svg>\n\n    <dl>\n      <div><dt>SYSID</dt><dd>{{ latest?.sysid ?? '—' }}</dd></div>\n      <div><dt>Tuổi mẫu NED</dt><dd>{{ ageLabel }}</dd></div>\n      <div><dt>N / E / D (m)</dt><dd>{{ triple(latest, ['ned_n_m', 'ned_e_m', 'ned_d_m']) }}</dd></div>\n      <div><dt>World X / Y / Z (m)</dt><dd>{{ triple(lastWorld, ['x_m', 'y_m', 'z_m']) }}</dd></div>\n      <div><dt>Cao độ world Z (m)</dt><dd>{{ number(lastWorld?.z_m) }}</dd></div>\n      <div><dt>Transform</dt><dd>{{ latest ? (latest.transform_valid ? 'Đã cấu hình' : 'Chưa cấu hình') : '—' }}</dd></div>\n    </dl>\n    <p v-if=\"lastWorld && !tracking\">Đang hiển thị vị trí world cuối đã biết.</p>\n  </section>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      // World geometry from config/zones.json.\n      gateways: [\n        { \"id\": \"A\", \"x\": 0, \"y\": 0, \"radius\": 40, \"color\": \"#1687ff\" },\n        { \"id\": \"B\", \"x\": 60, \"y\": 0, \"radius\": 40, \"color\": \"#ff8800\" },\n        { \"id\": \"C\", \"x\": 30, \"y\": -51.96152423, \"radius\": 40, \"color\": \"#a645ed\" }\n      ],\n      latest: null,\n      lastWorld: null,\n      trail: [],\n      arrivedAt: null,\n      clock: 0,\n      timer: null\n    }\n  },\n  computed: {\n    timedOut() {\n      const timeout = Math.max(1500, 3 * (this.latest?.metrics_interval_ms ?? 100))\n      return this.arrivedAt !== null && this.clock - this.arrivedAt >= timeout\n    },\n    tracking() {\n      return !this.timedOut && this.latest?.position_status === 'VALID' &&\n        this.latest.position_valid && this.latest.transform_valid\n    },\n    status() {\n      if (this.timedOut) return 'MẤT CẬP NHẬT UDP'\n      return this.latest?.position_status ?? 'ĐANG CHỜ PX4'\n    },\n    ageLabel() {\n      if (this.latest?.position_age_ms == null) return '—'\n      return Math.floor(this.latest.position_age_ms + this.clock - this.arrivedAt) + ' ms'\n    },\n    trailPoints() {\n      return this.trail.map(point => point.x_m + ',' + -point.y_m).join(' ')\n    },\n    viewBox() {\n      // Include the coverage circles and recent UAV positions at the same scale.\n      let left = -50, right = 122, top = -51, bottom = 51\n      for (const gateway of this.gateways) {\n        left = Math.min(left, gateway.x - gateway.radius - 8)\n        right = Math.max(right, gateway.x + gateway.radius + 8)\n        top = Math.min(top, -gateway.y - gateway.radius - 8)\n        bottom = Math.max(bottom, -gateway.y + gateway.radius + 8)\n      }\n      for (const point of this.trail) {\n        left = Math.min(left, point.x_m - 8)\n        right = Math.max(right, point.x_m + 17)\n        top = Math.min(top, -point.y_m - 8)\n        bottom = Math.max(bottom, -point.y_m + 8)\n      }\n      return [left, top, right - left, bottom - top].join(' ')\n    }\n  },\n  mounted() {\n    // Subscribe to live messages so a cached Dashboard payload cannot look fresh.\n    this.$socket.on('msg-input:' + this.id, this.receive)\n    this.timer = setInterval(() => { this.clock = performance.now() }, 200)\n  },\n  unmounted() {\n    this.$socket.off('msg-input:' + this.id, this.receive)\n    clearInterval(this.timer)\n  },\n  methods: {\n    receive({ payload }) {\n      if (payload?.source !== 'PX4_PROXY') return\n      if (this.latest && (this.latest.sysid !== payload.sysid ||\n          payload.sequence < this.latest.sequence)) {\n        this.lastWorld = null\n        this.trail = []\n      }\n      this.latest = payload\n      this.clock = this.arrivedAt = performance.now()\n      if (!this.tracking) return\n      const previous = this.lastWorld\n      this.lastWorld = payload\n      if (!previous || previous.x_m !== payload.x_m || previous.y_m !== payload.y_m) {\n        this.trail.push(payload)\n        if (this.trail.length > 240) this.trail.shift()\n      }\n    },\n    number(value) {\n      return Number.isFinite(value) ? value.toFixed(2) : '—'\n    },\n    triple(sample, keys) {\n      return keys.map(key => this.number(sample?.[key])).join(' / ')\n    }\n  }\n}\n</script>\n\n<style>\n.px4-world {\n  color: #16314a;\n  background: #f7fafc;\n  padding: clamp(12px, 2.5vw, 24px);\n  border-radius: 12px;\n}\n.px4-world header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }\n.px4-world h2 { font-size: 1.25rem; margin: 0; }\n.px4-world .px4-state { color: #823b13; background: #fff0da; padding: 4px 9px; border-radius: 6px; font-weight: 700; }\n.px4-world .px4-state.live { color: #07533d; background: #d6f5e9; }\n.px4-world svg { display: block; width: 100%; height: clamp(230px, 45vw, 540px); background: #ecf3f8; margin: 14px 0; border-radius: 8px; }\n.px4-world svg text { font: 3px system-ui, sans-serif; fill: #18354c; }\n.px4-world .px4-axis { stroke: #648096; stroke-width: .28; fill: none; }\n.px4-world .px4-zone { fill: currentColor; fill-opacity: .07; stroke: currentColor; stroke-width: .45; stroke-dasharray: 1.4 1; }\n.px4-world .px4-gateway { fill: currentColor; }\n.px4-world .px4-trail { fill: none; stroke: #098779; stroke-width: .55; }\n.px4-world .px4-uav { fill: #08796e; stroke: white; stroke-width: .35; }\n.px4-world dl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 0; }\n.px4-world dt { color: #436179; font-size: .85rem; }\n.px4-world dd { font-variant-numeric: tabular-nums; font-weight: 650; margin: 2px 0 0; }\n.px4-world p { margin: 12px 0 0; color: #823b13; }\n</style>\n",
-    "storeOutMessages": false,
-    "fwdInMessages": false,
-    "resendOnRefresh": false,
-    "templateScope": "local",
-    "className": "",
-    "x": 820,
-    "y": 100,
+    "name": "NOC dark theme",
+    "format": ":root { color-scheme:dark; background:#0b1320; scrollbar-color:#344a64 #0b1320; }\n.v-application .v-main { background:#0b1320; }\n.v-application .v-navigation-drawer, .v-application .v-app-bar {\n    background:#121e2e !important; color:#e5edf9 !important;\n    border-color:#293b51 !important;\n}\n.v-navigation-drawer .v-list-item--active { color:#8bbdff; }\n.noc {\n    max-width:1470px; margin:0 auto; padding:clamp(12px,2.2vw,36px);\n    color:#e5edf9; font-family:Inter,\"Segoe UI\",Arial,sans-serif;\n}\n.noc-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:24px; }\n.noc h1 { font-size:clamp(28px,3vw,43px); line-height:1.08; margin:6px 0 9px; letter-spacing:-.04em; }\n.noc h2 { font-size:17px; margin:0 0 14px; font-weight:650; }\n.noc p { color:#a6b7ce; margin:0; line-height:1.55; }\n.noc small { color:#83b5f7; font-size:11px; letter-spacing:.115em; font-weight:650; }\n.noc-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:14px; }\n.noc-four { grid-template-columns:repeat(4,minmax(0,1fr)); }\n.noc-card, .noc-panel { border:1px solid #293b51; background:#131e2e; border-radius:11px; padding:20px; min-width:0; }\n.noc-panel { margin-bottom:14px; }\n.noc-card strong { display:block; font-size:clamp(20px,2.2vw,31px); margin:10px 0 5px; overflow-wrap:anywhere; }\n.noc-card p, .noc-note { font-size:12px; }\n.noc .noc-note { margin-top:14px; }\n.noc .Online { color:#6ad8ab; }\n.noc .Stale { color:#f2c374; }\n.noc .Offline { color:#f5949b; }\n.noc .Unknown { color:#a6b7ce; }\n.noc-badge { background:#18273a; border:1px solid #344a64; border-radius:25px; padding:5px 13px; }\n.noc-path { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:22px; }\n.noc-path span { background:#192a41; border:1px solid #354a65; padding:8px 12px; border-radius:5px; }\n.noc-path b { color:#6ba5ff; }\n.noc-status { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }\n.noc-status span { border:1px solid #2c4059; border-radius:6px; padding:7px 10px; }\n.noc-status em { font-style:normal; margin-left:8px; }\n.noc-stack { display:grid; margin-top:20px; }\n.noc dl { display:grid; grid-template-columns:minmax(120px,1fr) 2fr; gap:8px 15px; margin:0; }\n.noc dt { color:#a6b7ce; }\n.noc dd { margin:0; overflow-wrap:anywhere; }\n.noc-maplayout { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(0,1fr); gap:14px; }\n.noc-map { background:#0e1928; padding:4px; }\n.noc svg { display:block; width:100%; max-height:520px; }\n.noc-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:14px; }\n.noc-toolbar h2 { margin:0 auto 0 0; }\n.noc-toolbar label { color:#a6b7ce; font-size:13px; }\n.noc select { border:1px solid #344962; border-radius:6px; background:#18283d; color:#e5edf9; padding:6px 9px; margin-left:5px; }\n.noc-scroll { overflow:auto; }\n.noc table { width:100%; border-collapse:collapse; white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; }\n.noc td, .noc th { border-bottom:1px solid #2c3b50; padding:11px 10px; text-align:left; }\n.noc thead { background:#0f1928; color:#a6b7ce; }\n.noc tbody th { font-weight:600; }\n.noc-rank { width:27%; min-width:65px; }\n.noc-bar { height:8px; background:#679de4; border-radius:3px; }\n.noc-bar.baseline { background:#68c9a6; }\n.noc p.noc-empty { text-align:center; padding:35px 0; color:#a6b7ce; }\n.noc p.noc-alert { color:#f2c374; margin-bottom:12px; }\n@media (max-width:850px) {\n    .noc-four { grid-template-columns:repeat(2,minmax(0,1fr)); }\n    .noc-maplayout { grid-template-columns:1fr; }\n}\n@media (max-width:620px) {\n    .noc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }\n    .noc-panel,.noc-card { padding:12px; }\n}\n\n/* Full-width groups keep the established theme while sharing one compact page grid. */\n.noc-monitor, .noc-research { width:100%; max-width:none; padding:clamp(12px,1.4vw,25px); }\n.noc-monitor .noc-heading, .noc-research .noc-heading { margin-bottom:15px; }\n.noc-monitor h1, .noc-research h1 { margin:0 0 5px; font-size:clamp(26px,2.15vw,38px); }\n.noc-monitor h2, .noc-research h2 { font-size:16px; }\n.noc-heading-status { display:grid; justify-items:end; gap:6px; text-align:right; }\n.noc-quiet { color:#a6b7ce; font-size:12px; }\n.noc-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; clip:rect(0,0,0,0); overflow:hidden; white-space:nowrap; }\n.noc-monitor .noc-grid { gap:10px; margin-bottom:10px; }\n.noc-monitor .noc-card { padding:12px 14px; min-height:79px; }\n.noc-monitor .noc-card strong { margin:4px 0 2px; font-size:clamp(19px,1.65vw,27px); line-height:1.2; }\n.noc-monitor .noc-card p { line-height:1.3; }\n.noc-monitor .noc-algorithm strong { font-size:clamp(16px,1.55vw,25px); }\n.noc-components {\n    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px 12px;\n    margin-bottom:12px; padding:9px 12px; border:1px solid #293b51;\n    background:#131e2e; border-radius:8px;\n}\n.noc-component { display:grid; gap:1px; min-width:0; }\n.noc-component > div { display:flex; align-items:center; flex-wrap:wrap; gap:3px 6px; }\n.noc-component b { font-size:12px; font-weight:600; }\n.noc-component em { font-style:normal; font-size:11px; }\n.noc-component time { color:#a6b7ce; margin-left:12px; font-size:11px; font-variant-numeric:tabular-nums; }\n.noc-dot { width:6px; height:6px; flex:none; background:currentColor; border-radius:50%; }\n.noc-monitor-grid, .noc-study-grid { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) minmax(0,1.23fr); align-items:stretch; }\n.noc-study-grid { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }\n.noc-monitor .noc-panel, .noc-research .noc-panel { padding:13px 14px; margin-bottom:12px; }\n.noc-monitor .noc-toolbar, .noc-research .noc-toolbar { margin-bottom:10px; }\n.noc-monitor .noc-map { display:flex; flex-direction:column; }\n.noc-monitor .noc-map-canvas {\n    display:block; width:100%; height:auto; aspect-ratio:620/420; max-height:clamp(290px,41vh,520px);\n    margin:auto 0; background:#0e1928; border:1px solid #293b51; border-radius:8px;\n}\n.noc-map-canvas text { font:600 15px Inter,\"Segoe UI\",Arial,sans-serif; }\n.noc-map-canvas .noc-uav text { font-size:13px; }\n.noc-map-footer { display:flex; justify-content:space-between; align-items:center; gap:5px 12px; flex-wrap:wrap; padding-top:9px; }\n.noc-coordinates { display:flex; flex-wrap:wrap; gap:5px 15px; font-size:12px; color:#a6b7ce; }\n.noc-coordinates b { color:#e5edf9; font-variant-numeric:tabular-nums; }\n.noc-monitor .noc-links { display:flex; flex-direction:column; }\n.noc-link-table th:not(:first-child), .noc-link-table td { text-align:right; }\n.noc .noc-link-table td, .noc .noc-link-table th { padding:7px 7px; }\n.noc-link-table thead small { display:block; margin-top:1px; font-size:10px; letter-spacing:0; color:#a6b7ce; }\n.noc-chart-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin:13px 0 5px; }\n.noc-chart-header h3 { font-size:14px; font-weight:650; margin:0; }\n.noc .noc-trend { width:100%; height:auto; max-height:225px; margin:auto 0; font-size:11px; }\n.noc .noc-chart-empty { display:grid; place-items:center; min-height:130px; flex:1; padding:9px; }\n.noc-monitor .noc-events .noc-empty { padding:13px 0; font-size:13px; }\n.noc-event-scroll { max-height:158px; }\n.noc-events .noc-scroll thead { position:sticky; top:0; z-index:1; }\n.noc-events table td, .noc-events table th { padding-top:7px; padding-bottom:7px; }\n.noc-session { overflow:hidden; max-width:min(36vw,340px); white-space:nowrap; text-overflow:ellipsis; }\n\n.noc-study-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; justify-content:space-between; margin-bottom:12px; }\n.noc-study-toolbar .noc-study-filters { margin:0; }\n.noc-segments { display:flex; gap:4px; padding:3px; border-radius:8px; border:1px solid #293b51; background:#131e2e; }\n.noc-segments button { border-radius:5px; padding:6px 10px; color:#a6b7ce; font-size:13px; font-weight:600; }\n.noc-segments button[aria-pressed=true] { background:#20354f; color:#e5edf9; }\n.noc-segments button:focus-visible, .noc select:focus-visible { outline:2px solid #6ba5ff; outline-offset:2px; }\n.noc-bar-row { display:grid; grid-template-columns:minmax(130px,1.2fr) minmax(50px,1.55fr) minmax(54px,max-content); align-items:center; gap:9px; margin:12px 0; font-size:13px; }\n.noc-bar-row b, .noc-ci-row b { text-align:right; font-variant-numeric:tabular-nums; }\n.noc-bar-track { height:8px; border-radius:3px; background:#202f43; }\n.noc-ci-row { margin:9px 0; font-size:13px; }\n.noc-ci-row > div { display:flex; align-items:center; justify-content:space-between; gap:8px; }\n.noc .noc-ci-row svg { display:block; width:100%; height:15px; margin-top:2px; }\n.noc .noc-ci-row small { color:#a6b7ce; letter-spacing:0; font-variant-numeric:tabular-nums; }\n.noc-emphasis { background:#182940; }\n.noc-results-table th:not(:first-child), .noc-results-table td { text-align:right; }\n.noc-results-table thead th { white-space:normal; }\n.noc-sitl-table { max-width:850px; }\n\n@media (max-width:1150px) {\n    .noc-components { grid-template-columns:repeat(3,minmax(0,1fr)); }\n}\n@media (max-width:1000px) {\n    .noc-monitor-grid, .noc-study-grid { grid-template-columns:1fr; }\n}\n@media (max-width:650px) {\n    .noc-monitor .noc-heading, .noc-research .noc-heading { align-items:flex-start; }\n    .noc-monitor .noc-four, .noc-components { grid-template-columns:repeat(2,minmax(0,1fr)); }\n    .noc-bar-row { grid-template-columns:minmax(104px,1.2fr) minmax(35px,1.25fr) minmax(52px,max-content); gap:6px; }\n    .noc-heading-status .noc-quiet { max-width:110px; }\n}\n",
+    "templateScope": "site:style",
+    "x": 650,
+    "y": 420,
     "wires": [
       []
     ]
   },
   {
-    "id": "2644b3f343801005",
-    "type": "ui-base",
-    "name": "PX4 SITL",
-    "path": "/px4-dashboard",
-    "appIcon": "",
-    "includeClientData": false,
-    "acceptsClientConfig": [],
-    "showPathInSidebar": false,
-    "headerContent": "page",
-    "navigationStyle": "default",
-    "titleBarStyle": "default",
-    "showReconnectNotification": true,
-    "notificationDisplayTime": 1,
-    "showDisconnectNotification": true,
-    "allowInstall": false
-  },
-  {
-    "id": "2644b3f343801006",
+    "id": "pbl3-page-monitoring",
     "type": "ui-page",
-    "name": "Gazebo",
     "ui": "2644b3f343801005",
-    "path": "/gazebo",
-    "icon": "flight",
+    "name": "Network Monitoring",
+    "path": "/monitoring",
+    "icon": "view-dashboard",
     "layout": "grid",
     "theme": "2644b3f343801008",
+    "order": 1,
+    "className": "",
     "breakpoints": [
       {
-        "name": "Default",
+        "name": "Mobile",
         "px": 0,
-        "cols": 3
-      },
-      {
-        "name": "Tablet",
-        "px": 576,
-        "cols": 6
+        "cols": 12
       },
       {
         "name": "Desktop",
@@ -127,16 +152,14 @@
         "cols": 12
       }
     ],
-    "order": 1,
-    "className": "",
     "visible": "true",
     "disabled": "false"
   },
   {
-    "id": "2644b3f343801007",
+    "id": "pbl3-group-monitoring",
     "type": "ui-group",
-    "name": "UAV",
-    "page": "2644b3f343801006",
+    "page": "pbl3-page-monitoring",
+    "name": "Network Monitoring",
     "width": 12,
     "height": 1,
     "order": 1,
@@ -147,22 +170,87 @@
     "groupType": "default"
   },
   {
-    "id": "2644b3f343801008",
-    "type": "ui-theme",
-    "name": "Gazebo terrain",
-    "colors": {
-      "surface": "#f7fafc",
-      "primary": "#08796e",
-      "bgPage": "#e5edf3",
-      "groupBg": "#ffffff",
-      "groupOutline": "#c7d7e4"
-    },
-    "sizes": {
-      "density": "default",
-      "pagePadding": "12px",
-      "groupGap": "12px",
-      "groupBorderRadius": "8px",
-      "widgetGap": "12px"
-    }
+    "id": "pbl3-widget-monitoring",
+    "type": "ui-template",
+    "z": "2644b3f343801000",
+    "group": "pbl3-group-monitoring",
+    "page": "",
+    "ui": "",
+    "name": "Network Monitoring",
+    "order": 1,
+    "width": 12,
+    "height": 0,
+    "format": "<template>\n  <section class=\"noc noc-monitor\">\n    <header class=\"noc-heading\">\n      <div><h1>Network Monitoring</h1><p>{{ data.world || 'map_PBL3' }} · {{ data.current ? 'SYSID ' + data.current.sysid : 'Chờ telemetry từ PX4 SITL' }}</p></div>\n      <div class=\"noc-heading-status\">\n        <span class=\"noc-badge\" :class=\"data.states?.proxy\">Proxy · {{ data.states?.proxy || 'Offline' }}</span>\n        <span class=\"noc-quiet\">Mẫu gần nhất {{ clock(data.updates?.proxy) }}</span>\n      </div>\n    </header>\n\n    <p v-if=\"data.error\" class=\"noc-alert\">{{ data.error }}</p>\n    <p v-for=\"warning in data.warnings || []\" :key=\"warning\" class=\"noc-alert\">{{ warning }}</p>\n\n    <div class=\"noc-grid noc-four\">\n      <div class=\"noc-card noc-algorithm\"><small>THUẬT TOÁN</small><strong>{{ data.algorithm || 'Unknown' }}</strong></div>\n      <div class=\"noc-card\"><small>GATEWAY PROXY ĐANG CHỌN</small><strong>{{ data.current?.serving ?? 'N/A' }}</strong></div>\n      <div class=\"noc-card\"><small>HANDOVER QUAN SÁT</small><strong>{{ count('handover') }}</strong><p>Central ACK {{ count('ack') }}</p></div>\n      <div class=\"noc-card\"><small>PING-PONG</small><strong>{{ count('ping') }}</strong><p>Trong vòng 5 giây</p></div>\n    </div>\n\n    <div class=\"noc-components\" aria-label=\"Trạng thái thành phần\">\n      <div v-for=\"item in components\" :key=\"item.label\" class=\"noc-component\">\n        <div><span class=\"noc-dot\" :class=\"item.state\"></span><b>{{ item.label }}</b><em :class=\"item.state\">{{ item.state }}</em></div>\n        <time>{{ clock(item.stamp) }}</time>\n      </div>\n    </div>\n\n    <div class=\"noc-monitor-grid\">\n      <div class=\"noc-panel noc-map\">\n        <div class=\"noc-toolbar\"><h2>Bản đồ mạng</h2><span class=\"noc-quiet\">World ENU · m</span></div>\n        <svg class=\"noc-map-canvas\" viewBox=\"0 0 620 420\" width=\"620\" height=\"420\" role=\"img\" aria-label=\"Vùng phủ Gateway và vị trí UAV\">\n          <defs>\n            <pattern id=\"pbl3-map-grid\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><path d=\"M25 0H0V25\" fill=\"none\" stroke=\"#26374a\" stroke-width=\"1\"/></pattern>\n            <clipPath id=\"pbl3-map-bounds\"><rect width=\"620\" height=\"420\"/></clipPath>\n          </defs>\n          <rect width=\"620\" height=\"420\" fill=\"url(#pbl3-map-grid)\"/>\n          <g clip-path=\"url(#pbl3-map-bounds)\">\n            <g v-for=\"(g,i) in zones\" :key=\"g.id\" :style=\"{color:color(i)}\" :transform=\"at(g.antenna_position_m.x,g.antenna_position_m.y)\">\n              <circle class=\"noc-zone\" :r=\"g.coverage_radius_m*map.scale\" fill=\"currentColor\" fill-opacity=\".055\" stroke=\"currentColor\" stroke-width=\"1.3\" stroke-dasharray=\"5 4\"/>\n              <circle :r=\"g.id===data.current?.serving ? 6 : 4\" fill=\"currentColor\"/>\n              <text x=\"9\" y=\"-9\" fill=\"currentColor\">{{ g.id }}</text>\n            </g>\n            <path :d=\"trailPath\" fill=\"none\" stroke=\"#9cc8ec\" stroke-width=\"1.6\"/>\n            <g v-if=\"position\" class=\"noc-uav\" :transform=\"at(position[0],position[1])\">\n              <circle r=\"9\" fill=\"#72b2ff\" fill-opacity=\".25\"/>\n              <circle r=\"4.5\" fill=\"#e4f3ff\" stroke=\"#72b2ff\" stroke-width=\"1\"/>\n              <text x=\"10\" y=\"15\" fill=\"#f0f6ff\">UAV</text>\n            </g>\n          </g>\n          <path d=\"M582 57V33l-5 6m5-6 5 6\" stroke=\"#afc0d5\" fill=\"none\" stroke-width=\"1.5\"/>\n          <text x=\"582\" y=\"25\" text-anchor=\"middle\" fill=\"#afc0d5\">N</text>\n        </svg>\n        <div class=\"noc-map-footer\">\n          <div class=\"noc-coordinates\"><span>Đông <b>{{ axis(0) }}</b></span><span>Bắc <b>{{ axis(1) }}</b></span><span>Cao <b>{{ axis(2) }}</b></span></div>\n          <div v-if=\"!position\" class=\"noc-quiet\">Vị trí UAV N/A</div>\n        </div>\n      </div>\n\n      <div class=\"noc-panel noc-links\">\n        <div class=\"noc-toolbar\"><h2>Chất lượng liên kết</h2></div>\n        <div class=\"noc-scroll\"><table class=\"noc-link-table\">\n          <thead><tr><th scope=\"col\">GW</th><th v-for=\"entry in metrics\" :key=\"entry.id\" scope=\"col\" :title=\"entry.title\">{{ entry.name }} <small v-if=\"entry.unit\">{{ entry.unit }}</small></th></tr></thead>\n          <tbody><tr v-for=\"(id,i) in ids\" :key=\"id\"><th scope=\"row\" :style=\"{color:color(i)}\">{{ id }}</th><td v-for=\"entry in metrics\" :key=\"entry.id\">{{ fmt(data.links?.[id]?.[entry.id],entry.id) }}</td></tr></tbody>\n        </table></div>\n        <div class=\"noc-chart-header\">\n          <h3>Diễn biến theo thời gian</h3>\n          <label><span class=\"noc-sr\">Chỉ số biểu đồ</span><select v-model=\"metric\" class=\"noc-live-metric\"><option v-for=\"entry in metrics\" :key=\"entry.id\" :value=\"entry.id\">{{ entry.name }} {{ entry.unit }}</option></select></label>\n        </div>\n        <p v-if=\"!lines.length\" class=\"noc-empty noc-chart-empty\">N/A · Chờ mẫu hợp lệ</p>\n        <svg v-else class=\"noc-trend\" viewBox=\"0 0 640 198\" width=\"640\" height=\"198\" role=\"img\" aria-label=\"Biểu đồ chỉ số theo thời gian của phiên\">\n          <g v-for=\"item in grid\" :key=\"item.y\"><path :d=\"'M55 '+item.y+'H617'\" stroke=\"#314158\"/><text x=\"48\" :y=\"item.y+4\" text-anchor=\"end\" fill=\"#b2c2d6\">{{ item.label }}</text></g>\n          <g v-for=\"line in lines\" :key=\"line.id\" :stroke=\"line.color\"><path :d=\"line.path\" fill=\"none\" stroke-width=\"2.4\"/><circle v-for=\"point in line.dots\" :key=\"point.join(',')\" :cx=\"point[0]\" :cy=\"point[1]\" r=\"2\" :fill=\"line.color\"/></g>\n          <text x=\"55\" y=\"185\" fill=\"#b2c2d6\">−{{ span.toFixed(1) }} s</text><text x=\"617\" y=\"185\" text-anchor=\"end\" fill=\"#b2c2d6\">Mẫu mới nhất</text>\n        </svg>\n      </div>\n    </div>\n\n    <div class=\"noc-panel noc-events\">\n      <div class=\"noc-toolbar\"><h2>Nhật ký chuyển giao</h2><span v-if=\"data.session\" class=\"noc-quiet noc-session\" :title=\"data.session\">{{ data.session }}</span><label>Nguồn <select v-model=\"source\" class=\"noc-event-source\"><option value=\"\">Tất cả</option><option>Proxy CSV</option><option>Central ACK</option></select></label></div>\n      <p v-if=\"!events.length\" class=\"noc-empty\">Chưa ghi nhận sự kiện trong phiên quan sát.</p>\n      <div v-else class=\"noc-scroll noc-event-scroll\"><table>\n        <thead><tr><th scope=\"col\">Giờ</th><th scope=\"col\">Từ</th><th scope=\"col\">Đến</th><th scope=\"col\">Quan sát</th><th scope=\"col\">Nguồn</th></tr></thead>\n        <tbody><tr v-for=\"(event,index) in events\" :key=\"index\"><td>{{ clock(event.time,true) }}</td><td>{{ event.from ?? 'N/A' }}</td><td>{{ event.to }}</td><td>{{ event.ping ? 'Ping-pong' : event.received ? 'Đã xác nhận' : event.uncertain ? 'Mẫu đầu / sau khoảng trống' : event.to==='NONE' ? 'NONE' : 'Đổi lựa chọn' }}</td><td>{{ event.kind }}{{ event.received ? ' · giờ đọc log' : '' }}</td></tr></tbody>\n      </table></div>\n    </div>\n  </section>\n</template>\n<script>\nexport default {\n  data() { return { metric:'rssi', source:'', colors:['#6ba5ff','#65d5ab','#e6b878','#bf9aeb'], metrics:[\n    {id:'rssi',name:'RSSI',unit:'dBm'},{id:'rt',name:'RT',unit:'s',title:'Residence Time · Thời gian lưu trú'},{id:'load',name:'Tải',unit:'%'},\n    {id:'rtt',name:'RTT',unit:'ms'},{id:'loss',name:'Probe Loss',unit:'%'},{id:'saw',name:'SAW',unit:''}\n  ] } },\n  computed:{\n    data() { return this.msg?.payload || {} },\n    zones() { return this.data.zones || [] },\n    ids() { return this.zones.map(g=>g.id) },\n    position() { return this.data.current?.position },\n    history() { return this.data.chart || [] },\n    components() {\n      const states=this.data.states || {}, updates=this.data.updates || {};\n      return [\n        {label:'PX4 SITL',state:states.simulation || 'Unknown',stamp:updates.simulation},\n        {label:'Proxy',state:states.proxy || 'Offline',stamp:updates.proxy},\n        {label:'Central',state:states.central || 'Unknown',stamp:updates.central},\n        ...this.ids.map(id=>({label:'Gateway '+id,state:states.gateways?.[id] || 'Unknown',stamp:updates.gateways?.[id]}))\n      ];\n    },\n    map() {\n      if (!this.zones.length) return {scale:1,x:310,y:210};\n      const xs=[],ys=[];\n      for (const g of this.zones) {\n        const p=g.antenna_position_m, r=g.coverage_radius_m;\n        xs.push(p.x-r,p.x+r);\n        ys.push(p.y-r,p.y+r);\n      }\n      if (this.position) { xs.push(this.position[0]); ys.push(this.position[1]); }\n      const left=Math.min(...xs), right=Math.max(...xs), south=Math.min(...ys), north=Math.max(...ys);\n      const scale=Math.min(530/Math.max(1,right-left),366/Math.max(1,north-south));\n      return {scale,x:310-(left+right)*scale/2,y:210+(south+north)*scale/2};\n    },\n    trailPath() {\n      let path='', previous=null;\n      for (const frame of this.history) {\n        const point=frame.position;\n        if (point) {\n          path += (previous!==null && frame.stamp-previous<=1500 ? ' L' : ' M')\n            +(this.map.x+point[0]*this.map.scale)+' '+(this.map.y-point[1]*this.map.scale);\n        }\n        previous=point ? frame.stamp : null;\n      }\n      return path;\n    },\n    span() { return ((this.history.at(-1)?.stamp ?? 0)-(this.history[0]?.stamp ?? 0))/1000 },\n    limits() {\n      const numbers=this.history.flatMap(f=>this.ids.map(id=>f.links[id]?.[this.metric])).filter(Number.isFinite);\n      if (!numbers.length) return null;\n      const low=Math.min(...numbers), high=Math.max(...numbers);\n      const pad = low===high ? (Math.abs(low)*.05 || .05) : 0;\n      return [low-pad,high+pad];\n    },\n    grid() {\n      if (!this.limits) return [];\n      const [low,high]=this.limits;\n      return [0,1,2,3,4].map(i=>({y:17+i*35,label:this.fmt(high-(high-low)*i/4,this.metric)}));\n    },\n    lines() {\n      if (!this.limits) return [];\n      const [low,high]=this.limits;\n      return this.ids.map((id,index)=>{\n        let path='', previous=null;\n        const dots=[];\n        for (const frame of this.history) {\n          const value=frame.links[id]?.[this.metric];\n          if (!Number.isFinite(value)) { previous=null; continue; }\n          const x=617-562*(this.history.at(-1).stamp-frame.stamp)/Math.max(500,this.span*1000);\n          const y=157-140*(value-low)/(high-low);\n          if (previous!==null && frame.stamp-previous<=1500) path+=' L'+x+' '+y;\n          else { path+=' M'+x+' '+y; dots.push([x,y]); }\n          previous=frame.stamp;\n        }\n        return {id,color:this.color(index),path,dots};\n      }).filter(line=>line.path);\n    },\n    events() { return (this.data.events || []).filter(e=>!this.source || e.kind===this.source) }\n  },\n  methods:{\n    color(i) { return this.colors[i%this.colors.length] },\n    at(x,y) { return 'translate('+(this.map.x+x*this.map.scale)+' '+(this.map.y-y*this.map.scale)+')' },\n    axis(i) { return this.position ? this.position[i].toFixed(2)+' m' : 'N/A' },\n    clock(stamp, detail=false) {\n      return Number.isFinite(stamp) ? new Date(stamp).toLocaleTimeString('vi-VN',detail?{hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3}:undefined) : 'N/A';\n    },\n    count(key) {\n      const seen=key==='ack' ? this.data.ackAvailable || this.data.counts?.ack>0 : this.data.current || this.data.events?.length;\n      return seen ? this.data.counts?.[key] ?? 0 : 'N/A';\n    },\n    fmt(value,id) {\n      if (!Number.isFinite(value)) return 'N/A';\n      return (['load','loss'].includes(id)?value*100:value).toFixed(id==='saw'?3:2);\n    }\n  }\n}\n</script>\n",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "x": 680,
+    "y": 120,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "pbl3-page-research",
+    "type": "ui-page",
+    "ui": "2644b3f343801005",
+    "name": "Algorithm Comparison",
+    "path": "/research",
+    "icon": "chart-bar",
+    "layout": "grid",
+    "theme": "2644b3f343801008",
+    "order": 2,
+    "className": "",
+    "breakpoints": [
+      {
+        "name": "Mobile",
+        "px": 0,
+        "cols": 12
+      },
+      {
+        "name": "Desktop",
+        "px": 1024,
+        "cols": 12
+      }
+    ],
+    "visible": "true",
+    "disabled": "false"
+  },
+  {
+    "id": "pbl3-group-research",
+    "type": "ui-group",
+    "page": "pbl3-page-research",
+    "name": "Algorithm Comparison",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": false,
+    "className": "",
+    "visible": "true",
+    "disabled": "false",
+    "groupType": "default"
+  },
+  {
+    "id": "pbl3-widget-research",
+    "type": "ui-template",
+    "z": "2644b3f343801000",
+    "group": "pbl3-group-research",
+    "page": "",
+    "ui": "",
+    "name": "Algorithm Comparison",
+    "order": 1,
+    "width": 12,
+    "height": 0,
+    "format": "<template>\n  <section class=\"noc noc-research\">\n    <header class=\"noc-heading\">\n      <div><h1>Algorithm Comparison</h1><p>Kết quả đã nghiệm thu · MDP v3</p></div>\n    </header>\n\n    <div class=\"noc-study-toolbar\">\n      <div class=\"noc-segments\" role=\"group\" aria-label=\"Nguồn kết quả\">\n        <button type=\"button\" :aria-pressed=\"dataset==='benchmark'\" @click=\"dataset='benchmark'\">Benchmark ngoại tuyến</button>\n        <button type=\"button\" :aria-pressed=\"dataset==='sitl'\" @click=\"dataset='sitl'\">SITL đã lưu</button>\n      </div>\n      <div class=\"noc-toolbar noc-study-filters\">\n        <label v-if=\"dataset==='benchmark'\">Nhóm <select v-model=\"group\" class=\"noc-study-group\"><option value=\"all\">Toàn bộ</option><option value=\"clean\">Kênh sạch</option><option value=\"nlos\">NLoS</option></select></label>\n        <label>Chỉ số <select v-model=\"metric\" class=\"noc-study-metric\"><option v-for=\"m in choices\" :key=\"m.id\" :value=\"m.id\">{{ m.label }}</option></select></label>\n      </div>\n    </div>\n\n    <template v-if=\"dataset==='benchmark'\">\n      <div class=\"noc-study-grid\">\n        <div class=\"noc-panel noc-bars\">\n          <div class=\"noc-toolbar\"><h2>{{ measure.label }}</h2><span class=\"noc-quiet\">{{ research.group_sizes?.[group] ?? 'N/A' }} lượt</span></div>\n          <div v-for=\"row in benchmarkRows\" :key=\"row.id\" class=\"noc-bar-row\">\n            <span>{{ row.name }}</span><div class=\"noc-bar-track\"><div class=\"noc-bar\" :style=\"{width:width(row.metrics[metric],benchmarkRows)+'%',background:row.color}\"></div></div><b>{{ format(row.metrics[metric],measure) }}</b>\n          </div>\n          <p class=\"noc-note\">Giá trị trung bình mỗi lượt trên tập đánh giá độc lập.</p>\n        </div>\n        <div class=\"noc-panel noc-intervals\">\n          <div class=\"noc-toolbar\"><h2>Chênh lệch và CI 95%</h2><span class=\"noc-quiet\">MDP v3 trừ đối chứng</span></div>\n          <div v-if=\"!intervalRows.length\" class=\"noc-empty\">N/A</div>\n          <div v-for=\"row in intervalRows\" :key=\"row.id\" class=\"noc-ci-row\">\n            <div><span>{{ row.name }}</span><b>{{ signed(row.delta) }}</b></div>\n            <svg viewBox=\"0 0 300 15\" width=\"300\" height=\"15\" role=\"img\" :aria-label=\"'CI 95% '+signed(row.low)+' đến '+signed(row.high)\">\n              <line x1=\"5\" x2=\"295\" y1=\"7.5\" y2=\"7.5\" stroke=\"#293b51\"/>\n              <line :x1=\"ciX(0)\" :x2=\"ciX(0)\" y1=\"1.5\" y2=\"13.5\" stroke=\"#8ea2ba\"/>\n              <line :x1=\"ciX(row.low)\" :x2=\"ciX(row.high)\" y1=\"7.5\" y2=\"7.5\" :stroke=\"row.color\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n              <circle :cx=\"ciX(row.delta)\" cy=\"7.5\" r=\"3.9\" :fill=\"row.color\"/>\n            </svg>\n            <small>[{{ signed(row.low) }}, {{ signed(row.high) }}]</small>\n          </div>\n          <p class=\"noc-note\">Bootstrap ghép cặp 10.000 mẫu. Vạch đứng đánh dấu Δ = 0.</p>\n        </div>\n      </div>\n\n      <div class=\"noc-panel\">\n        <div class=\"noc-toolbar\"><h2>Tổng hợp benchmark</h2></div>\n        <div class=\"noc-scroll\"><table class=\"noc-results-table\">\n          <thead><tr><th scope=\"col\">Phương pháp</th><th v-for=\"m in benchmarkMetrics\" :key=\"m.id\" scope=\"col\">{{ m.label }}</th></tr></thead>\n          <tbody><tr v-for=\"row in benchmarkRows\" :key=\"row.id\" :class=\"{'noc-emphasis':row.id==='mdp'}\"><th scope=\"row\">{{ row.name }}</th><td v-for=\"m in benchmarkMetrics\" :key=\"m.id\">{{ format(row.metrics[m.id],m) }}</td></tr></tbody>\n        </table></div>\n      </div>\n    </template>\n\n    <template v-else>\n      <div class=\"noc-panel noc-bars\">\n        <div class=\"noc-toolbar\"><h2>{{ measure.label }}</h2><span class=\"noc-quiet\">PX4 SITL/Gazebo · dữ liệu đã lưu</span></div>\n        <div v-for=\"row in sitlRows\" :key=\"row.id\" class=\"noc-bar-row\">\n          <span>{{ row.name }}</span><div class=\"noc-bar-track\"><div class=\"noc-bar\" :style=\"{width:width(row.metrics[metric],sitlRows)+'%',background:row.color}\"></div></div><b>{{ format(row.metrics[metric],measure) }}</b>\n        </div>\n        <p class=\"noc-note\">Tuyến A → B → C → A, kênh sạch. Báo cáo SITL có dữ liệu cho RSSI và MDP v3.</p>\n      </div>\n      <div class=\"noc-panel\">\n        <div class=\"noc-toolbar\"><h2>Tổng hợp SITL</h2></div>\n        <div class=\"noc-scroll\"><table class=\"noc-results-table noc-sitl-table\">\n          <thead><tr><th scope=\"col\">Chỉ số</th><th v-for=\"row in sitlRows\" :key=\"row.id\" scope=\"col\">{{ row.name }}</th></tr></thead>\n          <tbody><tr v-for=\"m in sitlSummary\" :key=\"m.id\"><th scope=\"row\">{{ m.label }}</th><td v-for=\"row in sitlRows\" :key=\"row.id\">{{ format(row.metrics[m.id],m) }}</td></tr></tbody>\n        </table></div>\n        <p class=\"noc-note\">J, chất lượng nhận, tổng thời gian mất kết nối và CI 95% là N/A trong bảng nghiệm thu SITL.</p>\n      </div>\n    </template>\n  </section>\n</template>\n<script>\nexport default {\n  data() { return {\n    dataset:'benchmark',group:'all',metric:'J',\n    methods:[\n      {id:'rssi',name:'RSSI + Hysteresis + TTT',color:'#68c9a6'},\n      {id:'saw',name:'SAW + Hysteresis + TTT',color:'#e6b878'},\n      {id:'greedy',name:'Reward tức thời',color:'#bf9aeb'},\n      {id:'mdp',name:'MDP v3',color:'#679de4'}\n    ],\n    benchmarkMetrics:[\n      {id:'J',label:'Reward chiết khấu (J)',digits:5},\n      {id:'quality',label:'Chất lượng nhận',digits:5},\n      {id:'handover',label:'Handover / lượt',digits:3},\n      {id:'ping_pong',label:'Ping-pong / lượt',digits:3},\n      {id:'outage_s',label:'Mất kết nối (s/lượt)',digits:3}\n    ],\n    sitlMetrics:[\n      {id:'handover',label:'Handover có ACK',digits:0},{id:'ping_pong',label:'Ping-pong',digits:0},\n      {id:'plr',label:'PLR (%)',digits:2,scale:100},\n      {id:'median_central_gap_ms',label:'Gap Central, trung vị (ms)',digits:2},\n      {id:'median_receive_gap_ms',label:'Gap NED, trung vị (ms)',digits:2},\n      {id:'max_receive_gap_ms',label:'Gap NED, lớn nhất (ms)',digits:2}\n    ]\n  } },\n  watch:{ dataset(next) { this.metric=next==='benchmark' ? 'J' : 'plr'; } },\n  computed:{\n    research() { return this.msg?.payload || {} },\n    choices() { return this.dataset==='benchmark' ? this.benchmarkMetrics : this.sitlMetrics },\n    measure() { return this.choices.find(item=>item.id===this.metric) || this.choices[0] },\n    benchmarkRows() {\n      return this.methods.map(m=>({...m,metrics:this.research.means?.[this.group]?.[m.id] || {}}));\n    },\n    intervalRows() {\n      return this.methods.slice(0,3).flatMap(m=>{\n        const comparison=this.research.paired?.[this.group]?.[m.id]?.[this.metric];\n        return Number.isFinite(comparison?.delta) && comparison.ci95?.length===2 && comparison.ci95.every(Number.isFinite)\n          ? [{...m,delta:comparison.delta,low:comparison.ci95[0],high:comparison.ci95[1]}] : [];\n      });\n    },\n    ciDomain() {\n      const values=[0,...this.intervalRows.flatMap(r=>[r.low,r.high,r.delta])];\n      const low=Math.min(...values),high=Math.max(...values);\n      const padding=(high-low)*.07 || 1;\n      return [low-padding,high+padding];\n    },\n    sitlRows() {\n      return [this.methods[0],this.methods[3]].map(m=>{\n        const row=this.research.sitl?.[m.id] || {};\n        return {...m,metrics:{...row,ned:Number.isFinite(row.sent) && Number.isFinite(row.received)\n          ? row.sent.toLocaleString('vi-VN')+' / '+row.received.toLocaleString('vi-VN') : null}};\n      });\n    },\n    sitlSummary() {\n      return [{id:'laps',label:'Vòng hoàn thành',digits:0},...this.sitlMetrics.slice(0,2),\n        {id:'ned',label:'NED phát / nhận trong 1 s'},...this.sitlMetrics.slice(2)];\n    }\n  },\n  methods:{\n    format(value,m) {\n      if (m.id==='ned' && typeof value==='string') return value;\n      return Number.isFinite(value) ? (value*(m.scale || 1)).toFixed(m.digits) : 'N/A';\n    },\n    signed(value) {\n      if (!Number.isFinite(value)) return 'N/A';\n      const absolute=Math.abs(value);\n      if (value===0) return '0';\n      const shown=absolute < .0001 ? absolute.toExponential(2) : absolute.toFixed(this.measure.id==='quality'?5:4);\n      return (value>0?'+':'−')+shown;\n    },\n    width(value,rows) {\n      const max=Math.max(0,...rows.map(r=>r.metrics[this.metric]).filter(Number.isFinite));\n      return max && Number.isFinite(value) ? value/max*100 : 0;\n    },\n    ciX(value) { return 5+290*(value-this.ciDomain[0])/(this.ciDomain[1]-this.ciDomain[0]) }\n  }\n}\n</script>\n",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "x": 680,
+    "y": 175,
+    "wires": [
+      []
+    ]
   }
 ]

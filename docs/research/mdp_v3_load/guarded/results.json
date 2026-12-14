@@ -1,0 +1,673 @@
+{
+  "selected": {
+    "q_margin": 0.05,
+    "min_load_gap": 0.0,
+    "may_leave_serving": false,
+    "cooldown_ms": 5000
+  },
+  "results": {
+    "low": {
+      "mdp_v3": {
+        "runs": 300,
+        "means": {
+          "handover": 6.923333333333333,
+          "ping_pong": 0.25666666666666665,
+          "tiebreak": 0.0,
+          "load_triggered_handover": 0.0,
+          "j": 3.1019825254132694,
+          "quality": 0.3414524356337207,
+          "outage_s": 11.875,
+          "selected_queue_occupancy": 3.82661728502068e-06
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ping_pong": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "outage_s": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "changed_runs": 0,
+        "activated_total": 0
+      },
+      "historical": {
+        "runs": 300,
+        "means": {
+          "handover": 6.923333333333333,
+          "ping_pong": 0.25666666666666665,
+          "tiebreak": 0.0,
+          "load_triggered_handover": 0.0,
+          "j": 3.1019825254132694,
+          "quality": 0.3414524356337207,
+          "outage_s": 11.875,
+          "selected_queue_occupancy": 3.82661728502068e-06
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ping_pong": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "outage_s": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "changed_runs": 0,
+        "activated_total": 0
+      },
+      "selected": {
+        "runs": 300,
+        "means": {
+          "handover": 6.923333333333333,
+          "ping_pong": 0.25666666666666665,
+          "tiebreak": 0.0,
+          "load_triggered_handover": 0.0,
+          "j": 3.1019825254132694,
+          "quality": 0.3414524356337207,
+          "outage_s": 11.875,
+          "selected_queue_occupancy": 3.82661728502068e-06
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ping_pong": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "outage_s": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "changed_runs": 0,
+        "activated_total": 0
+      }
+    },
+    "high": {
+      "mdp_v3": {
+        "runs": 300,
+        "means": {
+          "handover": 6.923333333333333,
+          "ping_pong": 0.25666666666666665,
+          "tiebreak": 0.0,
+          "load_triggered_handover": 0.0,
+          "j": 3.1019825254132694,
+          "quality": 0.3414524356337207,
+          "outage_s": 11.875,
+          "selected_queue_occupancy": 0.39133197578409445
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ping_pong": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "outage_s": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "changed_runs": 0,
+        "activated_total": 0
+      },
+      "historical": {
+        "runs": 300,
+        "means": {
+          "handover": 6.9366666666666665,
+          "ping_pong": 0.25333333333333335,
+          "tiebreak": 0.11,
+          "load_triggered_handover": 0.0,
+          "j": 3.102530803441137,
+          "quality": 0.3414550017026855,
+          "outage_s": 11.883333333333333,
+          "selected_queue_occupancy": 0.3848204575000034
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.013333333333333334,
+            "ci95": [
+              -0.02,
+              0.04666666666666667
+            ]
+          },
+          "ping_pong": {
+            "mean": -0.0033333333333333335,
+            "ci95": [
+              -0.016666666666666666,
+              0.006666666666666667
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.11,
+            "ci95": [
+              0.07,
+              0.15333333333333332
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": 0.0005482780278680658,
+            "ci95": [
+              -0.000694927560278478,
+              0.0022546095992751363
+            ]
+          },
+          "quality": {
+            "mean": 2.5660689648016967e-06,
+            "ci95": [
+              -8.735798726713597e-05,
+              9.552299873727558e-05
+            ]
+          },
+          "outage_s": {
+            "mean": 0.008333333333333333,
+            "ci95": [
+              -0.008333333333333333,
+              0.025
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": -0.006511518284091085,
+            "ci95": [
+              -0.009435662719457298,
+              -0.003927164293192889
+            ]
+          }
+        },
+        "changed_runs": 28,
+        "activated_total": 0
+      },
+      "selected": {
+        "runs": 300,
+        "means": {
+          "handover": 6.933333333333334,
+          "ping_pong": 0.25,
+          "tiebreak": 0.11,
+          "load_triggered_handover": 0.0,
+          "j": 3.1018744191370438,
+          "quality": 0.34144794028660436,
+          "outage_s": 11.88,
+          "selected_queue_occupancy": 0.38465977145558766
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.01,
+            "ci95": [
+              -0.02666666666666667,
+              0.043333333333333335
+            ]
+          },
+          "ping_pong": {
+            "mean": -0.006666666666666667,
+            "ci95": [
+              -0.02,
+              0.006666666666666667
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.11,
+            "ci95": [
+              0.07,
+              0.15333333333333332
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": -0.00010810627622543071,
+            "ci95": [
+              -0.0009321770557354442,
+              0.0007008007333846484
+            ]
+          },
+          "quality": {
+            "mean": -4.495347116305985e-06,
+            "ci95": [
+              -9.292600821077723e-05,
+              8.593210870194693e-05
+            ]
+          },
+          "outage_s": {
+            "mean": 0.005,
+            "ci95": [
+              -0.015,
+              0.023333333333333334
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": -0.0066722043285067775,
+            "ci95": [
+              -0.009580516933561661,
+              -0.004116603397445718
+            ]
+          }
+        },
+        "changed_runs": 28,
+        "activated_total": 0
+      }
+    },
+    "two_high": {
+      "mdp_v3": {
+        "runs": 300,
+        "means": {
+          "handover": 6.923333333333333,
+          "ping_pong": 0.25666666666666665,
+          "tiebreak": 0.0,
+          "load_triggered_handover": 0.0,
+          "j": 3.1019825254132694,
+          "quality": 0.3414524356337207,
+          "outage_s": 11.875,
+          "selected_queue_occupancy": 0.6875398679879205
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "ping_pong": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "quality": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "outage_s": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "changed_runs": 0,
+        "activated_total": 0
+      },
+      "historical": {
+        "runs": 300,
+        "means": {
+          "handover": 6.963333333333333,
+          "ping_pong": 0.25666666666666665,
+          "tiebreak": 0.11,
+          "load_triggered_handover": 0.0,
+          "j": 3.1009400817066317,
+          "quality": 0.341361447531796,
+          "outage_s": 11.898333333333333,
+          "selected_queue_occupancy": 0.6809732471603721
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.04,
+            "ci95": [
+              0.0033333333333333335,
+              0.07666666666666666
+            ]
+          },
+          "ping_pong": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.11,
+            "ci95": [
+              0.07333333333333333,
+              0.15333333333333332
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": -0.0010424437066373254,
+            "ci95": [
+              -0.004096658016504161,
+              0.0015099427090226525
+            ]
+          },
+          "quality": {
+            "mean": -9.09881019246984e-05,
+            "ci95": [
+              -0.0002053201403270364,
+              2.234583506640365e-05
+            ]
+          },
+          "outage_s": {
+            "mean": 0.023333333333333334,
+            "ci95": [
+              0.0033333333333333335,
+              0.043333333333333335
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": -0.006566620827548425,
+            "ci95": [
+              -0.009463640767397315,
+              -0.004066394681437549
+            ]
+          }
+        },
+        "changed_runs": 29,
+        "activated_total": 0
+      },
+      "selected": {
+        "runs": 300,
+        "means": {
+          "handover": 6.96,
+          "ping_pong": 0.25333333333333335,
+          "tiebreak": 0.11,
+          "load_triggered_handover": 0.0,
+          "j": 3.100283697402538,
+          "quality": 0.3413543861157149,
+          "outage_s": 11.895,
+          "selected_queue_occupancy": 0.6809201157096275
+        },
+        "delta": {
+          "handover": {
+            "mean": 0.03666666666666667,
+            "ci95": [
+              -0.0033333333333333335,
+              0.07666666666666666
+            ]
+          },
+          "ping_pong": {
+            "mean": -0.0033333333333333335,
+            "ci95": [
+              -0.01,
+              0.0
+            ]
+          },
+          "tiebreak": {
+            "mean": 0.11,
+            "ci95": [
+              0.07325000000000008,
+              0.15333333333333332
+            ]
+          },
+          "load_triggered_handover": {
+            "mean": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ]
+          },
+          "j": {
+            "mean": -0.0016988280107308217,
+            "ci95": [
+              -0.00455399187748126,
+              0.00030595779677621617
+            ]
+          },
+          "quality": {
+            "mean": -9.804951800580608e-05,
+            "ci95": [
+              -0.00020930920728651748,
+              1.476984351765476e-05
+            ]
+          },
+          "outage_s": {
+            "mean": 0.02,
+            "ci95": [
+              -0.0017083333333332955,
+              0.041666666666666664
+            ]
+          },
+          "selected_queue_occupancy": {
+            "mean": -0.006619752278293132,
+            "ci95": [
+              -0.009505101305502786,
+              -0.004112178644190362
+            ]
+          }
+        },
+        "changed_runs": 29,
+        "activated_total": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "seeds": {
+    "fit": 20261214031,
+    "selection": 20261214032,
+    "evaluation": 20261214033,
+    "bootstrap": 20261214034
+  },
+  "counts": {
+    "fit": 1500,
+    "selection": 200,
+    "evaluation": 300
+  },
+  "sample_count": 240,
+  "bootstrap": 10000,
+  "epsilon_grid": [
+    0.0,
+    0.03,
+    0.06,
+    0.1,
+    0.2
+  ],
+  "selected_epsilon": 0.2,
+  "observation_sha256": {
+    "proxy-nlos.csv": "98b64ddd47d1380a2cd32b188eb070c1c5bac6a8e5b19f02f060d00e0edf1d86",
+    "links-clean.csv": "1738dc16befa5e3eefe9ba084fb48f570dfb9b785123940d66430b87d41f27a1"
+  },
+  "calibration_sha256": "f353b220488d6160f915d89ddf67778d360268337dee0c8054ddd90efa82aa78",
+  "training_sha256": "367628fde6b0079dff96247e8c6c27dca4fc414174919ed9c9f9a5588d598bd0",
+  "sources": {
+    "scripts/benchmark_mdp_v3.py": "78997745fe349beed24be3b851847a2ee0096d490b83965b5f40d4d1109f6c86",
+    "scripts/mdp_handover_v3.py": "0e4813691319f068b0fe4b172d2fc0681d0bb101954f0dfe7d515234c03e83ec",
+    "scripts/mdp_offline.py": "78526cef000e1ca64101cd9aa546a48aa23ba4350e2f3ddc322758d7c6351988",
+    "config/zones.json": "f0d280ff52d7e4c64d8cc283762a995173bb3cb0dba68beeae69628857cf9afc"
+  }
+}

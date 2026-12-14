@@ -1,6 +1,6 @@
 # Kế hoạch phân tích thống kê
 
-**PENDING kết quả thống kê so sánh.** Bằng chứng hiện có là hồi quy, ULog hình học đơn lẻ, đối chiếu đồng nhất CSV và fixture thuật toán. Chúng chưa cung cấp phân phối hiệu năng giữa các phương pháp.
+GĐ5.7 đã có thống kê so sánh tám phương pháp trên mạng tổng hợp. 300 lượt ghép cặp thuộc 15 nhóm đường bay × tải. Các khoảng 95% dùng bootstrap ghép cặp 10.000 lần, theo nguyên lượt trong từng nhóm. JSON công bố trung bình, trung vị, SD mẫu, các khoảng cho trung bình và chênh lệch của 28 cặp. Phần kế hoạch dưới đây còn áp dụng cho phép đo gói và SITL. [Kết quả thống kê GĐ5.7](stage_05_7/statistical_analysis.json)
 
 - Đơn vị lặp là **lượt bay/trace có seed hoặc điều kiện độc lập**. Mẫu 500 ms và nhiều sự kiện trong một lượt phụ thuộc nhau. Ghép cặp RSSI, SAW và khi đủ chính sách, MDP trên cùng kịch bản, cùng quỹ đạo và quy luật tải, sau đó tính chênh lệch theo cặp. Báo số lượt, số lượt loại, số cặp đầy đủ và tổng gói gửi/nhận.
 - Chọn trước một kết quả chính phù hợp câu hỏi nghiên cứu, chẳng hạn mất telemetry theo v1.1. Báo thêm gap, throughput, số switch thành công và ping-pong trên các cửa sổ giống nhau. Với gap, báo cả số cơ hội handover và tỷ lệ có hai mốc nhận. Lượt không xuất hiện switch cần phân tích như một loại kết cục của chính sách.

@@ -1,0 +1,84 @@
+[Central] Listening UDP gateways on 14700, TCP clients on 5760, mode=mdp, initial_gateway=A
+[Central] Gateway load CSV: Z:\tmp\pbl3-mdpv2-sitl\final-mdp\metrics\central_gateway_load_1797188506885_404.csv
+[Central] Proxy metrics CSV: Z:\tmp\pbl3-mdpv2-sitl\final-mdp\metrics\central_proxy_metrics_1797188506885587.csv
+[Central] Gateway B registered
+[Central] Gateway A registered
+[Central] Gateway C registered
+[Central] Client #1 connected
+[Central] Client #1 disconnected
+[Central] Client #2 connected
+[Central] Client #2 disconnected
+[Central] Client #3 connected
+[Central] Client #3 disconnected
+[Central] Client #4 connected
+[Central] Client #4 disconnected
+[Central] Client #5 connected
+[Central] Client #5 disconnected
+[Central] Client #6 connected
+[Central] Client #6 disconnected
+[Central] Client #7 connected
+[Central] Client #7 disconnected
+[Central] Client #8 connected
+[Central] Client #8 disconnected
+[Central] Client #9 connected
+[Central] Client #9 disconnected
+[Central] Client #10 connected
+[Central] Client #10 disconnected
+[Central STATS] clients=0 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=0 client_tx_bytes=0 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=18 ho_acks=0 queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] Client #11 connected
+[Central] Client #11 disconnected
+[Central] Client #12 connected
+[Central] Client #12 disconnected
+[Central] Client #13 connected
+[Central] Client #13 disconnected
+[Central] Client #14 connected
+[Central] Client #14 disconnected
+[Central] Client #15 connected
+[Central] Client #15 disconnected
+[Central] Client #16 connected
+[Central] Client #16 disconnected
+[Central] Client #17 connected
+[Central] Client #17 disconnected
+[Central] Client #18 connected
+[Central] Client #18 disconnected
+[Central] Client #19 connected
+[Central] Client #19 disconnected
+[Central] Client #20 connected
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=0 client_tx_bytes=0 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=36 ho_acks=0 queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[MDP v2] sysid=8 epoch=1797188506884255 seq=14 serving=A x=unknown action=hold reason=incomplete_metrics fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=15 serving=A x=3,6,0 action=A reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=16 serving=A x=3,6,0 action=A reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=17 serving=A x=3,6,0 action=A reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=18 serving=A x=3,6,0 action=A reason=minimum_hold fallback_total=0
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=95 client_tx_bytes=5682 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=62 ho_acks=0 route[8]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[MDP v2] sysid=8 epoch=1797188506884255 seq=19 serving=A x=3,6,0 action=A reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=20 serving=A x=3,6,0 action=A reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=21 serving=A x=3,6,0 action=B reason=table fallback_total=0
+[Central] MDP v2 requested: SYSID=8 -> Gateway B
+[Central] Handover confirmed: SYSID=8 -> Gateway B
+[MDP v2] sysid=8 epoch=1797188506884255 seq=22 serving=B x=3,6,0 action=B reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=23 serving=B x=3,6,0 action=B reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=24 serving=B x=3,6,0 action=B reason=minimum_hold fallback_total=0
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=237 client_tx_bytes=13482 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=92 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[MDP v2] sysid=8 epoch=1797188506884255 seq=25 serving=B x=3,6,0 action=B reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=26 serving=B x=3,6,0 action=B reason=minimum_hold fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=27 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=28 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=29 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=30 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=412 client_tx_bytes=23196 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=122 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[MDP v2] sysid=8 epoch=1797188506884255 seq=31 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=32 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=33 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=34 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=35 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=36 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=568 client_tx_bytes=32192 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=152 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[MDP v2] sysid=8 epoch=1797188506884255 seq=37 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=38 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=39 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=40 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=41 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[Central STATS] clients=1 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=726 client_tx_bytes=41268 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=177 ho_acks=1 route[8]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[MDP v2] sysid=8 epoch=1797188506884255 seq=42 serving=B x=3,6,0 action=B reason=table fallback_total=0
+[MDP v2] sysid=8 epoch=1797188506884255 seq=43 serving=B x=3,6,0 action=B reason=table fallback_total=0

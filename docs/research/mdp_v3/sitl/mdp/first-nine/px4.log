@@ -1,0 +1,62 @@
+INFO  [px4] instance: 8
+INFO  [px4] working directory seems to be rootfs, no symlinks needed
+
+______  __   __    ___ 
+| ___ \ \ \ / /   /   |
+| |_/ /  \ V /   / /| |
+|  __/   /   \  / /_| |
+| |     / /^\ \ \___  |
+\_|     \/   \/     |_/
+
+px4 starting.
+
+INFO  [px4] startup script: /bin/sh etc/init.d-posix/rcS 8
+INFO  [init] found model autostart file as SYS_AUTOSTART=4001
+INFO  [param] selected parameter default file parameters.bson
+INFO  [param] selected parameter backup file parameters_backup.bson
+  SYS_AUTOCONFIG: curr: 0 -> new: 1
+  MAV_SYS_ID: curr: 1 -> new: 9
+  UXRCE_DDS_KEY: curr: 1 -> new: 9
+  SYS_AUTOSTART: curr: 0 -> new: 4001
+  CAL_ACC0_ID: curr: 0 -> new: 1310988
+  CAL_GYRO0_ID: curr: 0 -> new: 1310988
+  CAL_ACC1_ID: curr: 0 -> new: 1310996
+  CAL_GYRO1_ID: curr: 0 -> new: 1310996
+  CAL_ACC2_ID: curr: 0 -> new: 1311004
+  CAL_GYRO2_ID: curr: 0 -> new: 1311004
+  CAL_MAG0_ID: curr: 0 -> new: 197388
+  CAL_MAG0_PRIO: curr: -1 -> new: 50
+  CAL_MAG1_ID: curr: 0 -> new: 197644
+  CAL_MAG1_PRIO: curr: -1 -> new: 50
+  SENS_BOARD_X_OFF: curr: 0.0000 -> new: 0.0000
+  SENS_DPRES_OFF: curr: 0.0000 -> new: 0.0010
+INFO  [dataman] data manager file './dataman' size is 7872608 bytes
+INFO  [init] Gazebo simulator
+INFO  [init] Standalone PX4 launch, waiting for Gazebo
+INFO  [init] PX4_GZ_MODEL_POSE set, spawning at: 0,0,0.3,0,0,0
+INFO  [lockstep_scheduler] setting initial absolute time to 820000 us
+INFO  [gz_bridge] world: map_PBL3, model name: x500_8, simulation model: x500
+INFO  [gz_bridge] Requested Model Position: 0,0,0.3,0,0,0
+WARN  [vehicle_angular_velocity] no gyro selected, using sensor_gyro:0 1310988
+INFO  [commander] LED: open /dev/led0 failed (22)
+INFO  [tone_alarm] home set
+INFO  [uxrce_dds_client] init UDP agent IP:127.0.0.1, port:8888
+INFO  [mavlink] mode: Normal, data rate: 4000000 B/s on udp port 18578 remote port 14550
+INFO  [mavlink] mode: Onboard, data rate: 4000000 B/s on udp port 14588 remote port 14548
+INFO  [mavlink] mode: Onboard, data rate: 4000 B/s on udp port 14288 remote port 14038
+INFO  [mavlink] mode: Gimbal, data rate: 400000 B/s on udp port 13038 remote port 13288
+INFO  [logger] logger started (mode=all)
+INFO  [logger] Start file log (type: full)
+INFO  [logger] [logger] ./log/2026-12-14/05_37_08.ulg	
+INFO  [logger] Opened full log file: ./log/2026-12-14/05_37_08.ulg
+INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
+INFO  [mavlink] MAVLink only on localhost (set param MAV_{i}_BROADCAST = 1 to enable network)
+INFO  [px4] Startup script returned successfully
+INFO  [mavlink] mode: Onboard, data rate: 200000 B/s on udp port 26167 remote port 26163
+WARN  [mc_pos_control] Manual speed has been constrained by max speed	
+WARN  [commander] Arming denied: Resolve system health failures first	
+INFO  [tone_alarm] notify negative
+INFO  [commander] [32mReady for takeoff![0m
+INFO  [commander] Armed by external command	
+INFO  [tone_alarm] arming warning
+INFO  [commander] Takeoff detected	

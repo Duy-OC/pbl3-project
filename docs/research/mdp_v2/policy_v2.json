@@ -1,0 +1,4624 @@
+{
+  "version": "pbl3-exogenous-v2",
+  "gateways": [
+    "A",
+    "B",
+    "C"
+  ],
+  "step_ms": 500,
+  "rssi_edges_dbm": [
+    -73.33333333333333,
+    -56.666666666666664
+  ],
+  "rt_edges_s": [
+    3.3333333333333335,
+    6.666666666666667
+  ],
+  "parameters": {
+    "gamma": 0.9,
+    "lambda_ho": 1.55948,
+    "lambda_loss": 1
+  },
+  "training_sha256": "9f4eeb1899daffc7fd560b9f726466c015d31b44ef6c7a083ea2c05c26dde870",
+  "calibration": {
+    "lambda_ho": 1.55948,
+    "method": "median excess accepted telemetry gap / 500 ms, loss utility 1",
+    "eligible_handovers": 3,
+    "trials": [
+      {
+        "file": "calibration-0.csv",
+        "sha256": "3b8d971f5ca7541a983c087c2674ba4e5724d02568a49471566975e11afc5d83",
+        "samples": [
+          {
+            "sysid": 8,
+            "handover_id": 1,
+            "source": "A",
+            "target": "B",
+            "confirmed_us": 8150992603,
+            "request_to_ack_ms": 59.641,
+            "gap_ms": 659.976,
+            "nominal_gap_ms": 11.951,
+            "excess_ms": 648.025
+          }
+        ]
+      },
+      {
+        "file": "calibration-1.csv",
+        "sha256": "11f23a3bfc7e734a0db8a7794a2b561fddd7b93dd7d71014253df5e83bd2b1e0",
+        "samples": [
+          {
+            "sysid": 8,
+            "handover_id": 1,
+            "source": "A",
+            "target": "B",
+            "confirmed_us": 8172714305,
+            "request_to_ack_ms": 0.24,
+            "gap_ms": 791.759,
+            "nominal_gap_ms": 12.019,
+            "excess_ms": 779.74
+          }
+        ]
+      },
+      {
+        "file": "calibration-2.csv",
+        "sha256": "acff2e3035426a80832ec234d5ec7acbcb4fe0894cbd5fc4febaedc563597a99",
+        "samples": [
+          {
+            "sysid": 8,
+            "handover_id": 1,
+            "source": "A",
+            "target": "B",
+            "confirmed_us": 8194466244,
+            "request_to_ack_ms": 24.037,
+            "gap_ms": 836.046,
+            "nominal_gap_ms": 8.063,
+            "excess_ms": 827.9830000000001
+          }
+        ]
+      }
+    ]
+  },
+  "solver": {
+    "iterations": 175,
+    "residual": 8.189510403155964e-09,
+    "value_error_bound": 8.189510403155965e-08
+  },
+  "policy": [
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        0
+      ],
+      "action": "NONE"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        1
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        2
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        1,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        1,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        2,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        2,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        2,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        3,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        3,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        4,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        4,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        4,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        4,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        5,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        5,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        5,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        5,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        0,
+        6,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        1,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        2,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        2,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        2,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        2,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        2,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        2,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        4,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        4,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        3,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        3,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        3,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        3,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        3,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        4,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        3,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        5,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        5,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        1,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        1,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        1,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        2,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        2,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        2,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        3,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        3,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        4,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        5,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        5,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        5,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        5,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        6,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        6,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        6,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        6,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "A",
+      "x": [
+        6,
+        6,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        0
+      ],
+      "action": "NONE"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        1
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        2
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        1,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        1,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        2,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        2,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        2,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        3,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        3,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        4,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        4,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        4,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        4,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        5,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        5,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        5,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        5,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        0,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        1,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        2,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        2,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        2,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        2,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        2,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        2,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        4,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        4,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        4,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        5,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        3,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        3,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        3,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        3,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        4,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        4,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        4,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        4,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        5,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        5,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        1,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        1,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        1,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        2,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        2,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        2,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        3,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        3,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        4,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        5,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        5,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        5,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        5,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "B",
+      "x": [
+        6,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        0
+      ],
+      "action": "NONE"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        1
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        2
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        1,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        1,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        2,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        2,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        2,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        3,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        3,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        4,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        4,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        4,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        4,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        5,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        5,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        5,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        5,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        0,
+        6,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        1,
+        6,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        2,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        2,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        2,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        2,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        2,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        2,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        4,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        4,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        3,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        3,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        3,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        3,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        4,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        4,
+        6,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        4,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        5,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        5,
+        6,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        1,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        1,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        2,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        2,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        2,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        3,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        3,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        5,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        5,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        5,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        6,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "C",
+      "x": [
+        6,
+        6,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        0
+      ],
+      "action": "NONE"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        1
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        2
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        4
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        1,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        1,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        2,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        2,
+        5
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        2,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        3,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        3,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        4,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        4,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        4,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        4,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        5,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        5,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        5,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        5,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        0,
+        6,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        1,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        2,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        2,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        2,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        2,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        2,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        2,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        4,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        4,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        3,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        0,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        3,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        3,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        3,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        4,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        2
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        3
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        5
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        4,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        0,
+        3
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        1,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        3,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        5,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        5,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        5,
+        6,
+        6
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        0,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        0,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        0,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        0,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        0,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        0,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        1,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        1,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        1,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        1,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        2,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        2,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        2,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        3,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        3,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        5
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        4,
+        6
+      ],
+      "action": "C"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        5,
+        0
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        5,
+        1
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        5,
+        3
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        5,
+        4
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        5,
+        6
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        6,
+        0
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        6,
+        1
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        6,
+        2
+      ],
+      "action": "A"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        6,
+        4
+      ],
+      "action": "B"
+    },
+    {
+      "serving": "NONE",
+      "x": [
+        6,
+        6,
+        5
+      ],
+      "action": "A"
+    }
+  ]
+}

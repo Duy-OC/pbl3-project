@@ -48,3 +48,7 @@ diff -u docs/STAGE_03_LOS_NLOS_SYNTHETIC.csv /tmp/pbl3_los_replay.csv
 ```
 
 Test Proxy nhận đường dẫn chương trình qua `--exe`. Trong lượt kiểm toán Wine, trình gọi chuyển đường dẫn JSON POSIX sang dạng ổ `Z:\` và chuyển tiếp nguyên các tham số còn lại. Lưu log cùng config và manifest để truy được suite, build và dữ liệu thuộc một lượt. [Kết quả kiểm thử và manifest](../PROJECT_TECHNICAL_AUDIT.md#kiểm-thử-lại)
+
+## So sánh mạng tổng hợp đã thực hiện ở GĐ5.7
+
+Ba policy MDP đã khóa và năm quy tắc đơn giản được phát lại trên 300 lượt đánh giá mới. Mỗi ô đường bay × tải có 20 lượt, dùng chung tải ngoại sinh nhưng cập nhật hàng đợi riêng theo hành động. H/TTT được ấn định từ v1.1 và ca SAW của GĐ5. Đơn vị so sánh là lượt. [Giao thức và hướng dẫn tái lập](../STAGE_05_7_REPORT.md)

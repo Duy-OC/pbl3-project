@@ -45,6 +45,7 @@ public:
 
     void setAutomatic(bool automatic) { config_.automatic = automatic; }
     bool automatic() const { return config_.automatic; }
+    bool hasPending(std::uint8_t sysid) const { return pending_.count(sysid) != 0; }
 
     std::optional<PendingSwitch> requestManualSwitch(std::uint8_t sysid,
                                                      const std::string &targetGatewayId,

@@ -189,33 +189,59 @@ def solvable_states(counts):
 
 
 def solve(counts, gamma, handover_cost, loss_cost):
+    policy, values, incomplete, _ = solve_with_diagnostics(counts, gamma, handover_cost, loss_cost)
+    return policy, values, incomplete
+
+
+def solve_with_diagnostics(counts, gamma, handover_cost, loss_cost, *, tolerance=1e-10, max_iterations=100_000):
+    if not (0 <= gamma < 1) or not all(math.isfinite(x) and x >= 0 for x in (handover_cost, loss_cost)):
+        raise ValueError("Require 0 <= gamma < 1 and finite nonnegative costs")
+    if not math.isfinite(tolerance) or tolerance <= 0 or max_iterations < 1:
+        raise ValueError("Require a finite positive tolerance and a positive iteration limit")
     closed, incomplete = solvable_states(counts)
-    distributions = {
-        (state, action): [(target, count / sum(counts[state, action].values()))
-                          for target, count in sorted(counts[state, action].items())]
-        for state in sorted(closed) for action in feasible(state)
-    }
+    actions = {state: feasible(state) for state in sorted(closed)}
+    distributions = {}
+    for state, feasible_actions in actions.items():
+        for action in feasible_actions:
+            outcomes = counts[state, action]
+            total = sum(outcomes.values())
+            distributions[state, action] = [(target, count / total) for target, count in sorted(outcomes.items())]
     values = dict.fromkeys(sorted(closed), 0.0)
 
     def action_value(state, action, previous):
         future = math.fsum(weight * previous[target] for target, weight in distributions[state, action])
         return reward(state, action, handover_cost, loss_cost) + gamma * future
 
+    iterations = 0
+    delta = residual = None
     if values:
-        for _ in range(100_000):
+        for iterations in range(1, max_iterations + 1):
             updated = {state: max(action_value(state, action, values) for action in feasible(state))
                        for state in values}
-            error = max(abs(updated[state] - values[state]) for state in values)
+            delta = max(abs(updated[state] - values[state]) for state in values)
             values = updated
-            if error <= 1e-10:
+            if delta <= tolerance:
                 break
         else:
-            raise ValueError("Value iteration did not converge")
+            raise ValueError(f"Value iteration did not converge in {max_iterations} iterations (delta={delta:.6g})")
+        residual = max(
+            abs(max(action_value(state, action, values) for action in choices) - values[state])
+            for state, choices in actions.items()
+        )
     policy = {
         state: max(feasible(state), key=lambda action: (action_value(state, action, values), action == state[0]))
         for state in values
     }
-    return policy, values, incomplete
+    diagnostics = {
+        "status": "converged" if values else "no_closed_states",
+        "iterations": iterations,
+        "iterate_delta_inf": delta,
+        "bellman_residual_inf": residual,
+        "value_error_bound_inf": residual / (1 - gamma) if residual is not None else None,
+        "convergence_tolerance": tolerance,
+        "max_iterations": max_iterations,
+    }
+    return policy, values, incomplete, diagnostics
 
 
 def audit(args):
@@ -257,7 +283,10 @@ def train(args):
     ):
         raise ValueError("Require 0 <= gamma < 1 and finite nonnegative costs")
     counts, skipped = estimate_counts(observations(args.observations))
-    policy, values, incomplete = solve(counts, args.gamma, args.lambda_ho, args.lambda_loss)
+    policy, values, incomplete, diagnostics = solve_with_diagnostics(
+        counts, args.gamma, args.lambda_ho, args.lambda_loss,
+        tolerance=args.convergence_tolerance, max_iterations=args.max_iterations,
+    )
     rows = []
     for state in itertools.product(ALL_ACTIONS, range(4), range(4), range(4)):
         if state in policy:
@@ -273,6 +302,7 @@ def train(args):
         "solved_states": len(policy),
         "used_transitions": sum(sum(row.values()) for row in counts.values()),
         "skipped": dict(skipped),
+        "solver": diagnostics,
         "transitions": [
             {"state": state, "action": action, "next": target, "count": count,
              "probability": count / sum(outcomes.values())}
@@ -315,6 +345,8 @@ def main():
     training.add_argument("--gamma", type=float, required=True)
     training.add_argument("--lambda-ho", type=float, required=True)
     training.add_argument("--lambda-loss", type=float, required=True)
+    training.add_argument("--convergence-tolerance", type=float, default=1e-10)
+    training.add_argument("--max-iterations", type=int, default=100_000)
     training.set_defaults(run=train)
     lookup = commands.add_parser("query")
     lookup.add_argument("policy", type=Path)
