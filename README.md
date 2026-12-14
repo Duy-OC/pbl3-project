@@ -228,7 +228,7 @@ Thử mất phủ bằng cách cho X500 đến gần tọa độ Gazebo `(X=0, Y
 Các bảng trạng thái cập nhật tại chỗ. Dùng `Ctrl+C` để dừng từng tiến trình. CSV từng lượt nằm trong `out/proxy_metrics/`, `out/gateway_metrics/` và `out/central_metrics/`. `bin/` và `out/` được tạo cục bộ. Node-RED là phần giám sát tùy chọn. Nếu cần xem ba vòng phủ trên bản đồ QGC, có thể dùng tile ảnh cục bộ. [Ba vòng phủ trên QGroundControl](docs/udp_proxy.md#xem-vùng-phủ-trên-qgroundcontrol)
 
 
-### 7. Handover MDP v3 và chạy đối chứng
+### . Handover MDP v3 và chạy đối chứng
 
 Các lệnh chạy chuẩn ở mục 1 và 2 đã bật MDP v3. `config/central.json` nạp policy v3 và `config/proxy.json` đặt `handover.mode="central"`.
 
