@@ -1,6 +1,6 @@
 # PBL3project · MAVLink Gateway và chuyển vùng UAV PX4
 
-PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua ba vùng gateway A/B/C trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID và kết nối với QGroundControl hoặc TCP client. Dashboard Node-RED/FlowFuse đọc dữ liệu của phiên mô phỏng và hiển thị kết quả nghiên cứu của phân hệ truyền thông phục vụ quan trắc môi trường diện rộng bằng UAV.
+PBL3project mô phỏng cách truyền telemetry và lệnh điều khiển giữa UAV PX4 SITL và trạm mặt đất khi UAV di chuyển qua ba vùng gateway A/B/C trong Gazebo. Proxy xử lý vị trí và trạng thái đường truyền phía UAV. Central quản lý tuyến theo SYSID và kết nối với QGroundControl hoặc TCP client. Dashboard Node-RED/FlowFuse đọc dữ liệu của phiên mô phỏng và hiển thị kết quả.
 
 ## Dashboard giám sát Giai đoạn 6
 
