@@ -1,0 +1,482 @@
+{
+  "scenario": "K2",
+  "algos": {
+    "A1": {
+      "name": "RSSI + H + TTT",
+      "plan": "C:\\Users\\User\\OneDrive - The University of Technology\\Desktop\\PBL3project\\config\\plans\\K2.plan",
+      "updated_ms": 1797399732906,
+      "runs": 5,
+      "ho_per_flight": 0.0,
+      "ping_pong_pct": null,
+      "ho_fail_pct": null,
+      "loss_pct": 3.571,
+      "gap_p95_ms": 121.32,
+      "rtt_p95_ms": 2.72,
+      "per_run": [
+        {
+          "run": 1,
+          "ho_count": 0,
+          "ho_requests": 0,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.624,
+          "max_gap_ms": 111.82,
+          "rtt_p95_ms": 2.35,
+          "rx_packets": 4867,
+          "missed_packets": 183
+        },
+        {
+          "run": 2,
+          "ho_count": 0,
+          "ho_requests": 0,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.531,
+          "max_gap_ms": 115.2,
+          "rtt_p95_ms": 2.56,
+          "rx_packets": 4890,
+          "missed_packets": 179
+        },
+        {
+          "run": 3,
+          "ho_count": 0,
+          "ho_requests": 0,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.524,
+          "max_gap_ms": 121.32,
+          "rtt_p95_ms": 2.51,
+          "rx_packets": 4901,
+          "missed_packets": 179
+        },
+        {
+          "run": 4,
+          "ho_count": 0,
+          "ho_requests": 0,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.636,
+          "max_gap_ms": 117.06,
+          "rtt_p95_ms": 2.72,
+          "rx_packets": 4850,
+          "missed_packets": 183
+        },
+        {
+          "run": 5,
+          "ho_count": 0,
+          "ho_requests": 0,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.541,
+          "max_gap_ms": 103.49,
+          "rtt_p95_ms": 2.37,
+          "rx_packets": 4876,
+          "missed_packets": 179
+        }
+      ],
+      "handover_points": [],
+      "last_flight_path": [
+        [
+          -0.08,
+          -0.04
+        ],
+        [
+          0.9,
+          -0.02
+        ],
+        [
+          2.37,
+          0.01
+        ],
+        [
+          3.3,
+          0.04
+        ],
+        [
+          4.38,
+          0.07
+        ],
+        [
+          5.49,
+          0.09
+        ],
+        [
+          6.62,
+          0.1
+        ],
+        [
+          8.83,
+          0.08
+        ],
+        [
+          9.87,
+          0.06
+        ],
+        [
+          10.93,
+          0.03
+        ],
+        [
+          11.97,
+          0.02
+        ],
+        [
+          14.12,
+          0.02
+        ],
+        [
+          15.21,
+          0.02
+        ],
+        [
+          16.33,
+          0.01
+        ],
+        [
+          17.43,
+          0.01
+        ],
+        [
+          19.68,
+          0.0
+        ],
+        [
+          20.79,
+          -0.01
+        ],
+        [
+          21.95,
+          -0.02
+        ],
+        [
+          23.07,
+          -0.02
+        ],
+        [
+          25.37,
+          -0.02
+        ],
+        [
+          26.52,
+          -0.02
+        ],
+        [
+          27.54,
+          -0.01
+        ],
+        [
+          28.46,
+          -0.01
+        ],
+        [
+          30.5,
+          0.01
+        ],
+        [
+          31.6,
+          0.03
+        ],
+        [
+          32.54,
+          0.02
+        ],
+        [
+          33.59,
+          0.0
+        ],
+        [
+          34.41,
+          -0.03
+        ],
+        [
+          33.41,
+          -0.09
+        ],
+        [
+          31.84,
+          -0.16
+        ],
+        [
+          30.9,
+          -0.2
+        ],
+        [
+          29.83,
+          -0.23
+        ],
+        [
+          28.74,
+          -0.27
+        ],
+        [
+          26.52,
+          -0.27
+        ],
+        [
+          25.48,
+          -0.24
+        ],
+        [
+          24.46,
+          -0.2
+        ],
+        [
+          23.4,
+          -0.14
+        ],
+        [
+          22.38,
+          -0.11
+        ],
+        [
+          21.3,
+          -0.08
+        ],
+        [
+          20.25,
+          -0.06
+        ],
+        [
+          18.04,
+          -0.02
+        ],
+        [
+          16.95,
+          -0.02
+        ],
+        [
+          15.8,
+          -0.03
+        ],
+        [
+          14.69,
+          -0.03
+        ],
+        [
+          13.59,
+          -0.04
+        ],
+        [
+          12.44,
+          -0.04
+        ],
+        [
+          11.33,
+          -0.04
+        ],
+        [
+          10.22,
+          -0.06
+        ],
+        [
+          9.08,
+          -0.07
+        ],
+        [
+          7.03,
+          -0.07
+        ],
+        [
+          6.16,
+          -0.07
+        ],
+        [
+          4.66,
+          -0.04
+        ],
+        [
+          3.54,
+          -0.03
+        ],
+        [
+          2.66,
+          -0.02
+        ],
+        [
+          1.64,
+          -0.02
+        ],
+        [
+          0.74,
+          -0.01
+        ],
+        [
+          -0.06,
+          -0.08
+        ]
+      ]
+    },
+    "A2": {
+      "name": "SAW + H + TTT",
+      "plan": "C:\\Users\\User\\OneDrive - The University of Technology\\Desktop\\PBL3project\\config\\plans\\K2.plan",
+      "updated_ms": 1797398950432,
+      "runs": 5,
+      "ho_per_flight": 2.0,
+      "ping_pong_pct": 0.0,
+      "ho_fail_pct": 0.0,
+      "loss_pct": 3.877,
+      "gap_p95_ms": 1720.22,
+      "rtt_p95_ms": 38.06,
+      "per_run": [
+        {
+          "run": 1,
+          "ho_count": 2,
+          "ho_requests": 2,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.624,
+          "max_gap_ms": 105.84,
+          "rtt_p95_ms": 2.41,
+          "rx_packets": 4920,
+          "missed_packets": 185
+        },
+        {
+          "run": 2,
+          "ho_count": 2,
+          "ho_requests": 2,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.63,
+          "max_gap_ms": 140.52,
+          "rtt_p95_ms": 2.58,
+          "rx_packets": 4859,
+          "missed_packets": 183
+        },
+        {
+          "run": 3,
+          "ho_count": 2,
+          "ho_requests": 2,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.608,
+          "max_gap_ms": 107.09,
+          "rtt_p95_ms": 2.33,
+          "rx_packets": 4889,
+          "missed_packets": 183
+        },
+        {
+          "run": 4,
+          "ho_count": 2,
+          "ho_requests": 2,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 3.524,
+          "max_gap_ms": 244.79,
+          "rtt_p95_ms": 2.58,
+          "rx_packets": 4900,
+          "missed_packets": 179
+        },
+        {
+          "run": 5,
+          "ho_count": 2,
+          "ho_requests": 2,
+          "ho_fail": 0,
+          "ping_pong": 0,
+          "loss_pct": 4.999,
+          "max_gap_ms": 1720.22,
+          "rtt_p95_ms": 38.06,
+          "rx_packets": 4865,
+          "missed_packets": 256
+        }
+      ],
+      "handover_points": [
+        {
+          "run": 1,
+          "algo": "A2",
+          "gateway": "B",
+          "handover_id": 1,
+          "x": 27.3,
+          "y": -0.03,
+          "t_ms": 1797398478529
+        },
+        {
+          "run": 1,
+          "algo": "A2",
+          "gateway": "A",
+          "handover_id": 2,
+          "x": 29.83,
+          "y": -0.27,
+          "t_ms": 1797398485486
+        },
+        {
+          "run": 2,
+          "algo": "A2",
+          "gateway": "B",
+          "handover_id": 1,
+          "x": 26.12,
+          "y": -0.08,
+          "t_ms": 1797398553104
+        },
+        {
+          "run": 2,
+          "algo": "A2",
+          "gateway": "A",
+          "handover_id": 2,
+          "x": 28.0,
+          "y": -0.35,
+          "t_ms": 1797398560817
+        },
+        {
+          "run": 3,
+          "algo": "A2",
+          "gateway": "B",
+          "handover_id": 1,
+          "x": 28.32,
+          "y": -0.02,
+          "t_ms": 1797398627303
+        },
+        {
+          "run": 3,
+          "algo": "A2",
+          "gateway": "A",
+          "handover_id": 2,
+          "x": 29.92,
+          "y": -0.29,
+          "t_ms": 1797398634229
+        },
+        {
+          "run": 4,
+          "algo": "A2",
+          "gateway": "B",
+          "handover_id": 1,
+          "x": 26.44,
+          "y": -0.04,
+          "t_ms": 1797398700431
+        },
+        {
+          "run": 4,
+          "algo": "A2",
+          "gateway": "A",
+          "handover_id": 2,
+          "x": 28.07,
+          "y": -0.31,
+          "t_ms": 1797398708121
+        },
+        {
+          "run": 5,
+          "algo": "A2",
+          "gateway": "B",
+          "handover_id": 1,
+          "x": 25.64,
+          "y": -0.04,
+          "t_ms": 1797398774712
+        },
+        {
+          "run": 5,
+          "algo": "A2",
+          "gateway": "A",
+          "handover_id": 2,
+          "x": 29.58,
+          "y": -0.3,
+          "t_ms": 1797398782059
+        }
+      ],
+      "last_flight_path": [
+        [
+          -1.1,
+          -0.38
+        ]
+      ]
+    }
+  }
+}

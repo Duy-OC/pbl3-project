@@ -30,17 +30,34 @@ try {
     node.warn(error.message);
     return {payload:{error:error.message}};
 }`},
-    {id:'pbl3-research-init',type:'inject',z:tab,name:'Mở kết quả MDP v3',props:[{p:'payload'}],once:true,onceDelay:'0.2',
-        payload:'',payloadType:'date',x:160,y:370,wires:[['pbl3-research-read']]},
-    {id:'pbl3-research-read',type:'function',z:tab,name:'Kết quả công bố',outputs:1,x:420,y:370,wires:[[widgets[1]]],
-        func:"const observer = global.get('pbl3');\nreturn observer && {payload:observer.research};"},
+    {id:'pbl3-research-init',type:'inject',z:tab,name:'Cập nhật kết quả đo · 1 s',props:[{p:'payload'}],
+        repeat:'1',once:true,onceDelay:'0.2',payload:'',payloadType:'date',x:160,y:340,wires:[['pbl3-research-read']]},
+    {id:'pbl3-research-read',type:'function',z:tab,name:'Đọc trạng thái & kết quả đo',outputs:1,x:420,y:340,wires:[[widgets[1]]],
+        func:`const runner = global.get('runner');
+if (!runner) {
+    return {payload:{status:{running:false,message:'Khởi động Node-RED với dashboard/node-red/settings.js'}}};
+}
+return {payload:runner.getState()};`},
+    {id:'pbl3-runner-cmd',type:'function',z:tab,name:'Điều khiển đo từ UI',outputs:1,x:420,y:410,wires:[[widgets[1]]],
+        func:`const runner = global.get('runner');
+if (!runner) return null;
+const p = msg.payload || {};
+let commandResult = {ok:false,error:'Lệnh không hợp lệ'};
+if (p.action === 'run') {
+    commandResult = runner.startRun(p);
+} else if (p.action === 'stop') {
+    commandResult = runner.stopRun();
+}
+const state = runner.getState();
+state.commandResult = commandResult;
+return {payload:state};`},
     {id:base,type:'ui-base',name:'PBL3 · Network Operations',path:'/px4-dashboard',includeClientData:false,
         acceptsClientConfig:[],showPathInSidebar:false,showPageTitle:false,navigationStyle:'fixed',titleBarStyle:'hidden',allowInstall:false},
     {id:theme,type:'ui-theme',name:'PBL3 NOC',colors:{surface:'#131e2e',primary:'#6ba5ff',bgPage:'#0b1320',
         groupBg:'#0b1320',groupOutline:'#0b1320'},sizes:{density:'default',pagePadding:'8px',groupGap:'8px',
         groupBorderRadius:'8px',widgetGap:'8px'}},
     {id:'pbl3-style',type:'ui-template',z:tab,ui:base,group:'',page:'',name:'NOC dark theme',format:read('templates/noc.css'),
-        templateScope:'site:style',x:650,y:420,wires:[[]]}
+        templateScope:'site:style',x:680,y:420,wires:[[]]}
 ];
 for (const [i,[slug,name,icon,file]] of pages.entries()) {
     const page = 'pbl3-page-'+slug;
@@ -52,7 +69,7 @@ for (const [i,[slug,name,icon,file]] of pages.entries()) {
             visible:'true',disabled:'false',groupType:'default'},
         {id:widgets[i],type:'ui-template',z:tab,group,page:'',ui:'',name,order:1,width:12,height:0,
             format:read(file),storeOutMessages:true,passthru:false,resendOnRefresh:true,templateScope:'local',
-            x:680,y:120+i*55,wires:[[]]}
+            x:680,y:120+i*220,wires:i===1?[['pbl3-runner-cmd']]:[[]]}
     );
 }
 fs.writeFileSync(path.join(__dirname,'flows.json'),JSON.stringify(nodes,null,2)+'\n');

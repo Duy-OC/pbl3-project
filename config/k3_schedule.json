@@ -1,0 +1,30 @@
+[
+  {
+    "label": "normal",
+    "start_s": 0,
+    "end_s": 12,
+    "delay_ms": 0,
+    "loss_rate": 0.0
+  },
+  {
+    "label": "short_degradation",
+    "start_s": 12,
+    "end_s": 16,
+    "delay_ms": 120,
+    "loss_rate": 0.35
+  },
+  {
+    "label": "recovery",
+    "start_s": 16,
+    "end_s": 22,
+    "delay_ms": 0,
+    "loss_rate": 0.0
+  },
+  {
+    "label": "long_degradation",
+    "start_s": 22,
+    "end_s": 40,
+    "delay_ms": 150,
+    "loss_rate": 0.45
+  }
+]

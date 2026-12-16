@@ -71,7 +71,7 @@
   },
 
   "logging": {
-    "metrics_directory": "../out/central_metrics",
+    "metrics_directory": "",
     "level": "info",
     "directory": "../logs/central",
     "record_handover_events": true
