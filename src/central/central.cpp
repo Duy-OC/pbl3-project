@@ -14,7 +14,7 @@
 #include "proxy_metrics_csv.h"
 #include "route_table.h"
 #include "saw_handover.h"
-#include "mdp_selector.h"
+#include "topsis_handover.h"
 #include "handover_trace.h"
 
 #include <windows.h>
@@ -65,7 +65,7 @@ namespace
         std::string initialGateway = "A";
         bool autoHandover = false;
         std::optional<Saw::Config> selection;
-        std::optional<Mdp::Config> mdp;
+        std::optional<Topsis::Config> topsis;
         std::filesystem::path tracePath;
         std::filesystem::path metricsDirectory;
     };
@@ -122,11 +122,15 @@ namespace
                 const auto &configured = handover.get("saw");
                 if (configured.empty())
                     throw std::runtime_error("SAW requires handover.saw configuration");
-                const auto *margin = std::get_if<double>(&configured.get("hysteresis_score").value);
+                const auto scoreMargin = setting(configured, "hysteresis_score", 0.0);
+                const auto rssiMargin = setting(configured, "rssi_hysteresis_db", 0.0);
                 const auto trigger = integer(configured, "time_to_trigger_ms", -1, 0, 600000);
-                if (!margin || !std::isfinite(*margin) || *margin < 0 || *margin > 1 || trigger < 0)
-                    throw std::runtime_error("SAW requires hysteresis_score in [0,1] and time_to_trigger_ms");
-                Saw::Config saw{*margin, trigger, 1500};
+                if (!std::isfinite(scoreMargin) || scoreMargin < 0 || scoreMargin > 1 ||
+                    !std::isfinite(rssiMargin) || rssiMargin < 0 || trigger < 0)
+                    throw std::runtime_error("SAW requires valid hysteresis and time_to_trigger_ms");
+                Saw::Config saw{scoreMargin, trigger, 1500};
+                saw.rssiHysteresisDb = rssiMargin;
+                saw.minimumHoldMs = integer(configured, "minimum_hold_ms", saw.minimumHoldMs, 0, 600000);
                 const auto &failure = handover.get("failure_detection");
                 if (!failure.empty())
                     saw.freshnessMs = integer(failure, "metrics_stale_timeout_ms", saw.freshnessMs, 1, 600000);
@@ -149,22 +153,41 @@ namespace
                     rssi.freshnessMs = integer(failure, "metrics_stale_timeout_ms", rssi.freshnessMs, 1, 600000);
                 opts.selection = rssi;
             }
-            else if (mode == "mdp")
+            else if (mode == "topsis")
             {
-                if (opts.allowedGatewayIds != std::set<std::string>(Mdp::ids.begin(), Mdp::ids.end()))
-                    throw std::runtime_error("MDP requires allowed_gateway_ids A/B/C");
-                const auto &configured = handover.get("mdp");
-                if (configured.empty()) throw std::runtime_error("Expected handover.mdp configuration");
-                const auto policy = setting(configured, "policy_file", std::string{});
-                if (policy.empty()) throw std::runtime_error("Expected handover.mdp.policy_file");
-                Mdp::Config mdp;
-                mdp.policy = std::filesystem::path(path).parent_path() / policy;
-                mdp.minimumHoldMs = integer(configured, "minimum_hold_ms", mdp.minimumHoldMs, 0, 600000);
-                mdp.loadTiebreak = Mdp::parseLoadTiebreak(configured);
+                Topsis::Config topsis;
+                const auto &configured = handover.get("topsis");
+                if (!configured.empty())
+                {
+                    topsis.hysteresis = setting(configured, "hysteresis_score", topsis.hysteresis);
+                    topsis.rssiHysteresisDb = setting(configured, "rssi_hysteresis_db", topsis.rssiHysteresisDb);
+                    topsis.timeToTriggerMs = integer(configured, "time_to_trigger_ms", topsis.timeToTriggerMs, 0, 600000);
+                    topsis.minimumHoldMs = integer(configured, "minimum_hold_ms", topsis.minimumHoldMs, 0, 600000);
+                    const auto metric = setting(configured, "distance_metric", std::string("euclidean"));
+                    if (metric == "euclidean") topsis.metric = Topsis::DistanceMetric::Euclidean;
+                    else if (metric == "manhattan") topsis.metric = Topsis::DistanceMetric::Manhattan;
+                    else if (metric == "tchebychev") topsis.metric = Topsis::DistanceMetric::Tchebychev;
+                    else throw std::runtime_error("Invalid TOPSIS distance_metric (use euclidean, manhattan, or tchebychev)");
+                    if (const auto *w = std::get_if<config_json::Json::Array>(&configured.get("weights").value))
+                    {
+                        if (w->size() != 3)
+                            throw std::runtime_error("TOPSIS weights must have 3 elements [signal, time, load]");
+                        for (std::size_t i = 0; i < 3; ++i)
+                        {
+                            topsis.weights[i] = std::get<double>((*w)[i].value);
+                            if (!std::isfinite(topsis.weights[i]) || topsis.weights[i] < 0)
+                                throw std::runtime_error("TOPSIS weights must be finite and nonnegative");
+                        }
+                    }
+                }
+                if (!std::isfinite(topsis.hysteresis) || topsis.hysteresis < 0 || topsis.hysteresis > 1)
+                    throw std::runtime_error("TOPSIS hysteresis_score must be in [0,1]");
+                if (!std::isfinite(topsis.rssiHysteresisDb) || topsis.rssiHysteresisDb < 0)
+                    throw std::runtime_error("TOPSIS rssi_hysteresis_db must be finite and nonnegative");
                 const auto &failure = handover.get("failure_detection");
                 if (!failure.empty())
-                    mdp.freshnessMs = integer(failure, "metrics_stale_timeout_ms", mdp.freshnessMs, 1, 600000);
-                opts.mdp = mdp;
+                    topsis.freshnessMs = integer(failure, "metrics_stale_timeout_ms", topsis.freshnessMs, 1, 600000);
+                opts.topsis = topsis;
             }
             else opts.autoHandover = parseMode(mode);
         }
@@ -233,7 +256,7 @@ namespace
             {
                 opts.autoHandover = parseMode(val);
                 opts.selection.reset();
-                opts.mdp.reset();
+                opts.topsis.reset();
             }
             else
             {
@@ -302,10 +325,10 @@ int main(int argc, char **argv)
         HandoverManager handover(hoConfig);
         std::optional<Saw::Selector> selector;
         if (opts.selection) selector.emplace(*opts.selection);
-        std::optional<Mdp::Selector> mdp;
-        if (opts.mdp) mdp.emplace(*opts.mdp);
+        std::optional<Topsis::Selector> topsis;
+        if (opts.topsis) topsis.emplace(*opts.topsis);
         HandoverTrace trace(opts.tracePath);
-        const char *method = mdp ? mdp->method() : opts.selection && opts.selection->useRssi ? "RSSI" : "SAW";
+        const char *method = topsis ? "TOPSIS" : opts.selection && opts.selection->useRssi ? "RSSI" : "SAW";
         const auto centralEpoch = static_cast<std::uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
             std::chrono::system_clock::now().time_since_epoch()).count());
         CentralClientManager clients(10, 1048576);
@@ -313,7 +336,7 @@ int main(int argc, char **argv)
 
         std::cout << "[Central] Listening UDP gateways on " << opts.udpPort
                   << ", TCP clients on " << opts.tcpPort
-                  << ", mode=" << (mdp ? "mdp" : selector ? (opts.selection->useRssi ? "rssi" : "saw") :
+                  << ", mode=" << (topsis ? "topsis" : selector ? (opts.selection->useRssi ? "rssi" : "saw") :
                                               opts.autoHandover ? "auto" : "manual")
                   << ", initial_gateway=" << opts.initialGateway << '\n'
                   << std::flush;
@@ -500,12 +523,12 @@ int main(int argc, char **argv)
                                     std::cerr << "[Central] Proxy metrics CSV stopped: " << error.what() << '\n';
                                 }
                             }
-                            if ((selector || mdp) && report.position == EnvelopeCodec::PositionStatus::Valid)
+                            if ((selector || topsis) && report.position == EnvelopeCodec::PositionStatus::Valid)
                                 routes.seedRoute(env.sysid, env.targetGatewayId, receivedAt);
                         }
                         continue;
                     }
-                    if ((selector || mdp) && env.type == EnvelopeCodec::MessageType::HandoverAck &&
+                    if ((selector || topsis) && env.type == EnvelopeCodec::MessageType::HandoverAck &&
                         !gateways.isRegisteredSender(env, sender, receivedAt)) continue;
                     bool restarted = false;
                     if (!gateways.handleRegisterOrHeartbeat(env.gatewayId, sender, env.sessionId, now, restarted))
@@ -562,7 +585,7 @@ int main(int argc, char **argv)
                         EnvelopeCodec::HandoverPayload ack;
                         if (EnvelopeCodec::decodeHandover(env.payload, ack))
                         {
-                            if ((selector || mdp) && (ack.centralEpoch != centralEpoch || env.targetGatewayId != env.gatewayId))
+                            if ((selector || topsis) && (ack.centralEpoch != centralEpoch || env.targetGatewayId != env.gatewayId))
                                 break;
                             const bool confirmed =
                                 (ack.handoverId == 0 && ack.status == EnvelopeCodec::HandoverStatus::Accepted)
@@ -570,7 +593,6 @@ int main(int argc, char **argv)
                                     : handover.onAck(env.sysid, env.targetGatewayId, ack, routes, now);
                             if (confirmed)
                             {
-                                if (mdp && ack.handoverId) mdp->confirmed(env.sysid, env.targetGatewayId, receivedAt);
                                 trace.record("confirmed", env.sysid, env.targetGatewayId, ack.handoverId);
                                 std::cout << "[Central] Handover confirmed: SYSID="
                                           << static_cast<unsigned>(env.sysid)
@@ -587,16 +609,15 @@ int main(int argc, char **argv)
 
             const auto decisionTime = Clock::now();
             auto pendingSwitches = handover.evaluate(gateways, routes, decisionTime);
-            if (selector || mdp)
+            if (selector || topsis)
             {
                 const auto wall = GatewayLoadCsv::unixTimeMs();
                 for (const auto &[sysid, route] : routes.entries())
                 {
-                    if (mdp && mdp->usesBlackout() && handover.hasPending(sysid)) continue;
-                    const auto choice = mdp ? mdp->evaluate(gateways, sysid, route.gatewayId, decisionTime,
-                                                            wall, route.lastSwitchedAt)
-                                            : selector->evaluate(gateways, sysid, route.gatewayId, decisionTime,
-                                                                 wall, route.lastSwitchedAt);
+                    const auto choice = topsis ? topsis->evaluate(gateways, sysid, route.gatewayId, decisionTime,
+                                                                  wall, route.lastSwitchedAt)
+                                               : selector->evaluate(gateways, sysid, route.gatewayId, decisionTime,
+                                                                    wall, route.lastSwitchedAt);
                     if (choice)
                     {
                         if (auto sw = handover.requestManualSwitch(sysid, choice->target, decisionTime, choice->proxyEpoch))

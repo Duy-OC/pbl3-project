@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "../common/mavlink_codec.h"
 #include <chrono>

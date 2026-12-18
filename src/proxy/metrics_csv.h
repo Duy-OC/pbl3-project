@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "link_monitor.h"
 #include "residence_time.h"

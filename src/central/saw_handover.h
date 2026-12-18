@@ -1,6 +1,7 @@
 #pragma once
 
 #include "gateway_manager.h"
+#include "hysteresis_filter.h"
 
 #include <algorithm>
 #include <chrono>
@@ -33,29 +34,29 @@ namespace Saw
         int freshnessMs = 1500;
         bool useRssi = false;
         int minimumHoldMs = 0;
+        double rssiHysteresisDb = 0.0;
     };
 
-    struct Decision
-    {
-        std::string target;
-        std::uint64_t proxyEpoch;
-    };
+    using Decision = Hysteresis::Decision;
 
     class Selector
     {
     public:
-        explicit Selector(Config config) : config_(config) {}
+        explicit Selector(Config config)
+            : config_(config),
+              gate_(Hysteresis::Config{
+                  config.useRssi ? config.hysteresis : config.rssiHysteresisDb,
+                  config.useRssi ? 0.0 : config.hysteresis,
+                  config.timeToTriggerMs,
+                  config.freshnessMs,
+                  config.minimumHoldMs}) {}
 
         std::optional<Decision> evaluate(const GatewayManager &gateways, std::uint8_t sysid,
                                          const std::string &current, GatewayManager::Clock::time_point now,
                                          std::uint64_t wallMs, GatewayManager::Clock::time_point switchedAt = {})
         {
             const auto *reference = gateways.proxyMetricsFor(current, sysid);
-            // Require evidence about the serving link before selecting another.
-            if (!fresh(reference, now, wallMs) || reference->activeGateway != current ||
-                !reference->report.inRange.has_value()) return std::nullopt;
-            auto &state = states_[sysid];
-            if (state.epoch == reference->report.sourceEpoch && state.sequence >= reference->sequence)
+            if (!gate_.beginSample(sysid, reference, current, now, wallMs))
                 return std::nullopt;
 
             std::map<std::string, double> scores;
@@ -63,7 +64,7 @@ namespace Saw
             {
                 if (!gateways.isAlive(id, now)) continue;
                 const auto *link = gateways.proxyMetricsFor(id, sysid);
-                if (!fresh(link, now, wallMs) || link->sequence != reference->sequence ||
+                if (!gate_.isFresh(link, now, wallMs) || link->sequence != reference->sequence ||
                     link->report.sourceEpoch != reference->report.sourceEpoch ||
                     link->report.unixTimeMs != reference->report.unixTimeMs ||
                     link->activeGateway != current) return std::nullopt;
@@ -81,63 +82,11 @@ namespace Saw
                 }
             }
 
-            const auto stamp = reference->report.unixTimeMs;
-            if (state.epoch != reference->report.sourceEpoch || state.sequence + 1 != reference->sequence ||
-                state.current != current || stamp < state.lastSample ||
-                stamp - state.lastSample > static_cast<std::uint64_t>(config_.freshnessMs))
-                state.candidate.clear();
-            state.epoch = reference->report.sourceEpoch;
-            state.sequence = reference->sequence;
-            state.lastSample = stamp;
-            state.current = current;
-
-            const bool servingAvailable = *reference->report.inRange && gateways.isAlive(current, now);
-            if (servingAvailable && now - switchedAt < std::chrono::milliseconds(config_.minimumHoldMs))
-            {
-                state.candidate.clear();
-                return std::nullopt;
-            }
-            const auto serving = scores.find(current);
-            const auto best = std::max_element(scores.begin(), scores.end(), [](const auto &a, const auto &b) {
-                return a.second < b.second;
-            });
-            if (best == scores.end() || best->first == current ||
-                (servingAvailable && (serving == scores.end() || best->second <= serving->second ||
-                    best->second - serving->second < config_.hysteresis)))
-            {
-                state.candidate.clear();
-                return std::nullopt;
-            }
-            if (state.candidate != best->first)
-            {
-                state.candidate = best->first;
-                state.since = stamp;
-            }
-            if (!servingAvailable || stamp - state.since >= static_cast<std::uint64_t>(config_.timeToTriggerMs))
-                return Decision{best->first, state.epoch};
-            return std::nullopt;
+            return gate_.evaluate(gateways, sysid, current, reference, scores, now, switchedAt);
         }
 
     private:
-        struct State
-        {
-            std::uint64_t epoch = 0;
-            std::uint32_t sequence = 0;
-            std::uint64_t lastSample = 0;
-            std::string current;
-            std::string candidate;
-            std::uint64_t since = 0;
-        };
-
-        bool fresh(const GatewayManager::ProxyMetrics *link, GatewayManager::Clock::time_point now,
-                   std::uint64_t wallMs) const
-        {
-            return link && now - link->receivedAt <= std::chrono::milliseconds(config_.freshnessMs) &&
-                   link->report.unixTimeMs <= wallMs &&
-                   wallMs - link->report.unixTimeMs <= static_cast<std::uint64_t>(config_.freshnessMs);
-        }
-
         Config config_;
-        std::map<std::uint8_t, State> states_;
+        Hysteresis::Gate gate_;
     };
 }

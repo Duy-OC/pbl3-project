@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "coverage_model.h"
 
