@@ -24,3 +24,7 @@ out/
 # OS specific files
 Thumbs.db
 .DS_Store
+
+# Handover local backups and temporary run directories
+docs/ketqua/handover/_backup_*/
+docs/ketqua/handover/**/_tmp_*/

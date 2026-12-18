@@ -54,7 +54,13 @@
     "reference_distance_m": 1.0,
     "reference_rssi_dbm": -40.0,
     "path_loss_exponent": 2.0,
-    "shadowing_stddev_db": 0.0,
+    "shadowing_stddev_db": 3.0,
+    "shadowing_correlation_distance_m": 5.0,
+    "rayleigh_fading": false,
+    "measurement_noise_stddev_db": 1.5,
+    "rounding_step_db": 1.0,
+    "l3_filter_k": 4,
+    "l3_filter_a": 0.5,
     "random_seed": 1
   },
   "probe": {

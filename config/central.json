@@ -33,14 +33,19 @@
   },
 
   "handover": {
-    "mode": "mdp",
+    "mode": "rssi",
     "initial_gateway": "A",
-    "mdp": {
-      "policy_file": "../docs/research/mdp_v3/policy_v3.json"
-    },
     "saw": {
-      "hysteresis_score": null,
-      "time_to_trigger_ms": null
+      "hysteresis_score": 0.1,
+      "time_to_trigger_ms": 1000,
+      "minimum_hold_ms": 0
+    },
+    "topsis": {
+      "hysteresis_score": 0.1,
+      "time_to_trigger_ms": 1000,
+      "minimum_hold_ms": 0,
+      "distance_metric": "euclidean",
+      "weights": [0.3333333333, 0.3333333333, 0.3333333333]
     },
     "automatic": {
       "selection_policy": "rssi_with_quality_guard",

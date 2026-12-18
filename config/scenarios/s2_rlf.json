@@ -1,0 +1,14 @@
+{
+  "id": "S2",
+  "title": "S2 · Quét H/TTT tránh RLF & Max Gap",
+  "description": "Bay xuyên vùng giao A → B: (5, 0, 10) → (55, 0, 10) ở 5 m/s và 10 m/s (seed 1, 2, 3). Quét H (0–6 dB) × TTT (0–640 ms) để tìm ngưỡng trên tránh mất phủ (RLF = 0%).",
+  "waypoints": [
+    [5, 0, 10],
+    [55, 0, 10]
+  ],
+  "speeds": [5, 10],
+  "methods": ["rssi"],
+  "seeds": [1, 2, 3],
+  "hysteresis_db_sweep": [0, 1, 2, 3, 4, 5, 6],
+  "ttt_ms_sweep": [0, 100, 200, 400, 640]
+}

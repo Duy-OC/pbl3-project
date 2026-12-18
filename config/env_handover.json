@@ -1,0 +1,51 @@
+{
+  "description": "Thong so moi truong mo phong handover (chua bao gom quy dao bay)",
+  "map": {
+    "world_name": "map_PBL3",
+    "coordinate_frame": "gazebo_world",
+    "unit": "m",
+    "gateways_file": "zones.json",
+    "gateway_count": 3,
+    "geometry": "equilateral_triangle_60m",
+    "coverage_model": "hard_radius",
+    "coverage_condition": "d2D <= R",
+    "coverage_radius_m": 40.0,
+    "overlap_width_m": 20.0
+  },
+  "channel": {
+    "path_loss_model": "log_distance",
+    "reference_distance_m": 1.0,
+    "reference_rssi_dbm": -40.0,
+    "path_loss_exponent": 2.0,
+    "shadowing_stddev_db": 3.0,
+    "shadowing_sweep_db": [0.0, 2.0, 4.0, 6.0],
+    "shadowing_correlation_distance_m": 5.0,
+    "fast_fading": {
+      "model": "rayleigh",
+      "enabled": false,
+      "optional_realistic_mode": true
+    }
+  },
+  "measurement": {
+    "measurement_period_ms": 100,
+    "rssi_noise_stddev_db": 1.5,
+    "rssi_noise_sweep_db": [0.0, 1.0, 2.0, 3.0],
+    "rssi_rounding_db": 1.0,
+    "l3_filter_k": 4,
+    "l3_filter_a": 0.5
+  },
+  "events": {
+    "handover_interruption_ms": 50,
+    "rlf_condition": "d2D_serving > R",
+    "ping_pong_t_crit_ms": 2000
+  },
+  "uav": {
+    "altitude_m": 10.0,
+    "altitude_options_m": [10.0, 20.0],
+    "speeds_mps": [2.0, 5.0, 10.0]
+  },
+  "algorithms": {
+    "hysteresis_db_sweep": [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0],
+    "ttt_ms_sweep": [0, 100, 200, 400, 640]
+  }
+}
