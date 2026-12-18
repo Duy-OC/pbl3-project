@@ -1,0 +1,8 @@
+[Central] Run S1_RSSI_2ms_H3_T200_s1 started: mode=rssi, speed=2m/s, H=3, TTT=200ms, seed=1
+[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, rssi_margin=4.88dB, ack=43ms)
+[Central] Handover confirmed: SYSID=1 -> Gateway A (from B, rssi_margin=5.10dB, ack=38ms)
+[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, rssi_margin=3.84dB, ack=41ms)
+[Central] Handover confirmed: SYSID=1 -> Gateway A (from B, rssi_margin=3.20dB, ack=38ms)
+[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, rssi_margin=4.60dB, ack=34ms)
+[Central] Handover confirmed: SYSID=1 -> Gateway A (from B, rssi_margin=4.80dB, ack=38ms)
+[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, rssi_margin=4.33dB, ack=34ms)

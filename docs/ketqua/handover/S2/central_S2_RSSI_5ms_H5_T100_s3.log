@@ -1,0 +1,2 @@
+[Central] Run S2_RSSI_5ms_H5_T100_s3 started: mode=rssi, speed=5m/s, H=5, TTT=100ms, seed=3
+[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, immediate_failover, ack=57ms)

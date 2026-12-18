@@ -1,0 +1,13 @@
+unix_ms,elapsed_ms,sysid,handover_id,event,from_gw,to_gw,reason,ack_ms
+1797606692252,600,1,1,confirmed,A,B,metric_triggered,30
+1797606693552,1900,1,2,confirmed,B,A,metric_triggered,35
+1797606694552,2900,1,3,confirmed,A,B,metric_triggered,31
+1797606699552,7900,1,4,confirmed,B,A,metric_triggered,37
+1797606709852,18200,1,5,confirmed,A,B,metric_triggered,39
+1797606712452,20800,1,6,confirmed,B,A,metric_triggered,37
+1797606713952,22300,1,7,confirmed,A,B,metric_triggered,27
+1797606715752,24100,1,8,confirmed,B,A,metric_triggered,39
+1797606717652,26000,1,9,confirmed,A,B,metric_triggered,40
+1797606725752,34100,1,10,confirmed,B,A,metric_triggered,39
+1797606735052,43400,1,11,confirmed,A,B,metric_triggered,41
+1797606737352,45700,1,12,confirmed,B,A,metric_triggered,38
