@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { createRunner } = require('./handover_runner');
 const ROOT = path.resolve(__dirname, '../..');
 const OUTPUT = process.env.PBL3_OUT_DIR || path.join(ROOT, 'out');
 const WINDOW_BYTES = 96 * 1024;
@@ -11,6 +12,15 @@ const CENTRAL_AGE = 5000;
 
 function readJson(file) {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+function readJsonOptional(file, fallback = {}) {
+    try {
+        return readJson(file);
+    } catch (error) {
+        if (error.code === 'ENOENT') return fallback;
+        throw error;
+    }
 }
 
 function fresh(timestamp, now, limit) {
@@ -152,10 +162,11 @@ function create(options = {}) {
     const logDir = path.join(output,'dashboard-live');
     const zones = readJson(path.join(root,'config/zones.json'));
     const mdpStudy = path.join(root,'docs/research/mdp_v3');
-    const benchmark = readJson(path.join(mdpStudy,'results.json'));
-    const sitl = readJson(path.join(mdpStudy,'sitl/summary.json'));
+    const benchmark = readJsonOptional(path.join(mdpStudy,'results.json'), { means:{}, paired:{}, group_sizes:{} });
+    const sitl = readJsonOptional(path.join(mdpStudy,'sitl/summary.json'), {});
     const research = { means:benchmark.means, paired:benchmark.paired, group_sizes:benchmark.group_sizes,
         sitl:Object.fromEntries(Object.entries(sitl).map(([method,row]) => [method,{laps:row.lap_count,...row.total}])) };
+    const experiment = createRunner(root);
     let session, current, trail, events, counts, previousSwap, ackCursor;
     function reset(key) {
         session = key;
@@ -333,7 +344,7 @@ function create(options = {}) {
             links:latestLinks, chart:active?trail:[], events, counts, warnings };
     }
 
-    return {observe,research};
+    return {observe,research,experiment};
 }
 
 module.exports = {create};

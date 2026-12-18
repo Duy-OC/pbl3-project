@@ -30,10 +30,21 @@ try {
     node.warn(error.message);
     return {payload:{error:error.message}};
 }`},
-    {id:'pbl3-research-init',type:'inject',z:tab,name:'Mở kết quả MDP v3',props:[{p:'payload'}],once:true,onceDelay:'0.2',
-        payload:'',payloadType:'date',x:160,y:370,wires:[['pbl3-research-read']]},
-    {id:'pbl3-research-read',type:'function',z:tab,name:'Kết quả công bố',outputs:1,x:420,y:370,wires:[[widgets[1]]],
-        func:"const observer = global.get('pbl3');\nreturn observer && {payload:observer.research};"},
+    {id:'pbl3-research-init',type:'inject',z:tab,name:'Cập nhật tiến độ đo · 0.5 s',props:[{p:'payload'}],
+        repeat:'0.5',once:true,onceDelay:'0.2',payload:'',payloadType:'date',x:160,y:370,wires:[['pbl3-research-read']]},
+    {id:'pbl3-research-read',type:'function',z:tab,name:'Trạng thái & kết quả K1–K3',outputs:1,x:420,y:370,wires:[[widgets[1]]],
+        func:`const observer = global.get('pbl3');
+if (!observer || !observer.experiment) return null;
+return {payload:observer.experiment.snapshot()};`},
+    {id:'pbl3-research-cmd',type:'function',z:tab,name:'Điều khiển đo tự động K1–K3',outputs:1,x:420,y:430,wires:[[widgets[1]]],
+        func:`const observer = global.get('pbl3');
+if (!observer || !observer.experiment) return null;
+const cmd = msg.payload || {};
+if (cmd.action === 'start') return {payload:observer.experiment.start(cmd.target || 'K1', cmd.mode || 'sitl')};
+if (cmd.action === 'stop') return {payload:observer.experiment.stop()};
+if (cmd.action === 'clear') return {payload:observer.experiment.clear(cmd.target || 'ALL')};
+if (cmd.action === 'reload') { observer.experiment.loadSaved(); return {payload:observer.experiment.snapshot()}; }
+return {payload:observer.experiment.snapshot()};`},
     {id:base,type:'ui-base',name:'PBL3 · Network Operations',path:'/px4-dashboard',includeClientData:false,
         acceptsClientConfig:[],showPathInSidebar:false,showPageTitle:false,navigationStyle:'fixed',titleBarStyle:'hidden',allowInstall:false},
     {id:theme,type:'ui-theme',name:'PBL3 NOC',colors:{surface:'#131e2e',primary:'#6ba5ff',bgPage:'#0b1320',
@@ -45,14 +56,14 @@ try {
 for (const [i,[slug,name,icon,file]] of pages.entries()) {
     const page = 'pbl3-page-'+slug;
     const group = 'pbl3-group-'+slug;
-    nodes.push(
+        nodes.push(
         {id:page,type:'ui-page',ui:base,name,path:'/'+slug,icon,layout:'grid',theme,order:i+1,className:'',
             breakpoints:[{name:'Mobile',px:0,cols:12},{name:'Desktop',px:1024,cols:12}],visible:'true',disabled:'false'},
         {id:group,type:'ui-group',page,name,width:12,height:1,order:1,showTitle:false,className:'',
             visible:'true',disabled:'false',groupType:'default'},
         {id:widgets[i],type:'ui-template',z:tab,group,page:'',ui:'',name,order:1,width:12,height:0,
             format:read(file),storeOutMessages:true,passthru:false,resendOnRefresh:true,templateScope:'local',
-            x:680,y:120+i*55,wires:[[]]}
+            x:680,y:120+i*55,wires:i===1?[['pbl3-research-cmd']]:[[]]}
     );
 }
 fs.writeFileSync(path.join(__dirname,'flows.json'),JSON.stringify(nodes,null,2)+'\n');
