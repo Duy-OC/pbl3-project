@@ -13,6 +13,7 @@ const {
     loadBuildingsFromSdf,
     buildSyntheticWaypointsSamples,
     parseRecordingCsv,
+    pairedPValue,
     runBatch
 } = require('./sim_engine');
 
@@ -177,10 +178,10 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
 
 const PART4_VARIANTS = [
     { id: 'rssi', label: 'RSSI (Cố định)', method: 'rssi', skipHandover: false, adaptiveTtt: false },
-    { id: 'saw', label: 'SAW (Cố định)', method: 'saw', skipHandover: false, adaptiveTtt: false },
     { id: 'topsis', label: 'TOPSIS (Cố định)', method: 'topsis', skipHandover: false, adaptiveTtt: false },
-    { id: 'topsis_skip', label: 'TOPSIS + Skip', method: 'topsis', skipHandover: true, adaptiveTtt: false },
-    { id: 'arts_topsis', label: 'ARTS-TOPSIS (Đề xuất)', method: 'topsis', skipHandover: true, adaptiveTtt: true }
+    { id: 'saw', label: 'SAW (Cố định)', method: 'saw', skipHandover: false, adaptiveTtt: false },
+    { id: 'saw_skip', label: 'SAW + Skip', method: 'saw', skipHandover: true, adaptiveTtt: false },
+    { id: 'arts_saw', label: 'ARTS-SAW (Đề xuất)', method: 'saw', skipHandover: true, adaptiveTtt: true }
 ];
 
 const K4_SYNTHETIC_LOAD = { A: 0.05, B: 0.05, C: 0.85 };
@@ -640,6 +641,7 @@ function createRunner(root) {
             k2: {},
             k3: {},
             k4: {},
+            pValues: {},
             configs: baseCfg,
             sources: {
                 k1: 'CSV SITL thật (K1_10ms.csv)',
@@ -650,6 +652,15 @@ function createRunner(root) {
             }
         };
 
+        const rawMap = { k1: {}, k2: {}, k3: {}, k4: {} };
+        const stripRaw = (res, scen, id) => {
+            if (res._raw) {
+                rawMap[scen][id] = res._raw;
+                delete res._raw;
+            }
+            return res;
+        };
+
         const tasks = [];
         for (const v of PART4_VARIANTS) {
             const cfg = baseCfg[v.method] || { h: 3, ttt: 400 };
@@ -657,7 +668,7 @@ function createRunner(root) {
                 label: `Phần 4 (Ablation 200 seed) · ${v.label} · K1 10 m/s`,
                 fn: () => {
                     state.part4.k1[v.id] = {
-                        ...runBatch({
+                        ...stripRaw(runBatch({
                             samples: samplesMap.K1_10ms,
                             zones,
                             proxyCfg,
@@ -665,9 +676,10 @@ function createRunner(root) {
                             hysteresisDb: cfg.h,
                             tttMs: cfg.ttt,
                             seeds: DEFAULT_SEEDS,
+                            includeRaw: true,
                             skipHandover: v.skipHandover,
                             adaptiveTtt: v.adaptiveTtt
-                        }),
+                        }), 'k1', v.id),
                         variantId: v.id,
                         label: v.label
                     };
@@ -677,7 +689,7 @@ function createRunner(root) {
                 label: `Phần 4 (Ablation 200 seed) · ${v.label} · K2 2 m/s`,
                 fn: () => {
                     state.part4.k2[v.id] = {
-                        ...runBatch({
+                        ...stripRaw(runBatch({
                             samples: samplesMap.K2_2ms,
                             zones,
                             proxyCfg,
@@ -685,9 +697,10 @@ function createRunner(root) {
                             hysteresisDb: cfg.h,
                             tttMs: cfg.ttt,
                             seeds: DEFAULT_SEEDS,
+                            includeRaw: true,
                             skipHandover: v.skipHandover,
                             adaptiveTtt: v.adaptiveTtt
-                        }),
+                        }), 'k2', v.id),
                         variantId: v.id,
                         label: v.label
                     };
@@ -697,7 +710,7 @@ function createRunner(root) {
                 label: `Phần 4 (Ablation 200 seed) · ${v.label} · K3 (A→C→B · 5 m/s · 3D NLoS)`,
                 fn: () => {
                     state.part4.k3[v.id] = {
-                        ...runBatch({
+                        ...stripRaw(runBatch({
                             samples: k3Samples5,
                             zones,
                             proxyCfg,
@@ -706,11 +719,12 @@ function createRunner(root) {
                             tttMs: cfg.ttt,
                             seeds: DEFAULT_SEEDS,
                             includeDetails: true,
+                            includeRaw: true,
                             skipHandover: v.skipHandover,
                             adaptiveTtt: v.adaptiveTtt,
                             buildings,
                             useDynamicNlos: true
-                        }),
+                        }), 'k3', v.id),
                         variantId: v.id,
                         label: v.label
                     };
@@ -720,7 +734,7 @@ function createRunner(root) {
                 label: `Phần 4 (Ablation 200 seed) · ${v.label} · K4 (Quá tải C=85% · 5 m/s · 3D NLoS)`,
                 fn: () => {
                     state.part4.k4[v.id] = {
-                        ...runBatch({
+                        ...stripRaw(runBatch({
                             samples: k3Samples5,
                             zones,
                             proxyCfg,
@@ -729,18 +743,18 @@ function createRunner(root) {
                             tttMs: cfg.ttt,
                             seeds: DEFAULT_SEEDS,
                             includeDetails: true,
+                            includeRaw: true,
                             skipHandover: v.skipHandover,
                             adaptiveTtt: v.adaptiveTtt,
                             syntheticLoad: K4_SYNTHETIC_LOAD,
                             buildings,
                             useDynamicNlos: true
-                        }),
+                        }), 'k4', v.id),
                         variantId: v.id,
                         label: v.label
                     };
                 }
             });
-            // Keep K3 2 m/s available as well for slow-speed check
             tasks.push({
                 label: `Phần 4 (Ablation 200 seed) · ${v.label} · K3 (A→C→B · 2 m/s · 3D NLoS)`,
                 fn: () => {
@@ -764,6 +778,21 @@ function createRunner(root) {
                 }
             });
         }
+        tasks.push({
+            label: 'Phần 4 · Tính kiểm định thống kê paired t-test (p-value, 200 seed)',
+            fn: () => {
+                const fmtP = (p) => (p === null || !Number.isFinite(p)) ? null : Number(p.toExponential(2));
+                state.part4.pValues = {
+                    artsVsRssi_k1Rlf: fmtP(pairedPValue(rawMap.k1.arts_saw?.rlfPct, rawMap.k1.rssi?.rlfPct)),
+                    artsVsSaw_k1Delay: fmtP(pairedPValue(rawMap.k1.arts_saw?.hoDelayMs, rawMap.k1.saw?.hoDelayMs)),
+                    artsVsTopsis_k2PP: fmtP(pairedPValue(rawMap.k2.arts_saw?.pingPongPerMin, rawMap.k2.topsis?.pingPongPerMin)),
+                    artsVsSaw_k2PP: fmtP(pairedPValue(rawMap.k2.arts_saw?.pingPongPerMin, rawMap.k2.saw?.pingPongPerMin)),
+                    artsVsSaw_k3HO: fmtP(pairedPValue(rawMap.k3.arts_saw?.handovers, rawMap.k3.saw?.handovers)),
+                    artsVsTopsis_k3HO: fmtP(pairedPValue(rawMap.k3.arts_saw?.handovers, rawMap.k3.topsis?.handovers)),
+                    artsVsRssi_k4Ov: fmtP(pairedPValue(rawMap.k4.arts_saw?.overloadPct, rawMap.k4.rssi?.overloadPct))
+                };
+            }
+        });
         state.activeTask = 'part4_ablation';
         runNextAsync(tasks);
         return snapshot();

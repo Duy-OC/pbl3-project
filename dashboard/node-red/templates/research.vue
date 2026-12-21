@@ -2,8 +2,8 @@
   <section class="noc noc-research">
     <header class="noc-heading">
       <div>
-        <h1>PBL3 · Đo &amp; Đánh giá Handover (RSSI · SAW · TOPSIS · ARTS-TOPSIS)</h1>
-        <p>Bay SITL lấy CSV quỹ đạo gốc → Mô phỏng 200 seed/cấu hình → Quét H &amp; TTT (10 hình) → Ablation Study ARTS-TOPSIS (Skip + Adaptive TTT + 3D NLoS)</p>
+        <h1>PBL3 · Đo &amp; Đánh giá Handover (RSSI · SAW · TOPSIS · ARTS-SAW)</h1>
+        <p>Bay SITL lấy CSV quỹ đạo gốc → Mô phỏng công bằng 200 seed (đồng bộ 3 tiêu chí C++) → Quét H &amp; TTT → Ablation Study ARTS-SAW (Skip + Adaptive TTT + 3D NLoS)</p>
       </div>
       <div class="noc-badge">Lưu tại <b>docs/ketqua/handover/study_results.json</b></div>
     </header>
@@ -139,13 +139,13 @@
         <button type="button" :aria-pressed="activePart===1" @click="activePart=1">Phần 1 · So sánh 3 thuật toán (H=0, TTT=0)</button>
         <button type="button" :aria-pressed="activePart===2" @click="activePart=2">Phần 2 · Quét H &amp; TTT + Vùng an toàn</button>
         <button type="button" :aria-pressed="activePart===3" @click="activePart=3">Phần 3 · Điểm khuyến nghị</button>
-        <button type="button" :aria-pressed="activePart===4" @click="activePart=4">Phần 4 · Đề xuất ARTS-TOPSIS &amp; Ablation</button>
+        <button type="button" :aria-pressed="activePart===4" @click="activePart=4">Phần 4 · Đề xuất ARTS-SAW &amp; Ablation</button>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#cfe0f5;align-items:center">
         <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#68c9a6;display:inline-block;border-radius:2px"></i><b>RSSI</b></span>
         <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#e6b878;display:inline-block;border-radius:2px"></i><b>SAW</b></span>
         <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#679de4;display:inline-block;border-radius:2px"></i><b>TOPSIS</b></span>
-        <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#c084fc;display:inline-block;border-radius:2px"></i><b>ARTS-TOPSIS</b></span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#c084fc;display:inline-block;border-radius:2px"></i><b>ARTS-SAW</b></span>
         <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:16px;height:2px;border-top:2px dashed #ff7b72;display:inline-block"></i><b>Ngưỡng / Mốc x = 30 m</b></span>
       </div>
     </div>
@@ -623,13 +623,13 @@
       </div>
     </div>
 
-    <!-- ==================== PHẦN 4: ĐỀ XUẤT ARTS-TOPSIS & ABLATION STUDY ==================== -->
+    <!-- ==================== PHẦN 4: ĐỀ XUẤT ARTS-SAW & ABLATION STUDY ==================== -->
     <div v-if="activePart===4">
       <div class="noc-panel">
         <div class="noc-study-toolbar" style="margin-bottom:8px">
           <div>
-            <h2>Phần 4 · Đề xuất ARTS-TOPSIS (TOPSIS + Load-Aware Skip + RT-Adaptive TTT) &amp; Ablation Study</h2>
-            <p class="noc-quiet">So sánh 5 cấu hình qua 200 seed (Mean ± CI95%) trên K1 (10 m/s), K2 (dao động 2 m/s), K3 (giao A→C→B · 3D NLoS), K4 (quá tải C=85% · 3D NLoS).</p>
+            <h2>Phần 4 · Đề xuất ARTS-SAW (SAW + Load-Aware Skip + RT-Adaptive TTT) &amp; Ablation Study</h2>
+            <p class="noc-quiet">So sánh công bằng 5 cấu hình (cùng 3 tiêu chí RSSI, RT, Load · w = 1/3 y hệt C++) qua 200 seed (Mean ± CI95%) trên K1 (10 m/s), K2 (2 m/s), K3 (A→C→B · 3D NLoS), K4 (C=85% · 3D NLoS).</p>
           </div>
           <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning"
                   @click="sendCmd('run_part4', { configs: recommendedConfigs })">
@@ -697,8 +697,8 @@
               <tr>
                 <th>Phương pháp</th>
                 <th>K1 · 10 m/s<br/>RLF (%)</th>
+                <th>K1 · 10 m/s<br/>Trễ HO (ms)</th>
                 <th>K2 · 2 m/s<br/>PP (/phút)</th>
-                <th>K2 · 2 m/s<br/>HO (/phút)</th>
                 <th>K3 · 5 m/s<br/>HO / chuyến</th>
                 <th>K3 · 5 m/s<br/>Skip C (%)</th>
                 <th>K4 · C=85%<br/>Nghẽn (%)</th>
@@ -707,11 +707,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in part4TableRows" :key="'p4row_'+row.id" :class="{'noc-emphasis': row.id==='arts_topsis'}">
+              <tr v-for="row in part4TableRows" :key="'p4row_'+row.id" :class="{'noc-emphasis': row.id==='arts_saw'}">
                 <th scope="row">{{ row.label }}</th>
                 <td>{{ fmtCI(row.k1?.rlfPct) }}</td>
+                <td>{{ fmtCI(row.k1?.hoDelayMs) }}</td>
                 <td>{{ fmtCI(row.k2?.pingPongPerMin) }}</td>
-                <td>{{ fmtCI(row.k2?.handoversPerMin) }}</td>
                 <td>{{ fmtCI(row.k3?.handovers) }}</td>
                 <td>{{ fmtCI(row.k3?.skippedCPct) }}</td>
                 <td>{{ fmtCI(row.k4?.overloadPct) }}</td>
@@ -721,8 +721,11 @@
             </tbody>
           </table>
         </div>
+        <p v-if="part4PValueSummary" class="noc-quiet" style="margin-top:8px">
+          <b>Kiểm định thống kê paired t-test (200 seed):</b> {{ part4PValueSummary }}
+        </p>
       </div>
-      <p v-else class="noc-empty">Chưa có dữ liệu Phần 4. Nhấn "▶▶ Chạy Ablation Study (200 seed)" để tạo bảng &amp; đồ thị so sánh ARTS-TOPSIS.</p>
+      <p v-else class="noc-empty">Chưa có dữ liệu Phần 4. Nhấn "▶▶ Chạy Ablation Study (200 seed)" để tạo bảng &amp; đồ thị so sánh ARTS-SAW.</p>
     </div>
   </section>
 </template>
@@ -780,14 +783,14 @@ export default {
           speeds: '2, 5, 10 m/s',
           waypoints: [[5, -15, 10], [55, -15, 10]],
           syntheticLoad: {},
-          note: 'Bay thẳng ngang y = -15 m lướt qua chỏm vùng phủ C (cách 2 tòa nhà trung tâm 4.5–7.5 m, 0 va chạm). ARTS-TOPSIS bỏ qua C, nhảy thẳng A → B.'
+          note: 'Bay thẳng ngang y = -15 m lướt qua chỏm vùng phủ C (cách 2 tòa nhà trung tâm 4.5–7.5 m, 0 va chạm). ARTS-SAW bỏ qua C, nhảy thẳng A → B.'
         },
         K4: {
           title: 'K4 · Quỹ đạo K3 (y = -15 m) + Trạm C quá tải 85% (3D NLoS)',
           speeds: '5 m/s',
           waypoints: [[5, -15, 10], [55, -15, 10]],
           syntheticLoad: { A: 0.05, B: 0.05, C: 0.85 },
-          note: 'Trạm C chịu tải 85% (tô đỏ). Đánh giá khả năng né trạm nghẽn nhờ TOPSIS + Load-Aware Skip Handover.'
+          note: 'Trạm C chịu tải 85% (tô đỏ). Đánh giá khả năng né trạm nghẽn nhờ SAW + Load-Aware Skip Handover.'
         }
       };
       return specs[this.mapPreview] || specs.K3;
@@ -849,11 +852,17 @@ export default {
     part4Specs() {
       return [
         { id: 'rssi', label: 'RSSI (Cố định)', shortLabel: 'RSSI', color: '#68c9a6' },
-        { id: 'saw', label: 'SAW (Cố định)', shortLabel: 'SAW', color: '#e6b878' },
         { id: 'topsis', label: 'TOPSIS (Cố định)', shortLabel: 'TOPSIS', color: '#679de4' },
-        { id: 'topsis_skip', label: 'TOPSIS + Skip', shortLabel: '+Skip', color: '#38bdf8' },
-        { id: 'arts_topsis', label: 'ARTS-TOPSIS (Đề xuất)', shortLabel: 'ARTS-TOPSIS', color: '#c084fc' }
+        { id: 'saw', label: 'SAW (Cố định)', shortLabel: 'SAW', color: '#e6b878' },
+        { id: 'saw_skip', label: 'SAW + Skip', shortLabel: 'SAW+Skip', color: '#38bdf8' },
+        { id: 'arts_saw', label: 'ARTS-SAW (Đề xuất)', shortLabel: 'ARTS-SAW', color: '#c084fc' }
       ];
+    },
+    part4PValueSummary() {
+      const pv = this.state.part4?.pValues;
+      if (!pv) return '';
+      const f = (v) => (v === null || v === undefined) ? '—' : (v < 0.001 ? '< 0.001' : v.toFixed(4));
+      return `ARTS-SAW vs RSSI (RLF K1 10 m/s): p ${f(pv.artsVsRssi_k1Rlf)} · ARTS-SAW vs SAW (Trễ HO K1): p ${f(pv.artsVsSaw_k1Delay)} · ARTS-SAW vs TOPSIS (Ping-pong K2): p ${f(pv.artsVsTopsis_k2PP)} · ARTS-SAW vs SAW (HO K3): p ${f(pv.artsVsSaw_k3HO)} · ARTS-SAW vs RSSI (Nghẽn K4): p ${f(pv.artsVsRssi_k4Ov)}`;
     },
     part4HasData() {
       return Object.keys(this.state.part4?.k3 || {}).length > 0;

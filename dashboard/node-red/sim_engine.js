@@ -356,18 +356,21 @@ function parseRecordingCsv(csvPath, keyHint = '') {
     return resampled;
 }
 
-function scoreSaw(rssi, rt, load, rssiSlope) {
+// Exact 3-criteria SAW matching src/central/saw_handover.h: equal weights (1/3, 1/3, 1/3)
+const MCDM_WEIGHTS = [1 / 3, 1 / 3, 1 / 3];
+
+function scoreSaw(rssi, rt, load) {
     const r1 = clamp((rssi + 90) / 50, 0, 1);
     const r2 = clamp(rt / 10, 0, 1);
     const r3 = clamp(1 - load, 0, 1);
-    const r4 = clamp((rssiSlope + 5) / 10, 0, 1);
-    return 0.55 * r1 + 0.25 * r2 + 0.15 * r3 + 0.05 * r4;
+    return MCDM_WEIGHTS[0] * r1 + MCDM_WEIGHTS[1] * r2 + MCDM_WEIGHTS[2] * r3;
 }
 
+// Exact 3-criteria TOPSIS Euclidean matching src/central/topsis_handover.h: same weights (1/3, 1/3, 1/3)
 function scoreTopsis(candidates) {
     if (!candidates.length) return {};
     if (candidates.length === 1) return { [candidates[0].id]: 1 };
-    const w = [0.20, 0.55, 0.15, 0.10];
+    const w = MCDM_WEIGHTS;
     const dims = candidates[0].criteria.length;
     const cols = [];
     for (let j = 0; j < dims; j++) {
@@ -497,12 +500,10 @@ function simulateRun({
                     rssi: g.l3Rssi,
                     rt,
                     load,
-                    slope,
                     criteria: [
                         clamp((g.l3Rssi + 90) / 50, 0, 1),
                         clamp(rt / 10, 0, 1),
-                        clamp(1 - load, 0, 1),
-                        clamp((slope + 5) / 10, 0, 1)
+                        clamp(1 - load, 0, 1)
                     ]
                 });
             }
@@ -511,7 +512,7 @@ function simulateRun({
         const topsisScores = method === 'topsis' ? scoreTopsis(candList) : {};
         const scoreOf = (c) => {
             if (method === 'rssi') return c.rssi;
-            if (method === 'saw') return scoreSaw(c.rssi, c.rt, c.load, c.slope);
+            if (method === 'saw') return scoreSaw(c.rssi, c.rt, c.load);
             return topsisScores[c.id] ?? 0;
         };
 
@@ -595,11 +596,10 @@ function simulateRun({
             candidateSinceMs = null;
         } else if (bestCand && bestCand.id !== serving) {
             const servingScore = scoreOf(servingCand);
+            // Fair score hysteresis scale: RSSI uses dB directly; SAW & TOPSIS both use identical score step (0.02 per unit H)
             const marginOk = method === 'rssi'
                 ? (bestCand.rssi - servingCand.rssi) >= hysteresisDb
-                : method === 'saw'
-                    ? (bestScore - servingScore) >= (hysteresisDb * 0.02)
-                    : (bestScore - servingScore) >= (hysteresisDb * 0.03);
+                : (bestScore - servingScore) >= (hysteresisDb * 0.02);
             if (marginOk) {
                 if (candidateId !== bestCand.id) {
                     candidateId = bestCand.id;
@@ -753,6 +753,34 @@ function buildHistogram(values, bins) {
     }));
 }
 
+function erfcApprox(x) {
+    const z = Math.abs(x);
+    const t = 1.0 / (1.0 + 0.5 * z);
+    const r = t * Math.exp(
+        -z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+        t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+        t * (-0.82215223 + t * 0.17087277))))))))
+    );
+    return x >= 0 ? r : 2.0 - r;
+}
+
+function pairedPValue(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b)) return null;
+    const n = Math.min(a.length, b.length);
+    if (n < 2) return null;
+    const diffs = [];
+    for (let i = 0; i < n; i++) {
+        if (Number.isFinite(a[i]) && Number.isFinite(b[i])) diffs.push(a[i] - b[i]);
+    }
+    if (diffs.length < 2) return null;
+    const m = diffs.reduce((s, x) => s + x, 0) / diffs.length;
+    const v = diffs.reduce((s, x) => s + (x - m) * (x - m), 0) / (diffs.length - 1);
+    if (v <= 1e-12) return Math.abs(m) <= 1e-12 ? 1.0 : 0.0;
+    const tStat = Math.abs(m) / Math.sqrt(v / diffs.length);
+    // For n = 200 (df = 199), Student-t tail matches normal tail to < 1e-4
+    return erfcApprox(tStat / Math.SQRT2);
+}
+
 function runBatch({
     samples,
     zones,
@@ -762,6 +790,7 @@ function runBatch({
     tttMs,
     seeds = DEFAULT_SEEDS,
     includeDetails = false,
+    includeRaw = false,
     skipHandover = false,
     adaptiveTtt = false,
     syntheticLoad = null,
@@ -823,6 +852,15 @@ function runBatch({
         summary.hoXHist = buildHistogram(runs.map(r => r.hoX), [15, 20, 25, 30, 35, 40, 45]);
         summary.pingPongHist = buildHistogram(runs.map(r => r.pingPong), [0, 1, 2, 4, 6, 10, 20, 50]);
     }
+    if (includeRaw) {
+        summary._raw = {
+            rlfPct: runs.map(r => r.rlfPct),
+            hoDelayMs: runs.map(r => r.hoDelayMs),
+            pingPongPerMin: runs.map(r => r.pingPongPerMin),
+            handovers: runs.map(r => r.handovers),
+            overloadPct: runs.map(r => r.overloadPct)
+        };
+    }
     return summary;
 }
 
@@ -836,5 +874,6 @@ module.exports = {
     loadBuildingsFromSdf,
     buildSyntheticWaypointsSamples,
     parseRecordingCsv,
+    pairedPValue,
     runBatch
 };

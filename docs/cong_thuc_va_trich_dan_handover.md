@@ -1,6 +1,11 @@
-# Hệ thống Công thức Toán học & Trích dẫn Khoa học — Cơ chế Chuyển giao Đa Gateway cho UAV (PBL3)
+# Hệ thống Công thức Toán học & Trích dẫn Khoa học — Thuật toán `ARTS-SAW` & Chuyển giao Đa Gateway cho UAV (PBL3)
 
-Tài liệu này tổng hợp toàn bộ hệ thống công thức toán học đang được cài đặt trong mã nguồn dự án PBL3 (`src/proxy/`, `src/central/`, `dashboard/node-red/`), trình bày theo quy chuẩn bài báo khoa học: mọi phương trình đều được đánh số liên tục, phân biệt rõ **công thức gốc kế thừa từ tài liệu khoa học** với **biến đổi/cài đặt cho hệ thống UAV PX4 SITL**, và gắn số trích dẫn `[1]–[12]` kèm liên kết DOI/URL trực tiếp ở cuối tài liệu.
+Tài liệu này tổng hợp toàn bộ hệ thống công thức toán học đang được cài đặt đồng nhất giữa mã nguồn C++ (`src/proxy/`, `src/central/`) và bộ mô phỏng kiểm chứng 200 seed (`dashboard/node-red/sim_engine.js`), trình bày theo quy chuẩn bài báo khoa học: mọi phương trình đều được đánh số liên tục, phân biệt rõ **công thức gốc kế thừa từ tài liệu khoa học** với **biến đổi/cài đặt cho hệ thống UAV PX4 SITL**, và gắn số trích dẫn `[1]–[12]` kèm liên kết DOI/URL trực tiếp ở cuối tài liệu.
+
+> **Thuật toán đề xuất tổng hợp — `ARTS-SAW` (*Adaptive Residence-Time & Skip-enabled SAW*):** Kết hợp 3 tầng thống nhất trên cùng 3 tiêu chí $(\text{RSSI}_{\text{L3}}\text{ có 3D NLoS},\; RT,\; \text{Load})$ với trọng số đồng nhất $w = (\tfrac{1}{3}, \tfrac{1}{3}, \tfrac{1}{3})$:
+> 1. **Tầng 1 — SAW chuẩn hóa biên cố định** *(Phương trình 11–12)*: ổn định ở vùng giao 2 trạm ($m = 2$), tránh hiệu ứng khuếch đại nhiễu và rank-reversal của TOPSIS, độ phức tạp $O(N)$.
+> 2. **Tầng 2 — Load-Aware Skip Handover** *(Phương trình 20–23)*: chiết khấu $RT_{\text{eff}} = RT(1 - \beta L)$ với $T_{\text{skip}} = T_{\min,\text{alt}} = 6.0\text{ s}$, nhảy cóc bỏ qua trạm lướt ngắn/quá tải kèm chốt an toàn $T_{\text{safe}} = 0.8\text{ s}$.
+> 3. **Tầng 3 — Hysteresis + RT-Adaptive TTT** *(Phương trình 18–19b)*: lấy $(H, TTT_{\text{base}})$ tối ưu từ bước quét vùng an toàn 200 seed và co giãn tự động $TTT_{\text{eff}} \in [100, 640]\text{ ms}$ theo $RT_{\text{curr}} / 6.0\text{ s}$.
 
 ---
 
