@@ -12,7 +12,25 @@
     <p v-for="warning in data.warnings || []" :key="warning" class="noc-alert">{{ warning }}</p>
 
     <div class="noc-grid noc-four">
-      <div class="noc-card noc-algorithm"><small>THUẬT TOÁN</small><strong>{{ data.algorithm || 'Unknown' }}</strong></div>
+      <div class="noc-card noc-algorithm">
+        <small>THUẬT TOÁN</small>
+        <strong>{{ data.algorithm || 'Unknown' }}</strong>
+        <div class="noc-algo-switch" role="group" aria-label="Chọn thuật toán Central">
+          <button v-for="m in algoChoices" :key="m.id" type="button"
+            :aria-pressed="activeAlgo===m.id"
+            :disabled="switching"
+            @click="selectAlgo(m.id)">{{ m.label }}</button>
+          <button type="button" class="noc-skip-btn"
+            :aria-pressed="activeSkip"
+            :disabled="switching"
+            @click="toggleSkip">Skip: {{ activeSkip ? 'BẬT' : 'TẮT' }}</button>
+          <button type="button" class="noc-skip-btn"
+            :aria-pressed="activeAdaptiveTtt"
+            :disabled="switching"
+            @click="toggleAdaptiveTtt">A-TTT: {{ activeAdaptiveTtt ? 'BẬT' : 'TẮT' }}</button>
+        </div>
+        <p v-if="switchNotice" class="noc-algo-status" :class="{error: switchIsError}">{{ switchNotice }}</p>
+      </div>
       <div class="noc-card"><small>GATEWAY PROXY ĐANG CHỌN</small><strong>{{ data.current?.serving ?? 'N/A' }}</strong></div>
       <div class="noc-card"><small>HANDOVER QUAN SÁT</small><strong>{{ count('handover') }}</strong><p>Central ACK {{ count('ack') }}</p></div>
       <div class="noc-card"><small>PING-PONG</small><strong>{{ count('ping') }}</strong><p>Trong vòng 5 giây</p></div>
@@ -87,12 +105,27 @@
 </template>
 <script>
 export default {
-  data() { return { metric:'rssi', source:'', colors:['#6ba5ff','#65d5ab','#e6b878','#bf9aeb'], metrics:[
+  data() { return { metric:'rssi', source:'', colors:['#6ba5ff','#65d5ab','#e6b878','#bf9aeb'],
+    algoChoices:[{id:'rssi',label:'RSSI'},{id:'saw',label:'SAW'},{id:'topsis',label:'TOPSIS'}],
+    metrics:[
     {id:'rssi',name:'RSSI',unit:'dBm'},{id:'rt',name:'RT',unit:'s',title:'Residence Time · Thời gian lưu trú'},{id:'load',name:'Tải',unit:'%'},
     {id:'rtt',name:'RTT',unit:'ms'},{id:'loss',name:'Probe Loss',unit:'%'},{id:'saw',name:'SAW',unit:''}
   ] } },
   computed:{
     data() { return this.msg?.payload || {} },
+    activeAlgo() { return this.data.centralMode || this.data.configuredMode || '' },
+    activeSkip() { return typeof this.data.centralSkip === 'boolean' ? this.data.centralSkip : Boolean(this.data.configuredSkip) },
+    activeAdaptiveTtt() { return typeof this.data.centralAdaptiveTtt === 'boolean' ? this.data.centralAdaptiveTtt : Boolean(this.data.configuredAdaptiveTtt) },
+    switching() { return Boolean(this.data.switchState?.busy) },
+    switchIsError() { return Boolean(this.data.switchState?.error) },
+    switchNotice() {
+      const s = this.data.switchState;
+      if (!s) return '';
+      if (s.error) return s.error;
+      if (s.busy) return s.message || 'Đang chuyển thuật toán...';
+      if (s.message && s.at && this.data.now && this.data.now - s.at < 8000) return s.message;
+      return '';
+    },
     zones() { return this.data.zones || [] },
     ids() { return this.zones.map(g=>g.id) },
     position() { return this.data.current?.position },
@@ -165,6 +198,18 @@ export default {
     events() { return (this.data.events || []).filter(e=>!this.source || e.kind===this.source) }
   },
   methods:{
+    selectAlgo(mode) {
+      if (this.switching) return;
+      this.send({ payload: { action: 'switch_algorithm', mode, skip: this.activeSkip, adaptiveTtt: this.activeAdaptiveTtt } });
+    },
+    toggleSkip() {
+      if (this.switching) return;
+      this.send({ payload: { action: 'switch_algorithm', mode: this.activeAlgo || 'rssi', skip: !this.activeSkip, adaptiveTtt: this.activeAdaptiveTtt } });
+    },
+    toggleAdaptiveTtt() {
+      if (this.switching) return;
+      this.send({ payload: { action: 'switch_algorithm', mode: this.activeAlgo || 'rssi', skip: this.activeSkip, adaptiveTtt: !this.activeAdaptiveTtt } });
+    },
     color(i) { return this.colors[i%this.colors.length] },
     at(x,y) { return 'translate('+(this.map.x+x*this.map.scale)+' '+(this.map.y-y*this.map.scale)+')' },
     axis(i) { return this.position ? this.position[i].toFixed(2)+' m' : 'N/A' },

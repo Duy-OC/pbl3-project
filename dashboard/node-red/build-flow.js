@@ -30,13 +30,24 @@ try {
     node.warn(error.message);
     return {payload:{error:error.message}};
 }`},
+    {id:'pbl3-monitor-cmd',type:'function',z:tab,name:'Đổi thuật toán Central',outputs:1,x:420,y:175,wires:[[widgets[0]]],
+        func:`const observer = global.get('pbl3');
+if (!observer || !observer.switchAlgorithm) return null;
+const cmd = msg.payload || {};
+if (cmd.action === 'switch_algorithm' && cmd.mode) {
+    observer.switchAlgorithm(cmd.mode, cmd.skip, cmd.adaptiveTtt)
+        .then(live => node.send({payload:live}))
+        .catch(error => node.send({payload:{...observer.observe(),error:error.message}}));
+    return {payload:observer.observe()};
+}
+return null;`},
     {id:'pbl3-research-init',type:'inject',z:tab,name:'Cập nhật tiến độ đo · 0.5 s',props:[{p:'payload'}],
         repeat:'0.5',once:true,onceDelay:'0.2',payload:'',payloadType:'date',x:160,y:370,wires:[['pbl3-research-read']]},
-    {id:'pbl3-research-read',type:'function',z:tab,name:'Trạng thái & kết quả K1–K3',outputs:1,x:420,y:370,wires:[[widgets[1]]],
+    {id:'pbl3-research-read',type:'function',z:tab,name:'Trạng thái & kết quả Handover',outputs:1,x:420,y:370,wires:[[widgets[1]]],
         func:`const observer = global.get('pbl3');
 if (!observer || !observer.experiment) return null;
 return {payload:observer.experiment.snapshot()};`},
-    {id:'pbl3-research-cmd',type:'function',z:tab,name:'Điều khiển đo tự động & mô phỏng',outputs:1,x:420,y:430,wires:[[widgets[1]]],
+    {id:'pbl3-research-cmd',type:'function',z:tab,name:'Điều khiển đo tự động & mô phỏng 200 seed',outputs:1,x:420,y:430,wires:[[widgets[1]]],
         func:`const observer = global.get('pbl3');
 if (!observer || !observer.experiment) return null;
 const exp = observer.experiment;
@@ -48,6 +59,7 @@ if (cmd.action === 'run_sweep_h') return {payload:exp.runSweepH()};
 if (cmd.action === 'run_sweep_ttt') return {payload:exp.runSweepTTT()};
 if (cmd.action === 'run_heatmap') return {payload:exp.runHeatmap(cmd.opts || {})};
 if (cmd.action === 'run_part3') return {payload:exp.runPart3(cmd.configs || {})};
+if (cmd.action === 'run_part4') return {payload:exp.runPart4(cmd.configs || {})};
 if (cmd.action === 'stop') return {payload:exp.stop()};
 if (cmd.action === 'clear_study') return {payload:exp.clearStudy()};
 if (cmd.action === 'reload') { exp.loadSaved(); return {payload:exp.snapshot()}; }
@@ -59,7 +71,7 @@ const file = msg.req && msg.req.params && msg.req.params.file;
 const csv = observer && observer.experiment ? observer.experiment.readRecordingCsv(file) : null;
 if (!csv) { msg.statusCode = 404; msg.payload = 'Not found'; return msg; }
 msg.statusCode = 200;
-msg.headers = {'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'inline; filename=\"'+file+'\"'};
+msg.headers = {'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'inline; filename="'+file+'"'};
 msg.payload = csv;
 return msg;`},
     {id:'pbl3-csv-out',type:'http response',z:tab,name:'Trả CSV',statusCode:'',headers:{},x:640,y:500,wires:[]},
@@ -74,14 +86,14 @@ return msg;`},
 for (const [i,[slug,name,icon,file]] of pages.entries()) {
     const page = 'pbl3-page-'+slug;
     const group = 'pbl3-group-'+slug;
-        nodes.push(
+    nodes.push(
         {id:page,type:'ui-page',ui:base,name,path:'/'+slug,icon,layout:'grid',theme,order:i+1,className:'',
             breakpoints:[{name:'Mobile',px:0,cols:12},{name:'Desktop',px:1024,cols:12}],visible:'true',disabled:'false'},
         {id:group,type:'ui-group',page,name,width:12,height:1,order:1,showTitle:false,className:'',
             visible:'true',disabled:'false',groupType:'default'},
         {id:widgets[i],type:'ui-template',z:tab,group,page:'',ui:'',name,order:1,width:12,height:0,
             format:read(file),storeOutMessages:true,passthru:false,resendOnRefresh:true,templateScope:'local',
-            x:680,y:120+i*55,wires:i===1?[['pbl3-research-cmd']]:[[]]}
+            x:680,y:120+i*55,wires:i===0?[['pbl3-monitor-cmd']]:i===1?[['pbl3-research-cmd']]:[[]]}
     );
 }
 fs.writeFileSync(path.join(__dirname,'flows.json'),JSON.stringify(nodes,null,2)+'\n');

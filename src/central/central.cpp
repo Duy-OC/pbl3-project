@@ -66,6 +66,7 @@ namespace
         bool autoHandover = false;
         std::optional<Saw::Config> selection;
         std::optional<Topsis::Config> topsis;
+        std::map<std::string, double> syntheticLoad;
         std::filesystem::path tracePath;
         std::filesystem::path metricsDirectory;
     };
@@ -115,6 +116,59 @@ namespace
         const auto &handover = config.get("handover");
         if (!handover.empty())
         {
+            Hysteresis::SkipConfig skipCfg;
+            const auto &skipNode = handover.get("skip_handover");
+            if (!skipNode.empty())
+            {
+                skipCfg.enabled = setting(skipNode, "enabled", skipCfg.enabled);
+                skipCfg.minResidenceSec = setting(skipNode, "min_residence_s", skipCfg.minResidenceSec);
+                skipCfg.altRtRatio = setting(skipNode, "alt_rt_ratio", skipCfg.altRtRatio);
+                skipCfg.minAltResidenceSec = setting(skipNode, "min_alt_residence_s", skipCfg.minAltResidenceSec);
+                skipCfg.safeStaySec = setting(skipNode, "safe_stay_s", skipCfg.safeStaySec);
+                skipCfg.loadWeight = setting(skipNode, "load_weight", skipCfg.loadWeight);
+                skipCfg.maxAltLoad = setting(skipNode, "max_alt_load", skipCfg.maxAltLoad);
+                if (!std::isfinite(skipCfg.minResidenceSec) || skipCfg.minResidenceSec < 0 ||
+                    !std::isfinite(skipCfg.altRtRatio) || skipCfg.altRtRatio < 0 || skipCfg.altRtRatio > 1 ||
+                    !std::isfinite(skipCfg.minAltResidenceSec) || skipCfg.minAltResidenceSec < 0 ||
+                    !std::isfinite(skipCfg.safeStaySec) || skipCfg.safeStaySec < 0 ||
+                    !std::isfinite(skipCfg.loadWeight) || skipCfg.loadWeight < 0 || skipCfg.loadWeight > 1 ||
+                    !std::isfinite(skipCfg.maxAltLoad) || skipCfg.maxAltLoad < 0 || skipCfg.maxAltLoad > 1)
+                {
+                    throw std::runtime_error("Invalid handover.skip_handover parameters");
+                }
+            }
+
+            Hysteresis::AdaptiveTttConfig adaptiveTttCfg;
+            const auto &atttNode = handover.get("adaptive_ttt");
+            if (!atttNode.empty())
+            {
+                adaptiveTttCfg.enabled = setting(atttNode, "enabled", adaptiveTttCfg.enabled);
+                adaptiveTttCfg.baseTttMs = integer(atttNode, "base_ttt_ms", adaptiveTttCfg.baseTttMs, 0, 600000);
+                adaptiveTttCfg.minTttMs = integer(atttNode, "min_ttt_ms", adaptiveTttCfg.minTttMs, 0, 600000);
+                adaptiveTttCfg.maxTttMs = integer(atttNode, "max_ttt_ms", adaptiveTttCfg.maxTttMs, 0, 600000);
+                adaptiveTttCfg.refRtSec = setting(atttNode, "ref_rt_s", adaptiveTttCfg.refRtSec);
+                if (adaptiveTttCfg.minTttMs > adaptiveTttCfg.maxTttMs ||
+                    !std::isfinite(adaptiveTttCfg.refRtSec) || adaptiveTttCfg.refRtSec <= 0.0)
+                {
+                    throw std::runtime_error("Invalid handover.adaptive_ttt parameters");
+                }
+            }
+
+            const auto &loadNode = handover.get("synthetic_load");
+            if (!loadNode.empty())
+            {
+                if (const auto *obj = std::get_if<config_json::Json::Object>(&loadNode.value))
+                {
+                    for (const auto &[gwId, val] : *obj)
+                    {
+                        const double ratio = std::get<double>(val.value);
+                        if (!std::isfinite(ratio) || ratio < 0.0 || ratio > 1.0)
+                            throw std::runtime_error("Invalid handover.synthetic_load ratio for " + gwId);
+                        opts.syntheticLoad[gwId] = ratio;
+                    }
+                }
+            }
+
             opts.initialGateway = setting(handover, "initial_gateway", opts.initialGateway);
             const auto mode = setting(handover, "mode", std::string("manual"));
             if (mode == "saw")
@@ -131,6 +185,8 @@ namespace
                 Saw::Config saw{scoreMargin, trigger, 1500};
                 saw.rssiHysteresisDb = rssiMargin;
                 saw.minimumHoldMs = integer(configured, "minimum_hold_ms", saw.minimumHoldMs, 0, 600000);
+                saw.skip = skipCfg;
+                saw.adaptiveTtt = adaptiveTttCfg;
                 const auto &failure = handover.get("failure_detection");
                 if (!failure.empty())
                     saw.freshnessMs = integer(failure, "metrics_stale_timeout_ms", saw.freshnessMs, 1, 600000);
@@ -148,6 +204,8 @@ namespace
                 }
                 if (!std::isfinite(rssi.hysteresis) || rssi.hysteresis < 0)
                     throw std::runtime_error("RSSI hysteresis must be finite and nonnegative");
+                rssi.skip = skipCfg;
+                rssi.adaptiveTtt = adaptiveTttCfg;
                 const auto &failure = handover.get("failure_detection");
                 if (!failure.empty())
                     rssi.freshnessMs = integer(failure, "metrics_stale_timeout_ms", rssi.freshnessMs, 1, 600000);
@@ -184,6 +242,8 @@ namespace
                     throw std::runtime_error("TOPSIS hysteresis_score must be in [0,1]");
                 if (!std::isfinite(topsis.rssiHysteresisDb) || topsis.rssiHysteresisDb < 0)
                     throw std::runtime_error("TOPSIS rssi_hysteresis_db must be finite and nonnegative");
+                topsis.skip = skipCfg;
+                topsis.adaptiveTtt = adaptiveTttCfg;
                 const auto &failure = handover.get("failure_detection");
                 if (!failure.empty())
                     topsis.freshnessMs = integer(failure, "metrics_stale_timeout_ms", topsis.freshnessMs, 1, 600000);
@@ -319,6 +379,7 @@ int main(int argc, char **argv)
         }
 
         GatewayManager gateways(opts.allowedGatewayIds, opts.gatewayTimeoutMs);
+        gateways.setSyntheticLoad(opts.syntheticLoad);
         RouteTable routes(opts.initialGateway, 3000, true);
         HandoverManager::Config hoConfig;
         hoConfig.automatic = opts.autoHandover;
@@ -334,10 +395,16 @@ int main(int argc, char **argv)
         CentralClientManager clients(10, 1048576);
         ControlPolicy controlPolicy(true);
 
+        const bool skipOn = (opts.topsis && opts.topsis->skip.enabled) ||
+                            (opts.selection && opts.selection->skip.enabled);
+        const bool atttOn = (opts.topsis && opts.topsis->adaptiveTtt.enabled) ||
+                            (opts.selection && opts.selection->adaptiveTtt.enabled);
         std::cout << "[Central] Listening UDP gateways on " << opts.udpPort
                   << ", TCP clients on " << opts.tcpPort
                   << ", mode=" << (topsis ? "topsis" : selector ? (opts.selection->useRssi ? "rssi" : "saw") :
                                               opts.autoHandover ? "auto" : "manual")
+                  << ", skip=" << (skipOn ? "on" : "off")
+                  << ", attt=" << (atttOn ? "on" : "off")
                   << ", initial_gateway=" << opts.initialGateway << '\n'
                   << std::flush;
         std::optional<GatewayLoadCsv> loadCsv;
@@ -492,13 +559,14 @@ int main(int argc, char **argv)
                     if (env.type == EnvelopeCodec::MessageType::GatewayLoadReport)
                     {
                         const auto report = gateways.updateLoad(env, sender, receivedAt);
-                        if (report && loadCsv)
+                        const auto effective = report ? gateways.loadFor(env.gatewayId, receivedAt) : std::nullopt;
+                        if (effective && loadCsv)
                         {
                             const GatewayLoadCsv::LogSample log{
                                 env.sessionId, env.sequence,
                                 std::chrono::duration_cast<std::chrono::milliseconds>(receivedAt - started).count(),
                                 GatewayLoadCsv::unixTimeMs(), std::nullopt};
-                            try { loadCsv->write(env.gatewayId, *report, log); }
+                            try { loadCsv->write(env.gatewayId, *effective, log); }
                             catch (const std::exception &error)
                             {
                                 loadCsv.reset();

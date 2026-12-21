@@ -4,6 +4,7 @@
 #include "../common/network.h"
 
 #include <chrono>
+#include <cmath>
 #include <map>
 #include <optional>
 #include <set>
@@ -132,13 +133,31 @@ public:
         return report;
     }
 
+    void setSyntheticLoad(std::map<std::string, double> ratios)
+    {
+        syntheticLoad_ = std::move(ratios);
+    }
+
     std::optional<EnvelopeCodec::GatewayLoadPayload> loadFor(const std::string &gatewayId, Clock::time_point now) const
     {
         if (isAlive(gatewayId, now))
         {
             const auto &load = gateways_.at(gatewayId).load;
             if (load && now - load->receivedAt <= std::chrono::milliseconds(timeoutMs_))
-                return load->report;
+            {
+                auto report = load->report;
+                const auto it = syntheticLoad_.find(gatewayId);
+                if (it != syntheticLoad_.end() && report.commandCapacity > 0)
+                {
+                    const auto syntheticQueued = static_cast<std::uint32_t>(
+                        std::lround(it->second * static_cast<double>(report.commandCapacity)));
+                    if (syntheticQueued > report.commandQueued)
+                    {
+                        report.commandQueued = std::min(syntheticQueued, report.commandCapacity);
+                    }
+                }
+                return report;
+            }
         }
         return std::nullopt;
     }
@@ -234,4 +253,5 @@ private:
     std::map<std::string, GatewayInfo> gateways_;
     std::map<std::uint8_t, std::map<std::string, LinkMetrics>> linkReports_;
     std::map<std::string, std::map<std::uint8_t, ProxyMetrics>> proxyMetrics_;
+    std::map<std::string, double> syntheticLoad_;
 };

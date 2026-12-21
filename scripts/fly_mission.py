@@ -141,7 +141,9 @@ class CentralMavClient:
                 txt = msg.text
                 if isinstance(txt, bytes):
                     txt = txt.decode("utf-8", errors="ignore")
-                self.last_status = txt.strip("\x00 \r\n")
+                clean = txt.strip("\x00 \r\n")
+                if len(clean) >= 3:
+                    self.last_status = clean
             elif msgid == mavlink2.MAVLINK_MSG_ID_LOCAL_POSITION_NED:
                 self.ned_pos = (float(msg.x), float(msg.y), float(msg.z))
                 self.world_pos = ned_to_world(msg.x, msg.y, msg.z, self.transform)
@@ -284,9 +286,26 @@ class CentralMavClient:
         time.sleep(0.2)
         self.send_command(mavlink2.MAV_CMD_DO_CHANGE_SPEED, 1, speed, -1, 0)
         if not self.armed:
-            res = self.send_command(mavlink2.MAV_CMD_COMPONENT_ARM_DISARM, 1)
-            if res not in (0, None):
-                raise RuntimeError(f"Arm failed (result={res}): {self.last_status}")
+            # Leave AUTO.RTL (not armable in PX4) -> switch to HOLD / MISSION before arming.
+            self.send_command(mavlink2.MAV_CMD_DO_SET_MODE, 1, 4, 3)  # AUTO.LOITER (Hold)
+            time.sleep(0.5)
+            last_res = None
+            for attempt in range(8):
+                if attempt == 3:
+                    self.send_command(mavlink2.MAV_CMD_DO_SET_MODE, 1, 4, 4)  # AUTO.MISSION
+                    time.sleep(0.4)
+                # Use normal arm first; after 5 failed SITL attempts (e.g. drained sim battery), try force-arm.
+                force_flag = 21196.0 if attempt >= 5 else 0.0
+                last_res = self.send_command(mavlink2.MAV_CMD_COMPONENT_ARM_DISARM, 1, force_flag)
+                wait_until = time.monotonic() + 1.2
+                while time.monotonic() < wait_until:
+                    self.poll(record_metrics=False)
+                    if self.armed:
+                        break
+                if self.armed or last_res == 0:
+                    break
+            if not self.armed and last_res not in (0, None):
+                raise RuntimeError(f"Arm failed (result={last_res}): {self.last_status}")
         time.sleep(0.5)
         start_res = self.send_command(mavlink2.MAV_CMD_MISSION_START, 0, len(items) - 1)
         if start_res not in (0, None):
@@ -295,6 +314,7 @@ class CentralMavClient:
             start_res = self.send_command(mavlink2.MAV_CMD_MISSION_START, 0, len(items) - 1)
             if start_res not in (0, None):
                 raise RuntimeError(f"MISSION_START failed (result={start_res}): {self.last_status}")
+        # Re-apply target cruise speed after MISSION_START so PX4 uses the exact scenario speed (2/5/10 m/s).
         self.send_command(mavlink2.MAV_CMD_DO_CHANGE_SPEED, 1, speed, -1, 0)
 
         self.reached_seq = -1
@@ -306,7 +326,9 @@ class CentralMavClient:
 
         target = waypoints[-1]
         print("EVENT:MISSION_START", flush=True)
-        deadline = time.monotonic() + timeout_s
+        mission_start_mono = time.monotonic()
+        disarmed_since = None
+        deadline = mission_start_mono + timeout_s
         while time.monotonic() < deadline:
             self.poll(record_metrics=True)
             if self.reached_seq >= len(items) - 1:
@@ -315,6 +337,20 @@ class CentralMavClient:
                 d_end = math.hypot(self.world_pos[0] - target[0], self.world_pos[1] - target[1])
                 if d_end <= 2.5:
                     break
+            if (time.monotonic() - mission_start_mono) > 3.0:
+                if not self.armed:
+                    if disarmed_since is None:
+                        disarmed_since = time.monotonic()
+                    elif (time.monotonic() - disarmed_since) > 3.0:
+                        pos = self.world_pos
+                        pos_str = f"({pos[0]:.1f}, {pos[1]:.1f}, {pos[2]:.1f})" if pos else "unknown"
+                        raise RuntimeError(
+                            f"PX4 tu ha canh/disarm giua chung (failsafe) tai {pos_str}, "
+                            f"reached={self.reached_seq}/{len(items)-1}, status='{self.last_status}'. "
+                            f"Hay khoi dong lai PX4 SITL neu bi treo cam bien (Compass/Battery)."
+                        )
+                else:
+                    disarmed_since = None
         else:
             pos = self.world_pos
             pos_str = f"({pos[0]:.1f}, {pos[1]:.1f}, {pos[2]:.1f})" if pos else "unknown"
@@ -334,13 +370,15 @@ class CentralMavClient:
             "maxGapMs": round(self.max_gap_ms, 1),
         }
 
-        # Return to launch & land so UAV is back inside Gateway A for the next run
+        # Return to launch & land so UAV is back inside Gateway A and disarmed for the next run
         self.send_command(mavlink2.MAV_CMD_NAV_RETURN_TO_LAUNCH)
-        rtl_deadline = time.monotonic() + 90.0
+        rtl_deadline = time.monotonic() + 120.0
         while time.monotonic() < rtl_deadline:
             self.poll(record_metrics=False)
-            if not self.armed or self.landed_state == mavlink2.MAV_LANDED_STATE_ON_GROUND:
+            if not self.armed:
                 break
+        # Leave AUTO.RTL cleanly so the next run can arm immediately
+        self.send_command(mavlink2.MAV_CMD_DO_SET_MODE, 1, 4, 3)
         return stats
 
 

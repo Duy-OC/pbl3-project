@@ -30,6 +30,8 @@ namespace Topsis
         DistanceMetric metric = DistanceMetric::Euclidean;
         std::array<double, 3> weights{1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0};
         double rssiHysteresisDb = 0.0;
+        Hysteresis::SkipConfig skip;
+        Hysteresis::AdaptiveTttConfig adaptiveTtt;
     };
 
     struct CriteriaRow
@@ -170,7 +172,9 @@ namespace Topsis
                   config.hysteresis,
                   config.timeToTriggerMs,
                   config.freshnessMs,
-                  config.minimumHoldMs}) {}
+                  config.minimumHoldMs,
+                  config.skip,
+                  config.adaptiveTtt}) {}
 
         std::optional<Saw::Decision> evaluate(const GatewayManager &gateways, std::uint8_t sysid,
                                               const std::string &current, GatewayManager::Clock::time_point now,

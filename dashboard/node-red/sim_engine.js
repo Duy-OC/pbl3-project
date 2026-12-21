@@ -31,9 +31,34 @@ const RECORDING_DEFS = {
         speed: 2,
         title: 'K2 · 2 m/s (Dao động quanh x = 30, biên độ ±5 m)',
         waypoints: [[25, 0, 10], [35, 0, 10], [25, 0, 10], [35, 0, 10], [25, 0, 10], [35, 0, 10]]
+    },
+    K3_2ms: {
+        key: 'K3_2ms',
+        scenario: 'K3',
+        speed: 2,
+        optional: true,
+        title: 'K3 · 2 m/s (Lướt giao 3 trạm A → C → B · y = -15 m · 3D NLoS)',
+        waypoints: [[5, -15, 10], [55, -15, 10]]
+    },
+    K3_5ms: {
+        key: 'K3_5ms',
+        scenario: 'K3',
+        speed: 5,
+        optional: true,
+        title: 'K3 · 5 m/s (Lướt giao 3 trạm A → C → B · y = -15 m · 3D NLoS)',
+        waypoints: [[5, -15, 10], [55, -15, 10]]
+    },
+    K3_10ms: {
+        key: 'K3_10ms',
+        scenario: 'K3',
+        speed: 10,
+        optional: true,
+        title: 'K3 · 10 m/s (Lướt giao 3 trạm A → C → B · y = -15 m · 3D NLoS)',
+        waypoints: [[5, -15, 10], [55, -15, 10]]
     }
 };
 
+const CORE_RECORDING_KEYS = ['K1_2ms', 'K1_5ms', 'K1_10ms', 'K2_2ms'];
 const METHODS = ['rssi', 'saw', 'topsis'];
 const H_SWEEP_VALS = [0, 1, 2, 3, 4, 5, 6];
 const TTT_SWEEP_VALS = [0, 100, 200, 300, 400, 500];
@@ -60,6 +85,78 @@ function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
 }
 
+function loadBuildingsFromSdf(root) {
+    const sdfPath = path.join(root, 'simulation', 'worlds', 'map_PBL3.sdf');
+    if (!fs.existsSync(sdfPath)) return [];
+    const text = fs.readFileSync(sdfPath, 'utf8');
+    const out = [];
+    const modelRe = /<model\s+name="(building_[^"]+)"[^>]*>([\s\S]*?)<\/model>/g;
+    let m;
+    while ((m = modelRe.exec(text)) !== null) {
+        const name = m[1];
+        const body = m[2];
+        const linkIdx = body.indexOf('<link');
+        const head = linkIdx >= 0 ? body.slice(0, linkIdx) : body;
+        const pMatch = head.match(/<pose>([^<]+)<\/pose>/);
+        const collMatch = body.match(/<collision[^>]*>([\s\S]*?)<\/collision>/);
+        if (!pMatch || !collMatch) continue;
+        const [px, py, pz] = pMatch[1].trim().split(/\s+/).map(Number);
+        const lpMatch = collMatch[1].match(/<pose>([^<]+)<\/pose>/);
+        const [lx, ly, lz] = lpMatch ? lpMatch[1].trim().split(/\s+/).map(Number) : [0, 0, 0];
+        const sMatch = collMatch[1].match(/<size>([^<]+)<\/size>/);
+        if (!sMatch) continue;
+        const [sx, sy, sz] = sMatch[1].trim().split(/\s+/).map(Number);
+        const cx = px + lx;
+        const cy = py + ly;
+        const cz = (pz || 0) + (lz || 0);
+        out.push({
+            name,
+            minX: Number((cx - sx / 2).toFixed(2)),
+            maxX: Number((cx + sx / 2).toFixed(2)),
+            minY: Number((cy - sy / 2).toFixed(2)),
+            maxY: Number((cy + sy / 2).toFixed(2)),
+            minZ: Number((cz - sz / 2).toFixed(2)),
+            maxZ: Number((cz + sz / 2).toFixed(2)),
+            height: Number(sz.toFixed(1))
+        });
+    }
+    return out;
+}
+
+function segmentIntersectsBox3D(ax, ay, az, bx, by, bz, box) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const dz = bz - az;
+    let tmin = 0.0;
+    let tmax = 1.0;
+    const axes = [
+        [ax, dx, box.minX, box.maxX],
+        [ay, dy, box.minY, box.maxY],
+        [az, dz, box.minZ ?? 0, box.maxZ ?? box.height]
+    ];
+    for (const [o, d, lo, hi] of axes) {
+        if (Math.abs(d) < 1e-9) {
+            if (o < lo || o > hi) return false;
+        } else {
+            let t1 = (lo - o) / d;
+            let t2 = (hi - o) / d;
+            if (t1 > t2) [t1, t2] = [t2, t1];
+            tmin = Math.max(tmin, t1);
+            tmax = Math.min(tmax, t2);
+            if (tmin > tmax) return false;
+        }
+    }
+    return tmax >= 0.0 && tmin <= 1.0;
+}
+
+function isLinkObstructed3D(ux, uy, uz, gx, gy, gz, buildings) {
+    if (!buildings || !buildings.length) return false;
+    for (const b of buildings) {
+        if (segmentIntersectsBox3D(ux, uy, uz, gx, gy, gz, b)) return true;
+    }
+    return false;
+}
+
 function estimateResidenceTime(px, py, vx, vy, gx, gy, radius) {
     const speed2 = vx * vx + vy * vy;
     const rx = px - gx;
@@ -73,6 +170,51 @@ function estimateResidenceTime(px, py, vx, vy, gx, gy, radius) {
     if (disc < 0) return 0;
     const tExit = (-b + Math.sqrt(disc)) / (2 * speed2);
     return clamp(tExit, 0, 60);
+}
+
+function buildSyntheticWaypointsSamples(waypoints, speed, dtMs = 100) {
+    const dtSec = dtMs / 1000.0;
+    const out = [];
+    let elapsedMs = 0;
+    for (let i = 0; i < waypoints.length - 1; i++) {
+        const a = waypoints[i];
+        const b = waypoints[i + 1];
+        const dx = b[0] - a[0];
+        const dy = b[1] - a[1];
+        const dz = b[2] - a[2];
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.round((dist / Math.max(0.5, speed)) / dtSec));
+        const vx = dist > 1e-6 ? (dx / dist) * speed : 0;
+        const vy = dist > 1e-6 ? (dy / dist) * speed : 0;
+        for (let k = 0; k < steps; k++) {
+            const f = k / steps;
+            out.push({
+                elapsedMs,
+                tSec: elapsedMs / 1000.0,
+                x: a[0] + dx * f,
+                y: a[1] + dy * f,
+                z: a[2] + dz * f,
+                vx,
+                vy,
+                rtt: {},
+                loss: {}
+            });
+            elapsedMs += dtMs;
+        }
+    }
+    const last = waypoints[waypoints.length - 1];
+    out.push({
+        elapsedMs,
+        tSec: elapsedMs / 1000.0,
+        x: last[0],
+        y: last[1],
+        z: last[2],
+        vx: 0,
+        vy: 0,
+        rtt: {},
+        loss: {}
+    });
+    return out;
 }
 
 function parseRecordingCsv(csvPath, keyHint = '') {
@@ -134,10 +276,19 @@ function parseRecordingCsv(csvPath, keyHint = '') {
             }
             if (endIdx > startIdx) samples = samples.slice(startIdx, endIdx + 1);
         }
+    } else if (hint.startsWith('K3')) {
+        const startIdx = samples.findIndex(s => s.x >= 4.0 && s.y <= -9.5 && s.z >= 7.5);
+        let peakIdx = startIdx >= 0 ? startIdx : 0;
+        for (let i = peakIdx; i < samples.length; i++) {
+            if (samples[i].z > 15.0) break;
+            if (samples[i].x >= samples[peakIdx].x) peakIdx = i;
+        }
+        if (startIdx >= 0 && peakIdx > startIdx) {
+            samples = samples.slice(startIdx, peakIdx + 1);
+        }
     }
 
     // Resample trajectory to 100 ms (10 Hz, matching proxy probe.interval_ms)
-    // and enforce target speed on K1 so 2/5/10 m/s reflect true flight dynamics.
     const dtMs = 100;
     const dtSec = dtMs / 1000.0;
     const cumDist = [0];
@@ -150,7 +301,7 @@ function parseRecordingCsv(csvPath, keyHint = '') {
     const targetSpeed = speedMatch ? Number(speedMatch[1]) : 0;
 
     const resampled = [];
-    if (hint.startsWith('K1') && targetSpeed > 0 && totalDist > 1.0) {
+    if ((hint.startsWith('K1') || hint.startsWith('K3')) && targetSpeed > 0 && totalDist > 1.0) {
         const totalDurSec = totalDist / targetSpeed;
         const nSteps = Math.max(10, Math.round(totalDurSec / dtSec));
         let ptr = 0;
@@ -240,7 +391,21 @@ function scoreTopsis(candidates) {
     return out;
 }
 
-function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, seed, collectTrace = false }) {
+function simulateRun({
+    samples,
+    zones,
+    proxyCfg,
+    method,
+    hysteresisDb,
+    tttMs,
+    seed,
+    collectTrace = false,
+    skipHandover = false,
+    adaptiveTtt = false,
+    syntheticLoad = null,
+    buildings = null,
+    useDynamicNlos = false
+}) {
     const rssiCfg = proxyCfg.rssi || {};
     const n = rssiCfg.path_loss_exponent ?? 2.0;
     const refRssi = rssiCfg.reference_rssi_dbm ?? -40.0;
@@ -250,6 +415,7 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
     const noiseStd = rssiCfg.measurement_noise_stddev_db ?? 1.5;
     const roundStep = rssiCfg.rounding_step_db ?? 1.0;
     const l3Alpha = rssiCfg.l3_filter_a ?? 0.5;
+    const nlosLossDb = rssiCfg.dynamic_nlos?.nlos_loss_db ?? 15.0;
 
     const gwList = zones.gateways.map(g => ({
         id: g.id,
@@ -271,6 +437,7 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
     let firstHoDelayMs = null;
     let firstTriggerMs = null;
     const ackTimes = [];
+    const routeChain = ['A'];
     const trace = collectTrace ? [] : null;
 
     let packetsIn = 0;
@@ -282,6 +449,10 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
     let outageRemainingMs = 0;
     let outageTicks = 0;
     let rlfOccurred = false;
+    let servingRssiSum = 0;
+    let servingRssiCount = 0;
+    let overloadTicks = 0;
+    let visitedC = false;
 
     const totalDurMs = Math.max(100, samples[samples.length - 1].elapsedMs - samples[0].elapsedMs);
     const baseMs = samples[0].elapsedMs;
@@ -302,15 +473,23 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
             const d2d = Math.hypot(s.x - g.x, s.y - g.y);
             const inRange = d2d <= g.R;
             const d3d = Math.hypot(d2d, s.z - g.z);
-            const rawRssi = refRssi - 10 * n * Math.log10(Math.max(refDist, d3d) / refDist) + g.shadow + noiseStd * gaussian(rng);
+            const nlosPenalty = (useDynamicNlos && buildings && isLinkObstructed3D(s.x, s.y, s.z, g.x, g.y, g.z, buildings))
+                ? nlosLossDb
+                : 0;
+            const rawRssi = refRssi - 10 * n * Math.log10(Math.max(refDist, d3d) / refDist) - nlosPenalty + g.shadow + noiseStd * gaussian(rng);
             const rounded = roundStep > 0 ? Math.round(rawRssi / roundStep) * roundStep : rawRssi;
             g.prevL3 = g.l3Rssi;
             g.l3Rssi = g.l3Rssi === null ? rounded : (1 - l3Alpha) * g.l3Rssi + l3Alpha * rounded;
             const slope = g.prevL3 !== null ? (g.l3Rssi - g.prevL3) / dtSec : 0;
             const rt = inRange ? estimateResidenceTime(s.x, s.y, s.vx, s.vy, g.x, g.y, g.R) : 0;
             const rtt = s.rtt[g.id] ?? (8 + d3d * 0.25);
-            const baseLoad = g.id === 'A' ? 0.28 : (g.id === 'B' ? 0.12 : 0.18);
-            const load = clamp(baseLoad + (rtt * 0.005) + (g.id === serving ? 0.08 : 0.0), 0.05, 0.95);
+            let load;
+            if (syntheticLoad && typeof syntheticLoad[g.id] === 'number') {
+                load = clamp(syntheticLoad[g.id], 0.0, 0.99);
+            } else {
+                const baseLoad = g.id === 'A' ? 0.28 : (g.id === 'B' ? 0.12 : 0.18);
+                load = clamp(baseLoad + (rtt * 0.005) + (g.id === serving ? 0.08 : 0.0), 0.05, 0.95);
+            }
             gwState[g.id] = { inRange, rssi: g.l3Rssi, rt, load, slope, rtt };
             if (inRange) {
                 candList.push({
@@ -337,13 +516,55 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
         };
 
         const servingCand = candList.find(c => c.id === serving) || null;
+        let evalList = candList;
+        let skipHeld = false;
+
+        // PBL3-Skip: Load- & Residence-Time-Aware Skip Handover (mirrors src/central/hysteresis_filter.h)
+        if (skipHandover && candList.length) {
+            let rawBest = null;
+            let rawBestScore = -Infinity;
+            for (const c of candList) {
+                const sc = scoreOf(c);
+                if (sc > rawBestScore) {
+                    rawBestScore = sc;
+                    rawBest = c;
+                }
+            }
+            if (rawBest && rawBest.id !== serving) {
+                const rtEffCand = rawBest.rt * Math.max(0, 1 - 0.5 * rawBest.load);
+                let bestAlt = null;
+                let bestAltScore = -Infinity;
+                for (const c of candList) {
+                    if (c.id === serving || c.id === rawBest.id) continue;
+                    if (c.rt < 6.0 || c.load > 0.85) continue;
+                    const sc = scoreOf(c);
+                    if (sc > bestAltScore) {
+                        bestAltScore = sc;
+                        bestAlt = c;
+                    }
+                }
+                const shortDwell = (rtEffCand < 6.0) || (bestAlt && rtEffCand < 0.6 * bestAlt.rt);
+                if (shortDwell) {
+                    if (bestAlt) {
+                        evalList = candList.filter(c => c.id !== rawBest.id);
+                    } else if (servingCand && servingCand.rt >= 0.8) {
+                        skipHeld = true;
+                        candidateId = null;
+                        candidateSinceMs = null;
+                    }
+                }
+            }
+        }
+
         let bestCand = null;
         let bestScore = -Infinity;
-        for (const c of candList) {
-            const sc = scoreOf(c);
-            if (sc > bestScore) {
-                bestScore = sc;
-                bestCand = c;
+        if (!skipHeld) {
+            for (const c of evalList) {
+                const sc = scoreOf(c);
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestCand = c;
+                }
             }
         }
 
@@ -357,6 +578,8 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
             if (bestCand) {
                 const oldGw = serving;
                 serving = bestCand.id;
+                if (serving === 'C') visitedC = true;
+                routeChain.push(serving);
                 const ackDelay = 35 + Math.round(rng() * 25);
                 outageRemainingMs = Math.max(outageRemainingMs, 50 + ackDelay);
                 ackTimes.push({ elapsedMs, from: oldGw, to: serving });
@@ -382,9 +605,17 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
                     candidateId = bestCand.id;
                     candidateSinceMs = elapsedMs;
                 }
-                if (elapsedMs - candidateSinceMs >= tttMs) {
+                // RT-Adaptive TTT: TTT_eff = clip(TTT_base * RT_curr / 6.0, 100, 640)
+                let effectiveTttMs = tttMs;
+                if (adaptiveTtt && servingCand && Number.isFinite(servingCand.rt)) {
+                    const baseTtt = tttMs > 0 ? tttMs : 400;
+                    effectiveTttMs = Math.round(clamp(baseTtt * (servingCand.rt / 6.0), 100, 640));
+                }
+                if (elapsedMs - candidateSinceMs >= effectiveTttMs) {
                     const oldGw = serving;
                     serving = bestCand.id;
+                    if (serving === 'C') visitedC = true;
+                    routeChain.push(serving);
                     const ackDelay = 25 + Math.round(rng() * 20);
                     outageRemainingMs = Math.max(outageRemainingMs, 45 + ackDelay);
                     ackTimes.push({ elapsedMs, from: oldGw, to: serving });
@@ -403,6 +634,12 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
         } else {
             candidateId = null;
             candidateSinceMs = null;
+        }
+
+        if (gwState[serving]?.inRange) {
+            servingRssiSum += gwState[serving].rssi;
+            servingRssiCount++;
+            if (gwState[serving].load >= 0.7) overloadTicks++;
         }
 
         const nPkts = Math.max(1, Math.round(dtMs / 20));
@@ -431,6 +668,7 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
                 x: Number(s.x.toFixed(2)),
                 rssiA: Number((gwState.A?.rssi ?? -95).toFixed(2)),
                 rssiB: Number((gwState.B?.rssi ?? -95).toFixed(2)),
+                rssiC: Number((gwState.C?.rssi ?? -95).toFixed(2)),
                 serving,
                 switched: switchedThisTick
             });
@@ -451,6 +689,8 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
     const plrPct = packetsIn > 0 ? (packetsLost / packetsIn) * 100.0 : 0;
     const throughputKbps = (((packetsIn - packetsLost) * 72 * 8) / durSec) / 1000.0;
     const outagePct = packetsIn > 0 ? (outageTicks / packetsIn) * 100.0 : 0;
+    const avgRssiDbm = servingRssiCount > 0 ? servingRssiSum / servingRssiCount : -90;
+    const overloadPct = samples.length > 0 ? (overloadTicks / samples.length) * 100.0 : 0;
 
     return {
         rlfPct: rlfOccurred ? 100 : 0,
@@ -465,6 +705,10 @@ function simulateRun({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, se
         maxGapMs,
         gapsOver500ms,
         outagePct,
+        avgRssiDbm,
+        overloadPct,
+        skippedCPct: visitedC ? 0 : 100,
+        routeChain: routeChain.join(' → '),
         trace
     };
 }
@@ -509,9 +753,24 @@ function buildHistogram(values, bins) {
     }));
 }
 
-function runBatch({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, seeds = DEFAULT_SEEDS, includeDetails = false }) {
+function runBatch({
+    samples,
+    zones,
+    proxyCfg,
+    method,
+    hysteresisDb,
+    tttMs,
+    seeds = DEFAULT_SEEDS,
+    includeDetails = false,
+    skipHandover = false,
+    adaptiveTtt = false,
+    syntheticLoad = null,
+    buildings = null,
+    useDynamicNlos = false
+}) {
     const runs = [];
     let sampleTrace = null;
+    let sampleRouteChain = null;
     for (let s = 1; s <= seeds; s++) {
         const res = simulateRun({
             samples,
@@ -521,9 +780,17 @@ function runBatch({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, seeds
             hysteresisDb,
             tttMs,
             seed: s,
-            collectTrace: includeDetails && s === 1
+            collectTrace: includeDetails && s === 1,
+            skipHandover,
+            adaptiveTtt,
+            syntheticLoad,
+            buildings,
+            useDynamicNlos
         });
-        if (s === 1 && res.trace) sampleTrace = res.trace;
+        if (s === 1) {
+            if (res.trace) sampleTrace = res.trace;
+            sampleRouteChain = res.routeChain;
+        }
         runs.push(res);
     }
 
@@ -531,6 +798,8 @@ function runBatch({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, seeds
         method,
         hysteresisDb,
         tttMs,
+        skipHandover: Boolean(skipHandover),
+        adaptiveTtt: Boolean(adaptiveTtt),
         seeds,
         rlfPct: statsOf(runs.map(r => r.rlfPct)),
         hoDelayMs: statsOf(runs.map(r => r.hoDelayMs)),
@@ -542,7 +811,11 @@ function runBatch({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, seeds
         handoversPerMin: statsOf(runs.map(r => r.handoversPerMin)),
         maxGapMs: statsOf(runs.map(r => r.maxGapMs)),
         gapsOver500ms: statsOf(runs.map(r => r.gapsOver500ms)),
-        outagePct: statsOf(runs.map(r => r.outagePct))
+        outagePct: statsOf(runs.map(r => r.outagePct)),
+        avgRssiDbm: statsOf(runs.map(r => r.avgRssiDbm)),
+        overloadPct: statsOf(runs.map(r => r.overloadPct)),
+        skippedCPct: statsOf(runs.map(r => r.skippedCPct)),
+        sampleRouteChain
     };
 
     if (includeDetails) {
@@ -555,10 +828,13 @@ function runBatch({ samples, zones, proxyCfg, method, hysteresisDb, tttMs, seeds
 
 module.exports = {
     RECORDING_DEFS,
+    CORE_RECORDING_KEYS,
     METHODS,
     H_SWEEP_VALS,
     TTT_SWEEP_VALS,
     DEFAULT_SEEDS,
+    loadBuildingsFromSdf,
+    buildSyntheticWaypointsSamples,
     parseRecordingCsv,
     runBatch
 };

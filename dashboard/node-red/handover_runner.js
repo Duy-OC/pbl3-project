@@ -2,13 +2,16 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { spawn, execFileSync } = require('node:child_process');
 const {
     RECORDING_DEFS,
+    CORE_RECORDING_KEYS,
     METHODS,
     H_SWEEP_VALS,
     TTT_SWEEP_VALS,
     DEFAULT_SEEDS,
+    loadBuildingsFromSdf,
+    buildSyntheticWaypointsSamples,
     parseRecordingCsv,
     runBatch
 } = require('./sim_engine');
@@ -28,11 +31,14 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
     const runProxyCfg = JSON.parse(JSON.stringify(proxyCfg));
     runProxyCfg.coverage = runProxyCfg.coverage || {};
     runProxyCfg.coverage.zones_file = `${relToRoot}/config/zones.json`;
-    // Keep coverage calculation active in CSV, but do not block MAVLink so UAV finishes K1 (A->B) without handover.
+    // Keep coverage & 3D NLoS calculation active in CSV, without blocking MAVLink during recording.
     runProxyCfg.coverage.block_both_directions = false;
     runProxyCfg.coverage.apply_to_probes = false;
     runProxyCfg.rssi = runProxyCfg.rssi || {};
     runProxyCfg.rssi.random_seed = 1;
+    if (runProxyCfg.rssi.dynamic_nlos && runProxyCfg.rssi.dynamic_nlos.world_file) {
+        runProxyCfg.rssi.dynamic_nlos.world_file = `${relToRoot}/simulation/worlds/map_PBL3.sdf`;
+    }
     runProxyCfg.logging = runProxyCfg.logging || {};
     runProxyCfg.logging.directory = `${relToRoot}/logs/proxy`;
     runProxyCfg.logging.metrics_directory = 'proxy_metrics';
@@ -45,6 +51,9 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
     centralCfg.handover.automatic.rssi_hysteresis_db = 999;
     centralCfg.handover.automatic.time_to_trigger_ms = 600000;
     centralCfg.handover.automatic.minimum_hold_ms = 600000;
+    if (centralCfg.handover.skip_handover) centralCfg.handover.skip_handover.enabled = false;
+    if (centralCfg.handover.adaptive_ttt) centralCfg.handover.adaptive_ttt.enabled = false;
+    centralCfg.handover.synthetic_load = {};
     centralCfg.logging.directory = `${relToRoot}/logs/central`;
     centralCfg.logging.metrics_directory = `${relToRoot}/out/central_metrics`;
 
@@ -59,15 +68,36 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
     let proxyProc = null;
     let centralProc = null;
 
+    const isWin = process.platform === 'win32';
+    const killExisting = () => {
+        if (isWin) {
+            try { execFileSync('taskkill', ['/F', '/IM', 'central.exe'], { stdio: 'ignore' }); } catch (_) {}
+            try { execFileSync('taskkill', ['/F', '/IM', 'udp_proxy.exe'], { stdio: 'ignore' }); } catch (_) {}
+        } else {
+            try { execFileSync('pkill', ['-f', 'bin/central\\.exe'], { stdio: 'ignore' }); } catch (_) {}
+            try { execFileSync('pkill', ['-x', 'central.exe'], { stdio: 'ignore' }); } catch (_) {}
+            try { execFileSync('pkill', ['-f', 'bin/udp_proxy\\.exe'], { stdio: 'ignore' }); } catch (_) {}
+            try { execFileSync('pkill', ['-x', 'udp_proxy.exe'], { stdio: 'ignore' }); } catch (_) {}
+        }
+    };
+
     const cleanupProcs = () => {
         if (centralProc && !centralProc.killed) try { centralProc.kill(); } catch (_) {}
         if (proxyProc && !proxyProc.killed) try { proxyProc.kill(); } catch (_) {}
+        killExisting();
         try { fs.closeSync(centralLogFd); } catch (_) {}
         try { fs.closeSync(proxyLogFd); } catch (_) {}
     };
 
+    const spawnExe = (exePath, args, spawnOpts) => (
+        isWin ? spawn(exePath, args, spawnOpts) : spawn('wine', [exePath, ...args], spawnOpts)
+    );
+    const pythonCmd = isWin ? 'python' : 'python3';
+
     try {
-        proxyProc = spawn(path.join(root, 'bin', 'udp_proxy.exe'), ['--config', proxyCfgPath, '--gateway', 'A'], {
+        killExisting();
+        await sleep(350);
+        proxyProc = spawnExe(path.join(root, 'bin', 'udp_proxy.exe'), ['--config', proxyCfgPath, '--gateway', 'A'], {
             cwd: root,
             stdio: ['ignore', proxyLogFd, proxyLogFd]
         });
@@ -77,7 +107,7 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
             throw new Error(`udp_proxy.exe thoát sớm (code=${proxyProc.exitCode}): ${errLog}`);
         }
 
-        centralProc = spawn(path.join(root, 'bin', 'central.exe'), ['--config', centralCfgPath], {
+        centralProc = spawnExe(path.join(root, 'bin', 'central.exe'), ['--config', centralCfgPath], {
             cwd: root,
             stdio: ['ignore', centralLogFd, centralLogFd]
         });
@@ -95,7 +125,7 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
         const timeoutSec = Math.max(90, Math.round((totalDist / recDef.speed) * 3) + 30);
 
         await new Promise((resolve, reject) => {
-            const py = spawn('python', [
+            const py = spawn(pythonCmd, [
                 path.join(root, 'scripts', 'fly_mission.py'),
                 '--host', '127.0.0.1',
                 '--port', String(centralCfg.clients?.listen_port || 5760),
@@ -115,6 +145,10 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
                     reject(new Error('Người dùng đã dừng phép đo'));
                 }
             }, 300);
+            py.on('error', spawnErr => {
+                clearInterval(pollStop);
+                reject(spawnErr);
+            });
             py.on('close', code => {
                 clearInterval(pollStop);
                 if (code !== 0) {
@@ -141,11 +175,22 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
     return destCsv;
 }
 
+const PART4_VARIANTS = [
+    { id: 'rssi', label: 'RSSI (Cố định)', method: 'rssi', skipHandover: false, adaptiveTtt: false },
+    { id: 'saw', label: 'SAW (Cố định)', method: 'saw', skipHandover: false, adaptiveTtt: false },
+    { id: 'topsis', label: 'TOPSIS (Cố định)', method: 'topsis', skipHandover: false, adaptiveTtt: false },
+    { id: 'topsis_skip', label: 'TOPSIS + Skip', method: 'topsis', skipHandover: true, adaptiveTtt: false },
+    { id: 'arts_topsis', label: 'ARTS-TOPSIS (Đề xuất)', method: 'topsis', skipHandover: true, adaptiveTtt: true }
+];
+
+const K4_SYNTHETIC_LOAD = { A: 0.05, B: 0.05, C: 0.85 };
+
 function createRunner(root) {
     const handoverDir = path.join(root, 'docs', 'ketqua', 'handover');
     const recordingsDir = path.join(root, 'recordings');
     const studyFile = path.join(handoverDir, 'study_results.json');
     const zones = JSON.parse(fs.readFileSync(path.join(root, 'config', 'zones.json'), 'utf8'));
+    const buildings = loadBuildingsFromSdf(root);
     const proxyCfg = JSON.parse(fs.readFileSync(path.join(root, 'config', 'proxy.json'), 'utf8'));
 
     fs.mkdirSync(recordingsDir, { recursive: true });
@@ -161,7 +206,8 @@ function createRunner(root) {
         recordings: {},
         part1: { k1: {}, k2: {} },
         part2: { baseline: { k1: {}, k2: {} }, sweepH: { k1: {}, k2: {} }, sweepTTT: { k1: {}, k2: {} }, heatmap: {} },
-        part3: { k1: {}, k2: {}, configs: {} }
+        part3: { k1: {}, k2: {}, configs: {} },
+        part4: { k1: {}, k2: {}, k3: {}, k4: {}, sources: {}, configs: {} }
     };
 
     function refreshRecordings() {
@@ -175,7 +221,7 @@ function createRunner(root) {
                 const st = fs.statSync(p);
                 updatedAt = st.mtime.toISOString();
                 try {
-                    rows = parseRecordingCsv(p).length;
+                    rows = parseRecordingCsv(p, key).length;
                 } catch (_) {
                     rows = 0;
                 }
@@ -201,6 +247,7 @@ function createRunner(root) {
                 if (saved.part1) state.part1 = saved.part1;
                 if (saved.part2) state.part2 = saved.part2;
                 if (saved.part3) state.part3 = saved.part3;
+                if (saved.part4) state.part4 = saved.part4;
             } catch (_) {}
         }
     }
@@ -212,19 +259,23 @@ function createRunner(root) {
             updatedAt: new Date().toISOString(),
             part1: state.part1,
             part2: state.part2,
-            part3: state.part3
+            part3: state.part3,
+            part4: state.part4
         }, null, 2));
     }
 
-    function loadSamplesMap() {
+    function loadSamplesMap(requiredKeys = CORE_RECORDING_KEYS) {
         refreshRecordings();
-        const missing = Object.values(state.recordings).filter(r => !r.exists).map(r => r.fileName);
+        const missing = requiredKeys.filter(k => !state.recordings[k]?.exists).map(k => `${k}.csv`);
         if (missing.length) {
             throw new Error(`Thiếu file CSV bay thật: ${missing.join(', ')}. Hãy bấm các nút "Bay lấy CSV" trước.`);
         }
         const map = {};
         for (const key of Object.keys(RECORDING_DEFS)) {
-            map[key] = parseRecordingCsv(path.join(recordingsDir, `${key}.csv`));
+            const p = path.join(recordingsDir, `${key}.csv`);
+            if (fs.existsSync(p)) {
+                map[key] = parseRecordingCsv(p, key);
+            }
         }
         return map;
     }
@@ -300,7 +351,7 @@ function createRunner(root) {
         if (state.status === 'running') return snapshot();
         let samplesMap;
         try {
-            samplesMap = loadSamplesMap();
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
         } catch (err) {
             state.status = 'error';
             state.error = err.message;
@@ -352,7 +403,7 @@ function createRunner(root) {
         if (state.status === 'running') return snapshot();
         let samplesMap;
         try {
-            samplesMap = loadSamplesMap();
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
         } catch (err) {
             state.status = 'error';
             state.error = err.message;
@@ -389,7 +440,7 @@ function createRunner(root) {
         if (state.status === 'running') return snapshot();
         let samplesMap;
         try {
-            samplesMap = loadSamplesMap();
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
         } catch (err) {
             state.status = 'error';
             state.error = err.message;
@@ -429,7 +480,7 @@ function createRunner(root) {
         if (state.status === 'running') return snapshot();
         let samplesMap;
         try {
-            samplesMap = loadSamplesMap();
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
         } catch (err) {
             state.status = 'error';
             state.error = err.message;
@@ -469,7 +520,7 @@ function createRunner(root) {
         if (state.status === 'running') return snapshot();
         let samplesMap;
         try {
-            samplesMap = loadSamplesMap();
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
         } catch (err) {
             state.status = 'error';
             state.error = err.message;
@@ -528,7 +579,7 @@ function createRunner(root) {
         if (state.status === 'running') return snapshot();
         let samplesMap;
         try {
-            samplesMap = loadSamplesMap();
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
         } catch (err) {
             state.status = 'error';
             state.error = err.message;
@@ -563,6 +614,161 @@ function createRunner(root) {
         return snapshot();
     }
 
+    function runPart4(configs = {}) {
+        if (state.status === 'running') return snapshot();
+        let samplesMap;
+        try {
+            samplesMap = loadSamplesMap(CORE_RECORDING_KEYS);
+        } catch (err) {
+            state.status = 'error';
+            state.error = err.message;
+            return snapshot();
+        }
+        const baseCfg = {
+            rssi: configs.rssi || state.part3?.configs?.rssi || { h: 2, ttt: 400 },
+            saw: configs.saw || state.part3?.configs?.saw || { h: 4, ttt: 300 },
+            topsis: configs.topsis || state.part3?.configs?.topsis || { h: 3, ttt: 400 }
+        };
+
+        const k3Real5 = Boolean(samplesMap.K3_5ms);
+        const k3Samples5 = samplesMap.K3_5ms || buildSyntheticWaypointsSamples(RECORDING_DEFS.K3_5ms.waypoints, 5);
+        const k3Real2 = Boolean(samplesMap.K3_2ms);
+        const k3Samples2 = samplesMap.K3_2ms || buildSyntheticWaypointsSamples(RECORDING_DEFS.K3_2ms.waypoints, 2);
+
+        state.part4 = {
+            k1: {},
+            k2: {},
+            k3: {},
+            k4: {},
+            configs: baseCfg,
+            sources: {
+                k1: 'CSV SITL thật (K1_10ms.csv)',
+                k2: 'CSV SITL thật (K2_2ms.csv)',
+                k3_5ms: k3Real5 ? 'CSV SITL thật (K3_5ms.csv + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + 3D NLoS (chưa bay K3_5ms.csv)',
+                k3_2ms: k3Real2 ? 'CSV SITL thật (K3_2ms.csv + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + 3D NLoS (chưa bay K3_2ms.csv)',
+                k4_5ms: k3Real5 ? 'CSV SITL thật (K3_5ms.csv + C=85% + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + C=85% + 3D NLoS'
+            }
+        };
+
+        const tasks = [];
+        for (const v of PART4_VARIANTS) {
+            const cfg = baseCfg[v.method] || { h: 3, ttt: 400 };
+            tasks.push({
+                label: `Phần 4 (Ablation 200 seed) · ${v.label} · K1 10 m/s`,
+                fn: () => {
+                    state.part4.k1[v.id] = {
+                        ...runBatch({
+                            samples: samplesMap.K1_10ms,
+                            zones,
+                            proxyCfg,
+                            method: v.method,
+                            hysteresisDb: cfg.h,
+                            tttMs: cfg.ttt,
+                            seeds: DEFAULT_SEEDS,
+                            skipHandover: v.skipHandover,
+                            adaptiveTtt: v.adaptiveTtt
+                        }),
+                        variantId: v.id,
+                        label: v.label
+                    };
+                }
+            });
+            tasks.push({
+                label: `Phần 4 (Ablation 200 seed) · ${v.label} · K2 2 m/s`,
+                fn: () => {
+                    state.part4.k2[v.id] = {
+                        ...runBatch({
+                            samples: samplesMap.K2_2ms,
+                            zones,
+                            proxyCfg,
+                            method: v.method,
+                            hysteresisDb: cfg.h,
+                            tttMs: cfg.ttt,
+                            seeds: DEFAULT_SEEDS,
+                            skipHandover: v.skipHandover,
+                            adaptiveTtt: v.adaptiveTtt
+                        }),
+                        variantId: v.id,
+                        label: v.label
+                    };
+                }
+            });
+            tasks.push({
+                label: `Phần 4 (Ablation 200 seed) · ${v.label} · K3 (A→C→B · 5 m/s · 3D NLoS)`,
+                fn: () => {
+                    state.part4.k3[v.id] = {
+                        ...runBatch({
+                            samples: k3Samples5,
+                            zones,
+                            proxyCfg,
+                            method: v.method,
+                            hysteresisDb: cfg.h,
+                            tttMs: cfg.ttt,
+                            seeds: DEFAULT_SEEDS,
+                            includeDetails: true,
+                            skipHandover: v.skipHandover,
+                            adaptiveTtt: v.adaptiveTtt,
+                            buildings,
+                            useDynamicNlos: true
+                        }),
+                        variantId: v.id,
+                        label: v.label
+                    };
+                }
+            });
+            tasks.push({
+                label: `Phần 4 (Ablation 200 seed) · ${v.label} · K4 (Quá tải C=85% · 5 m/s · 3D NLoS)`,
+                fn: () => {
+                    state.part4.k4[v.id] = {
+                        ...runBatch({
+                            samples: k3Samples5,
+                            zones,
+                            proxyCfg,
+                            method: v.method,
+                            hysteresisDb: cfg.h,
+                            tttMs: cfg.ttt,
+                            seeds: DEFAULT_SEEDS,
+                            includeDetails: true,
+                            skipHandover: v.skipHandover,
+                            adaptiveTtt: v.adaptiveTtt,
+                            syntheticLoad: K4_SYNTHETIC_LOAD,
+                            buildings,
+                            useDynamicNlos: true
+                        }),
+                        variantId: v.id,
+                        label: v.label
+                    };
+                }
+            });
+            // Keep K3 2 m/s available as well for slow-speed check
+            tasks.push({
+                label: `Phần 4 (Ablation 200 seed) · ${v.label} · K3 (A→C→B · 2 m/s · 3D NLoS)`,
+                fn: () => {
+                    state.part4.k3[`${v.id}|2`] = {
+                        ...runBatch({
+                            samples: k3Samples2,
+                            zones,
+                            proxyCfg,
+                            method: v.method,
+                            hysteresisDb: cfg.h,
+                            tttMs: cfg.ttt,
+                            seeds: DEFAULT_SEEDS,
+                            skipHandover: v.skipHandover,
+                            adaptiveTtt: v.adaptiveTtt,
+                            buildings,
+                            useDynamicNlos: true
+                        }),
+                        variantId: v.id,
+                        label: v.label
+                    };
+                }
+            });
+        }
+        state.activeTask = 'part4_ablation';
+        runNextAsync(tasks);
+        return snapshot();
+    }
+
     function stop() {
         if (state.status === 'running') {
             state.status = 'stopped';
@@ -576,6 +782,7 @@ function createRunner(root) {
         state.part1 = { k1: {}, k2: {} };
         state.part2 = { baseline: { k1: {}, k2: {} }, sweepH: { k1: {}, k2: {} }, sweepTTT: { k1: {}, k2: {} }, heatmap: {} };
         state.part3 = { k1: {}, k2: {}, configs: {} };
+        state.part4 = { k1: {}, k2: {}, k3: {}, k4: {}, sources: {}, configs: {} };
         if (fs.existsSync(studyFile)) fs.unlinkSync(studyFile);
         state.status = 'idle';
         state.completed = 0;
@@ -588,6 +795,7 @@ function createRunner(root) {
     function snapshot() {
         return {
             status: state.status,
+            running: state.status === 'running',
             activeTask: state.activeTask,
             total: state.total,
             completed: state.completed,
@@ -595,9 +803,12 @@ function createRunner(root) {
             currentRun: state.currentRun,
             error: state.error,
             recordings: state.recordings,
+            zones: zones.gateways,
+            buildings,
             part1: state.part1,
             part2: state.part2,
-            part3: state.part3
+            part3: state.part3,
+            part4: state.part4
         };
     }
 
@@ -616,6 +827,7 @@ function createRunner(root) {
         runSweepTTT,
         runHeatmap,
         runPart3,
+        runPart4,
         stop,
         clearStudy,
         readRecordingCsv,
@@ -624,4 +836,4 @@ function createRunner(root) {
     };
 }
 
-module.exports = { createRunner, RECORDING_DEFS };
+module.exports = { createRunner, RECORDING_DEFS, PART4_VARIANTS };

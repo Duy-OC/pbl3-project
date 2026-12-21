@@ -1,14 +1,16 @@
 {
   "central_id": "central_1",
-
   "gateway_transport": {
     "protocol": "udp",
     "listen_address": "0.0.0.0",
     "listen_port": 14700,
     "gateway_timeout_ms": 3000,
-    "allowed_gateway_ids": ["A", "B", "C"]
+    "allowed_gateway_ids": [
+      "A",
+      "B",
+      "C"
+    ]
   },
-
   "clients": {
     "protocol": "tcp",
     "listen_address": "0.0.0.0",
@@ -17,13 +19,11 @@
     "max_queue_bytes_per_client": 1048576,
     "slow_client_policy": "disconnect"
   },
-
   "routing": {
     "uav_timeout_ms": 3000,
     "require_confirmed_route": true,
     "drop_when_no_route": true
   },
-
   "control_policy": {
     "mode": "single_controller",
     "default_role": "observer",
@@ -31,10 +31,26 @@
     "controller_disconnect_policy": "release",
     "allow_observer_read_requests": true
   },
-
   "handover": {
     "mode": "rssi",
     "initial_gateway": "A",
+    "skip_handover": {
+      "min_residence_s": 6,
+      "alt_rt_ratio": 0.6,
+      "min_alt_residence_s": 6,
+      "safe_stay_s": 0.8,
+      "load_weight": 0.5,
+      "max_alt_load": 0.85,
+      "enabled": false
+    },
+    "adaptive_ttt": {
+      "base_ttt_ms": 400,
+      "min_ttt_ms": 100,
+      "max_ttt_ms": 640,
+      "ref_rt_s": 6,
+      "enabled": false
+    },
+    "synthetic_load": {},
     "saw": {
       "hysteresis_score": 0.1,
       "time_to_trigger_ms": 1000,
@@ -45,11 +61,15 @@
       "time_to_trigger_ms": 1000,
       "minimum_hold_ms": 0,
       "distance_metric": "euclidean",
-      "weights": [0.3333333333, 0.3333333333, 0.3333333333]
+      "weights": [
+        0.3333333333,
+        0.3333333333,
+        0.3333333333
+      ]
     },
     "automatic": {
       "selection_policy": "rssi_with_quality_guard",
-      "rssi_hysteresis_db": 5.0,
+      "rssi_hysteresis_db": 5,
       "max_candidate_rtt_ms": 150,
       "max_candidate_probe_loss_ratio": 0.2,
       "time_to_trigger_ms": 1000,
@@ -64,13 +84,11 @@
       "max_attempts": 3
     }
   },
-
   "mavlink_transactions": {
     "owner": "client",
     "retry_in_central": false,
     "tracking_timeout_ms": 5000
   },
-
   "logging": {
     "metrics_directory": "../out/central_metrics",
     "level": "info",

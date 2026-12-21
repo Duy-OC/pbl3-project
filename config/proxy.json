@@ -61,7 +61,12 @@
     "rounding_step_db": 1.0,
     "l3_filter_k": 4,
     "l3_filter_a": 0.5,
-    "random_seed": 1
+    "random_seed": 1,
+    "dynamic_nlos": {
+      "enabled": true,
+      "world_file": "../simulation/worlds/map_PBL3.sdf",
+      "nlos_loss_db": 15.0
+    }
   },
   "probe": {
     "enabled": true,

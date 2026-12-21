@@ -51,12 +51,14 @@ struct GatewayPeer {
     std::unique_ptr<Socket> sock = std::make_unique<Socket>();
     std::optional<GatewayZone> zone;
     bool syntheticNlos = false;
+    bool dynamicNlos = false;
     double lastRssiDbm = -120.0;
     bool hasRssi = false;
     bool wasInRange = false;
     bool hadRangeState = false;
 
-    double additionalLossDb() const { return syntheticNlos ? 15.0 : 0.0; }
+    bool isNlos() const { return syntheticNlos || dynamicNlos; }
+    double additionalLossDb(double nlosLossDb = 15.0) const { return isNlos() ? nlosLossDb : 0.0; }
 };
 
 std::int64_t unixTimeMs() {
@@ -223,6 +225,13 @@ int main(int argc, char** argv) {
         PositionTracker positionTracker(static_cast<std::uint8_t>(settings.sysid));
         CoverageGate coverageGate(settings.coveragePolicy);
         RssiModel rssiModel(settings.rssiConfig);
+        ObstacleModel obstacleModel;
+        obstacleModel.configure(settings.dynamicNlosConfig);
+        const double nlosLossDb = obstacleModel.enabled() ? obstacleModel.nlosLossDb() : 15.0;
+        if (obstacleModel.enabled()) {
+            std::cout << "[Proxy] Dynamic 3D NLoS: ON (" << obstacleModel.boxes().size()
+                      << " buildings, loss=" << nlosLossDb << " dB)\n" << std::flush;
+        }
         LinkMonitor linkMonitor(settings.probeConfig);
         HandoverExecutor handoverExecutor(settings.handoverMode == "rssi" || settings.handoverMode == "auto");
         const bool centralHandover = settings.handoverMode == "central";
@@ -389,9 +398,12 @@ int main(int argc, char** argv) {
             for (auto& peer : peers) {
                 const auto st = peerStatus(peer, world);
                 if (rssiModel.enabled() && world && peer.zone) {
-                    peer.lastRssiDbm = rssiModel.estimateDbm(st.distance3dM, peer.additionalLossDb());
+                    const WorldPosition antenna{peer.zone->x, peer.zone->y, peer.zone->z};
+                    peer.dynamicNlos = obstacleModel.isObstructed(*world, antenna);
+                    peer.lastRssiDbm = rssiModel.estimateDbm(st.distance3dM, peer.additionalLossDb(nlosLossDb));
                     peer.hasRssi = true;
                 } else {
+                    peer.dynamicNlos = false;
                     peer.hasRssi = false;
                 }
                 if (coverageGate.policy().enabled && peer.zone && world) {
@@ -511,8 +523,8 @@ int main(int argc, char** argv) {
                         ? ResidenceTime::estimate(*peer.zone, *world, *velocity) : std::nullopt;
                     const auto probe = linkMonitor.qualityFor(peer.id);
                     if (metrics.enabled())
-                        metrics.write(sample, {peer.id, &peer == activePeer, peer.syntheticNlos,
-                                               peer.additionalLossDb(), status,
+                        metrics.write(sample, {peer.id, &peer == activePeer, peer.isNlos(),
+                                               peer.additionalLossDb(nlosLossDb), status,
                                                peer.hasRssi ? std::optional<double>(peer.lastRssiDbm) : std::nullopt,
                                                residence, probe});
                     if (centralHandover) {
@@ -590,9 +602,10 @@ int main(int argc, char** argv) {
                     else
                         out << " | dist=     - m";
                     if (rssiModel.enabled() && peer.hasRssi)
-                        out << " | RSSI=" << std::setw(6) << std::setprecision(1) << peer.lastRssiDbm << " dBm";
+                        out << " | RSSI=" << std::setw(6) << std::setprecision(1) << peer.lastRssiDbm << " dBm"
+                            << (peer.isNlos() ? " [NLoS]" : " [LoS] ");
                     else
-                        out << " | RSSI=     - dBm";
+                        out << " | RSSI=     - dBm        ";
                     if (linkMonitor.enabled()) {
                         const auto q = linkMonitor.qualityFor(peer.id);
                         out << " | RTT_mean=";

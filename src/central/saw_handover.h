@@ -37,6 +37,8 @@ namespace Saw
         bool useRssi = false;
         int minimumHoldMs = 0;
         double rssiHysteresisDb = 0.0;
+        Hysteresis::SkipConfig skip;
+        Hysteresis::AdaptiveTttConfig adaptiveTtt;
     };
 
     using Decision = Hysteresis::Decision;
@@ -51,7 +53,9 @@ namespace Saw
                   config.useRssi ? 0.0 : config.hysteresis,
                   config.timeToTriggerMs,
                   config.freshnessMs,
-                  config.minimumHoldMs}) {}
+                  config.minimumHoldMs,
+                  config.skip,
+                  config.adaptiveTtt}) {}
 
         std::optional<Decision> evaluate(const GatewayManager &gateways, std::uint8_t sysid,
                                          const std::string &current, GatewayManager::Clock::time_point now,

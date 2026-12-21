@@ -75,6 +75,15 @@
 .noc-monitor .noc-card strong { margin:4px 0 2px; font-size:clamp(19px,1.65vw,27px); line-height:1.2; }
 .noc-monitor .noc-card p { line-height:1.3; }
 .noc-monitor .noc-algorithm strong { font-size:clamp(16px,1.55vw,25px); }
+.noc-algo-switch { display:inline-flex; gap:4px; margin-top:7px; padding:2px; border-radius:7px; border:1px solid #293b51; background:#0e1928; }
+.noc-algo-switch button { border:none; border-radius:5px; padding:3px 9px; background:transparent; color:#a6b7ce; font-size:11px; font-weight:650; cursor:pointer; }
+.noc-algo-switch button:hover:not(:disabled) { color:#e5edf9; background:#192a41; }
+.noc-algo-switch button[aria-pressed=true] { background:#255796; color:#fff; }
+.noc-algo-switch .noc-skip-btn { border-left:1px solid #293b51; margin-left:2px; padding-left:9px; }
+.noc-algo-switch .noc-skip-btn[aria-pressed=true] { background:#1e6f56; color:#e6fff6; }
+.noc-algo-switch button:disabled { opacity:.5; cursor:wait; }
+.noc-algo-status { margin-top:5px; font-size:11px; color:#6ad8ab; }
+.noc-algo-status.error { color:#f5949b; }
 .noc-components {
     display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px 12px;
     margin-bottom:12px; padding:9px 12px; border:1px solid #293b51;

@@ -2,7 +2,9 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn, execFileSync } = require('node:child_process');
 const { createRunner } = require('./handover_runner');
+const VALID_MODES = ['rssi', 'saw', 'topsis'];
 const ROOT = path.resolve(__dirname, '../..');
 const OUTPUT = process.env.PBL3_OUT_DIR || path.join(ROOT, 'out');
 const WINDOW_BYTES = 96 * 1024;
@@ -161,13 +163,113 @@ function create(options = {}) {
     const centralDir = path.join(output,'central_metrics');
     const logDir = path.join(output,'dashboard-live');
     const zones = readJson(path.join(root,'config/zones.json'));
-    const mdpStudy = path.join(root,'docs/research/mdp_v3');
-    const benchmark = readJsonOptional(path.join(mdpStudy,'results.json'), { means:{}, paired:{}, group_sizes:{} });
-    const sitl = readJsonOptional(path.join(mdpStudy,'sitl/summary.json'), {});
-    const research = { means:benchmark.means, paired:benchmark.paired, group_sizes:benchmark.group_sizes,
-        sitl:Object.fromEntries(Object.entries(sitl).map(([method,row]) => [method,{laps:row.lap_count,...row.total}])) };
+    const research = { means:{}, paired:{}, group_sizes:{}, sitl:{} };
     const experiment = createRunner(root);
+    const centralConfigPath = path.join(root, 'config', 'central.json');
+    let managedCentral = null;
+    let switchState = { busy: false, target: null, error: null, message: null, at: null };
     let session, current, trail, events, counts, previousSwap, ackCursor;
+    function readConfiguredMode() {
+        const cfg = readJsonOptional(centralConfigPath, null);
+        return cfg?.handover?.mode || null;
+    }
+    function readConfiguredSkip() {
+        const cfg = readJsonOptional(centralConfigPath, null);
+        return Boolean(cfg?.handover?.skip_handover?.enabled);
+    }
+    function readConfiguredAdaptiveTtt() {
+        const cfg = readJsonOptional(centralConfigPath, null);
+        return Boolean(cfg?.handover?.adaptive_ttt?.enabled);
+    }
+    function stopManagedCentral() {
+        if (managedCentral && !managedCentral.killed) {
+            try { managedCentral.kill(); } catch (_) {}
+        }
+        managedCentral = null;
+    }
+    process.once('exit', stopManagedCentral);
+
+    async function switchAlgorithm(mode, skipEnabled = null, adaptiveTttEnabled = null) {
+        const nextMode = String(mode || readConfiguredMode() || 'rssi').toLowerCase();
+        const nextSkip = typeof skipEnabled === 'boolean' ? skipEnabled : readConfiguredSkip();
+        const nextAttt = typeof adaptiveTttEnabled === 'boolean' ? adaptiveTttEnabled : readConfiguredAdaptiveTtt();
+        if (!VALID_MODES.includes(nextMode)) {
+            switchState = { busy: false, target: nextMode, error: `Thuật toán không hợp lệ: ${mode}`, message: null, at: Date.now() };
+            return observe();
+        }
+        if (switchState.busy) return observe();
+        if (experiment.snapshot().running) {
+            switchState = { busy: false, target: nextMode, error: 'Đang chạy đo tự động K1–K5/S1–S2, hãy dừng trước khi đổi thuật toán.', message: null, at: Date.now() };
+            return observe();
+        }
+
+        const label = nextMode.toUpperCase() + (nextSkip ? ' + SKIP' : '') + (nextAttt ? ' + A-TTT' : '');
+        switchState = { busy: true, target: nextMode, error: null, message: `Đang chuyển sang ${label}...`, at: Date.now() };
+        try {
+            const cfg = readJson(centralConfigPath);
+            cfg.handover = cfg.handover || {};
+            cfg.handover.mode = nextMode;
+            cfg.handover.skip_handover = {
+                min_residence_s: 6.0,
+                alt_rt_ratio: 0.6,
+                min_alt_residence_s: 6.0,
+                safe_stay_s: 0.8,
+                load_weight: 0.5,
+                max_alt_load: 0.85,
+                ...(cfg.handover.skip_handover || {}),
+                enabled: nextSkip
+            };
+            cfg.handover.adaptive_ttt = {
+                base_ttt_ms: 400,
+                min_ttt_ms: 100,
+                max_ttt_ms: 640,
+                ref_rt_s: 6.0,
+                ...(cfg.handover.adaptive_ttt || {}),
+                enabled: nextAttt
+            };
+            fs.writeFileSync(centralConfigPath, JSON.stringify(cfg, null, 2) + '\n', 'utf8');
+
+            stopManagedCentral();
+            const isWin = process.platform === 'win32';
+            if (isWin) {
+                try { execFileSync('taskkill', ['/F', '/IM', 'central.exe'], { stdio: 'ignore' }); } catch (_) {}
+            } else {
+                try { execFileSync('pkill', ['-f', 'bin/central\\.exe'], { stdio: 'ignore' }); } catch (_) {}
+                try { execFileSync('pkill', ['-x', 'central.exe'], { stdio: 'ignore' }); } catch (_) {}
+            }
+            await new Promise(resolve => setTimeout(resolve, 400));
+
+            fs.mkdirSync(logDir, { recursive: true });
+            const centralLogPath = path.join(logDir, 'central.log');
+            const logFd = fs.openSync(centralLogPath, 'w');
+            ackCursor = null;
+
+            const exePath = path.join(root, 'bin', 'central.exe');
+            const child = isWin
+                ? spawn(exePath, ['--config', centralConfigPath], { cwd: root, stdio: ['ignore', logFd, logFd] })
+                : spawn('wine', [exePath, '--config', centralConfigPath], { cwd: root, stdio: ['ignore', logFd, logFd] });
+            try { fs.closeSync(logFd); } catch (_) {}
+
+            let spawnErr = null;
+            child.on('error', err => { spawnErr = err; });
+            managedCentral = child;
+
+            await new Promise(resolve => setTimeout(resolve, 1200));
+            if (spawnErr) throw spawnErr;
+            if (child.exitCode !== null) {
+                const errText = fs.existsSync(centralLogPath) ? fs.readFileSync(centralLogPath, 'utf8').trim() : '';
+                if (nextMode === 'topsis' && /Invalid mode/i.test(errText)) {
+                    throw new Error('bin/central.exe hiện là bản cũ chưa có TOPSIS. Hãy build lại central.exe từ src/central/central.cpp.');
+                }
+                throw new Error(`central.exe thoát sớm (code=${child.exitCode}): ${errText || 'không rõ nguyên nhân'}`);
+            }
+
+            switchState = { busy: false, target: nextMode, error: null, message: `Đã chuyển sang ${label} (chờ 1–2s để Gateway nối lại)`, at: Date.now() };
+        } catch (error) {
+            switchState = { busy: false, target: nextMode, error: error.message, message: null, at: Date.now() };
+        }
+        return observe();
+    }
     function reset(key) {
         session = key;
         current = null;
@@ -225,7 +327,13 @@ function create(options = {}) {
         const centralText = logText(centralLog);
         const centralLogFresh = fresh(centralLog?.mtime,now,CENTRAL_AGE);
         const centralMode = centralLogFresh
-            ? [...centralHeadText.matchAll(/\[Central\] Listening [^\r\n]+ mode=(manual|auto|rssi|saw|mdp)\b/g)].at(-1)?.[1] : null;
+            ? [...centralHeadText.matchAll(/\[Central\] Listening [^\r\n]+ mode=(manual|auto|rssi|saw|topsis)\b/g)].at(-1)?.[1] : null;
+        const centralSkipMatch = centralLogFresh
+            ? [...centralHeadText.matchAll(/\[Central\] Listening [^\r\n]+ skip=(on|off)\b/g)].at(-1)?.[1] : null;
+        const centralSkip = centralSkipMatch ? centralSkipMatch === 'on' : null;
+        const centralAtttMatch = centralLogFresh
+            ? [...centralHeadText.matchAll(/\[Central\] Listening [^\r\n]+ attt=(on|off)\b/g)].at(-1)?.[1] : null;
+        const centralAdaptiveTtt = centralAtttMatch ? centralAtttMatch === 'on' : null;
         const loadsFile = centralLogFresh &&
             centralHeadText.match(/Gateway load CSV: .*?(central_gateway_load_\d+_\d+\.csv)/)?.[1];
         const reportsFile = centralLogFresh &&
@@ -320,8 +428,6 @@ function create(options = {}) {
         const active = current && fresh(current.stamp,now,PROXY_AGE);
         const sim = active && current.position && current.age!==null &&
             current.age + now-current.stamp < PROXY_AGE;
-        const version = active && centralMode === 'mdp'
-            ? [...centralText.matchAll(/\[MDP v(2|3)\] sysid=(\d+)\b/g)].findLast(m=>Number(m[2])===current.sysid)?.[1] : null;
         const centralSeen = Math.max(centralLog?.mtime ?? 0,...Object.values(gatewayUpdates));
         const latestLinks = Object.fromEntries((active ? current.ids : zones.gateways.map(g=>g.id)).map(id => {
             const live = active ? current.links[id] : {};
@@ -338,13 +444,21 @@ function create(options = {}) {
             updates:{proxy:current?.stamp ?? null, simulation:sim ? current.stamp-current.age : null,
                 central:centralSeen || null, gateways:gatewayUpdates},
             algorithm:active ? (proxyMode==='CENTRAL' ? (centralMode
-                ? 'Central · '+(version ? 'MDP v'+version : centralMode.toUpperCase()) : 'Central · Unknown')
-                : ({RSSI_AUTO:'Proxy · RSSI tự động',MANUAL:'Proxy · Manual'})[proxyMode] || 'Unknown') : 'Unknown',
+                ? 'Central · '+centralMode.toUpperCase()+(centralSkip ? ' + SKIP' : '')+(centralAdaptiveTtt ? ' + A-TTT' : '') : 'Central · Unknown')
+                : ({RSSI_AUTO:'Proxy · RSSI tự động',MANUAL:'Proxy · Manual'})[proxyMode] || 'Unknown')
+                : (centralMode ? 'Central · '+centralMode.toUpperCase()+(centralSkip ? ' + SKIP' : '')+(centralAdaptiveTtt ? ' + A-TTT' : '') : 'Unknown'),
+            centralMode: centralMode || null,
+            centralSkip,
+            centralAdaptiveTtt,
+            configuredMode: readConfiguredMode(),
+            configuredSkip: readConfiguredSkip(),
+            configuredAdaptiveTtt: readConfiguredAdaptiveTtt(),
+            switchState: { ...switchState },
             current:active ? {...current,position:sim?current.position:null}:null,
             links:latestLinks, chart:active?trail:[], events, counts, warnings };
     }
 
-    return {observe,research,experiment};
+    return {observe,research,experiment,switchAlgorithm};
 }
 
 module.exports = {create};

@@ -4,6 +4,7 @@
 #include "coverage_gate.h"
 #include "coverage_model.h"
 #include "link_monitor.h"
+#include "obstacle_model.h"
 #include "rssi_model.h"
 #include "../common/config_json.h"
 #include <optional>
@@ -41,6 +42,7 @@ struct Settings {
     std::vector<GatewayZone> zones;
     CoverageGate::Policy coveragePolicy{};
     RssiModel::Config rssiConfig{};
+    ObstacleModel::Config dynamicNlosConfig{};
     LinkMonitor::Config probeConfig{};
     std::string handoverMode = "manual";
     std::filesystem::path metricsDirectory;
@@ -108,6 +110,16 @@ struct Settings {
             rssiConfig.pathLossExponent = setting(rssi, "path_loss_exponent", 2.0);
             rssiConfig.shadowingStddevDb = setting(rssi, "shadowing_stddev_db", 0.0);
             rssiConfig.randomSeed = static_cast<unsigned int>(integer(rssi, "random_seed", 1, 0, 2000000000));
+            const auto& dynNlos = rssi.get("dynamic_nlos");
+            if (!dynNlos.empty()) {
+                dynamicNlosConfig.enabled = setting(dynNlos, "enabled", false);
+                dynamicNlosConfig.nlosLossDb = setting(dynNlos, "nlos_loss_db", 15.0);
+                if (!std::isfinite(dynamicNlosConfig.nlosLossDb) || dynamicNlosConfig.nlosLossDb < 0.0)
+                    throw std::runtime_error("Invalid rssi.dynamic_nlos.nlos_loss_db");
+                const auto worldRel = setting(dynNlos, "world_file", std::string{});
+                if (!worldRel.empty())
+                    dynamicNlosConfig.worldFile = std::filesystem::path(path).parent_path() / worldRel;
+            }
         }
 
         const auto& probe = config.get("probe");
