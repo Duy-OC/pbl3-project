@@ -146,6 +146,11 @@
 .noc-progress-head { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:13px; margin-bottom:6px; }
 .noc-progress-track { height:12px; border-radius:999px; background:#0e1928; border:1px solid #293b51; overflow:hidden; }
 .noc-progress-fill { height:100%; background:linear-gradient(90deg,#4b89da,#6ad8ab); transition:width .25s ease; }
+.noc-svg-box { width:100%; height:auto; background:#0e1928; border:1px solid #293b51; border-radius:8px; display:block; }
+.noc-input-sm { width:62px; margin-left:4px; padding:4px 6px; border-radius:5px; border:1px solid #344a64; background:#0e1928; color:#e5edf9; font-size:12px; }
+.noc-hm-table { border-collapse:separate; border-spacing:3px; width:100%; font-size:11px; }
+.noc-hm-table th { color:#a6b7ce; text-align:center; padding:4px 5px; font-weight:600; background:#0f1928; border:none; }
+.noc-hm-table td { color:#fff; text-align:center; padding:5px 4px; border-radius:4px; font-weight:700; border:1px solid #22344d; }
 
 @media (max-width:1150px) {
     .noc-components { grid-template-columns:repeat(3,minmax(0,1fr)); }

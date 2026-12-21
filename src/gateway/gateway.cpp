@@ -1188,7 +1188,9 @@ void Gateway::receiveUavData()
             if (report.sourceEpoch < route.epoch ||
                 (report.sourceEpoch == route.epoch &&
                  (env.sequence <= route.sequence || !Network::sameAddress(route.endpoint, sender)))) return;
+            const bool epochRestarted = (route.epoch != 0 && report.sourceEpoch > route.epoch);
             route = {sender, report.sourceEpoch, env.sequence, Clock::now()};
+            uavs_.seedProxyEndpoint(env.sysid, sender, route.seen, epochRestarted);
             centralLink_.sendEnvelope(env);
         }
         else if (env.type == EnvelopeCodec::MessageType::LinkReport ||
@@ -1255,7 +1257,17 @@ void Gateway::receiveUavData()
 
         if (!uavs_.acceptTelemetry(message, sender, now))
         {
-            continue;
+            const auto route = proxyRoutes_.find(message.sysid);
+            if (route != proxyRoutes_.end() &&
+                Network::sameAddress(route->second.endpoint, sender) &&
+                now - route->second.seen <= std::chrono::milliseconds(options_.centralTimeoutMs))
+            {
+                uavs_.seedProxyEndpoint(message.sysid, sender, now, true);
+            }
+            if (!uavs_.acceptTelemetry(message, sender, now))
+            {
+                continue;
+            }
         }
 
         std::string packet = serialize(message);
@@ -1321,7 +1333,23 @@ void Gateway::receiveCentralData()
         if (env.type == EnvelopeCodec::MessageType::CommandForward && !env.payload.empty())
         {
             const Uav *uav = uavs_.get(env.sysid);
-            if (!uav) continue;
+            sockaddr_in destAddr{};
+            std::uint64_t destGen = 0;
+            if (uav)
+            {
+                destAddr = uav->address;
+                destGen = uav->generation;
+            }
+            else
+            {
+                const auto route = proxyRoutes_.find(env.sysid);
+                if (route == proxyRoutes_.end() ||
+                    Clock::now() - route->second.seen > std::chrono::milliseconds(options_.centralTimeoutMs))
+                {
+                    continue;
+                }
+                destAddr = route->second.endpoint;
+            }
             // Central forwards one validated MAVLink frame per envelope.
             MavlinkParser parser;
             bool command = false;
@@ -1343,8 +1371,8 @@ void Gateway::receiveCentralData()
             frame.owner = INVALID_SOCKET;
             frame.isCommand = command;
             frame.target = env.sysid;
-            frame.generation = uav->generation;
-            frame.destination = uav->address;
+            frame.generation = destGen;
+            frame.destination = destAddr;
             frame.data.assign(reinterpret_cast<const char *>(env.payload.data()), env.payload.size());
             enqueueUdp(std::move(frame));
         }

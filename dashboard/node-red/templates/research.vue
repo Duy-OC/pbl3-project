@@ -2,45 +2,53 @@
   <section class="noc noc-research">
     <header class="noc-heading">
       <div>
-        <h1>Algorithm Comparison · K1–K3 &amp; S1–S2</h1>
-        <p>Đo tự động &amp; so sánh thuật toán Handover (RSSI, SAW, TOPSIS Euclidean) · Chưa bật Skip Handover</p>
+        <h1>PBL3 · Đo &amp; Đánh giá Handover (RSSI · SAW · TOPSIS)</h1>
+        <p>Bay SITL lấy CSV quỹ đạo gốc → Mô phỏng 200 seed/cấu hình → Quét H &amp; TTT tìm vùng an toàn (10 hình chính thức)</p>
       </div>
-      <div class="noc-badge">Lưu tại <b>docs/ketqua/handover/{{ activeScenario }}</b></div>
+      <div class="noc-badge">Lưu tại <b>docs/ketqua/handover/study_results.json</b></div>
     </header>
 
-    <!-- Bộ điều khiển đo tự động + Thanh phần trăm -->
+    <!-- BƯỚC 0: BAY THẬT LẤY 4 FILE CSV -->
     <div class="noc-panel">
-      <div class="noc-study-toolbar">
-        <div class="noc-segments" role="group" aria-label="Chọn kịch bản">
-          <button type="button" :aria-pressed="activeScenario==='K1'" @click="activeScenario='K1'">K1 · Telemetry (9 lượt)</button>
-          <button type="button" :aria-pressed="activeScenario==='K2'" @click="activeScenario='K2'">K2 · Ping-pong (18 lượt)</button>
-          <button type="button" :aria-pressed="activeScenario==='K3'" @click="activeScenario='K3'">K3 · Giao A/B/C (18 lượt)</button>
-          <button type="button" :aria-pressed="activeScenario==='S1'" @click="activeScenario='S1'">S1 · Quét Ping-pong (105 lượt)</button>
-          <button type="button" :aria-pressed="activeScenario==='S2'" @click="activeScenario='S2'">S2 · Quét RLF (210 lượt)</button>
-        </div>
-
-        <div class="noc-segments" role="group" aria-label="Chế độ chạy">
-          <button type="button" :aria-pressed="runMode==='sitl'" :disabled="isRunning" @click="runMode='sitl'">SITL thật (TCP → Central)</button>
-          <button type="button" :aria-pressed="runMode==='offline'" :disabled="isRunning" @click="runMode='offline'">Mô phỏng nhanh</button>
-        </div>
-
+      <div class="noc-toolbar">
+        <h2>Bước 0 · Bay PX4 SITL lấy CSV quỹ đạo gốc (Không áp dụng handover, H=0, TTT=0)</h2>
         <div class="noc-actions">
-          <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('start', activeScenario)">
-            ▶ Đo tự động {{ activeScenario }}
-          </button>
-          <button type="button" class="noc-btn" :disabled="isRunning" @click="sendCmd('start', 'ALL')">
-            ▶▶ Đo tất cả K1–K3 (45 lượt)
-          </button>
-          <button type="button" class="noc-btn noc-btn-danger" :disabled="!isRunning" @click="sendCmd('stop')">
-            ■ Dừng
-          </button>
-          <button type="button" class="noc-btn" :disabled="isRunning" @click="sendCmd('clear', activeScenario)">
-            Xoá KQ {{ activeScenario }}
+          <button type="button" class="noc-btn noc-btn-danger" :disabled="!isRunning" @click="sendCmd('stop')">■ Dừng</button>
+          <button type="button" class="noc-btn" :disabled="isRunning" @click="sendCmd('clear_study')">Xóa KQ mô phỏng</button>
+        </div>
+      </div>
+
+      <div class="noc-study-toolbar" style="margin-bottom:8px">
+        <div class="noc-actions">
+          <button v-for="rec in recordingList" :key="rec.key" type="button"
+                  class="noc-btn" :class="{'noc-btn-primary': !rec.exists}"
+                  :disabled="isRunning" @click="sendCmd('record_csv', { key: rec.key })">
+            ▶ Bay lấy CSV: {{ rec.scenario }} · {{ rec.speed }} m/s
           </button>
         </div>
       </div>
 
-      <p class="noc-quiet" style="margin-bottom:6px">{{ scenarioInfo.description }}</p>
+      <div class="noc-scroll" style="margin-bottom:10px">
+        <table class="noc-results-table">
+          <thead>
+            <tr>
+              <th>Kịch bản</th><th>Tốc độ</th><th>Trạng thái</th><th>Số mẫu</th><th>File CSV (Link mở/tải)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="rec in recordingList" :key="'row_'+rec.key">
+              <th scope="row">{{ rec.title }}</th>
+              <td>{{ rec.speed }} m/s</td>
+              <td><strong :class="rec.exists ? 'Online' : 'Offline'">{{ rec.exists ? 'Đã có' : 'Chưa bay' }}</strong></td>
+              <td>{{ rec.rows || 0 }}</td>
+              <td>
+                <a v-if="rec.exists" :href="rec.url" target="_blank" style="color:#79c0ff;text-decoration:underline">{{ rec.relPath }}</a>
+                <span v-else class="noc-quiet">—</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="noc-progress-wrap">
         <div class="noc-progress-head">
@@ -48,225 +56,499 @@
             Trạng thái: <strong :class="statusClass">{{ statusText }}</strong>
             <span v-if="state.currentRun" class="noc-quiet"> · {{ state.currentRun }}</span>
           </span>
-          <b>{{ progressPct }}% ({{ state.completed || 0 }}/{{ state.total || scenarioRunsCount }} lượt)</b>
+          <b>{{ progressPct }}% ({{ state.completed || 0 }}/{{ state.total || 0 }})</b>
         </div>
-        <div class="noc-progress-track" role="progressbar" :aria-valuenow="progressPct" aria-valuemin="0" aria-valuemax="100">
+        <div class="noc-progress-track">
           <div class="noc-progress-fill" :style="{width: progressPct + '%'}"></div>
         </div>
       </div>
     </div>
 
-    <!-- Đồ thị so sánh phía dưới -->
+    <!-- CHỌN 3 PHẦN CHÍNH -->
     <div class="noc-study-toolbar">
-      <div class="noc-toolbar noc-study-filters">
-        <label>Chỉ số đồ thị
-          <select v-model="metric" class="noc-study-metric">
-            <option v-for="m in metricChoices" :key="m.id" :value="m.id">{{ m.label }}</option>
-          </select>
-        </label>
-        <label v-if="activeScenario==='S2'">Tốc độ (S2)
-          <select v-model.number="s2Speed" class="noc-study-metric">
-            <option :value="5">5 m/s</option>
-            <option :value="10">10 m/s</option>
-          </select>
-        </label>
+      <div class="noc-segments" role="group">
+        <button type="button" :aria-pressed="activePart===1" @click="activePart=1">Phần 1 · So sánh 3 thuật toán (H=0, TTT=0)</button>
+        <button type="button" :aria-pressed="activePart===2" @click="activePart=2">Phần 2 · Quét H &amp; TTT + Vùng an toàn</button>
+        <button type="button" :aria-pressed="activePart===3" @click="activePart=3">Phần 3 · Chạy lại điểm khuyến nghị</button>
       </div>
-      <span class="noc-quiet">Đã lưu {{ currentRuns.length }} lượt trong {{ activeScenario }}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#cfe0f5;align-items:center">
+        <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#68c9a6;display:inline-block;border-radius:2px"></i><b>RSSI</b></span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#e6b878;display:inline-block;border-radius:2px"></i><b>SAW</b></span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:12px;height:12px;background:#679de4;display:inline-block;border-radius:2px"></i><b>TOPSIS</b></span>
+        <span style="display:inline-flex;align-items:center;gap:5px"><i style="width:16px;height:2px;border-top:2px dashed #ff7b72;display:inline-block"></i><b>Ngưỡng / Mốc x = 30 m</b></span>
+      </div>
     </div>
 
-    <!-- Đồ thị SVG cho S1 & S2 (Đường cong theo H/TTT + Heatmap) -->
-    <div v-if="isSweep" class="noc-study-grid">
+    <!-- ==================== PHẦN 1 ==================== -->
+    <div v-if="activePart===1">
       <div class="noc-panel">
-        <div class="noc-toolbar">
-          <h2>Đường cong {{ activeMetric.label }} theo H &amp; TTT</h2>
-          <span class="noc-quiet">{{ activeScenario==='S2' ? s2Speed + ' m/s' : '2 m/s' }}</span>
-        </div>
-        <p v-if="!sweepChartRows.length" class="noc-empty">Chưa có dữ liệu đo cho {{ activeScenario }}. Nhấn "▶ Đo tự động {{ activeScenario }}" để vẽ đồ thị.</p>
-        <div v-else>
-          <svg viewBox="0 0 540 270" style="width:100%;height:auto;background:#0e1928;border:1px solid #293b51;border-radius:8px;display:block">
-            <g v-for="t in sweepLineChart.yTicks" :key="'yt'+t.val">
-              <line x1="54" :y1="t.y" x2="520" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
-              <text x="48" :y="t.y + 4" text-anchor="end" fill="#9fb2cb" font-size="11">{{ t.label }}</text>
-            </g>
-            <g v-for="x in sweepLineChart.xTicks" :key="'xt'+x.val">
-              <line :x1="x.x" y1="20" :x2="x.x" y2="225" stroke="#18263a" />
-              <text :x="x.x" y="242" text-anchor="middle" fill="#9fb2cb" font-size="11">{{ x.val }} dB</text>
-            </g>
-            <line x1="54" y1="20" x2="54" y2="225" stroke="#3b5370" />
-            <line x1="54" y1="225" x2="520" y2="225" stroke="#3b5370" />
-            <text x="287" y="262" text-anchor="middle" fill="#a6b7ce" font-size="11">Hysteresis H (dB)</text>
-            <g v-for="s in sweepLineChart.series" :key="'ser'+s.ttt">
-              <polyline :points="s.points" fill="none" :stroke="s.color" stroke-width="2.2" />
-              <circle v-for="p in s.pts" :key="'pt'+s.ttt+'_'+p.h" :cx="p.x" :cy="p.y" r="3.6" :fill="s.color">
-                <title>H={{ p.h }} dB, TTT={{ s.ttt }} ms: {{ formatVal(p.val, activeMetric.digits) }}</title>
-              </circle>
-            </g>
-          </svg>
-          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:#cfe0f5">
-            <span v-for="s in sweepLineChart.series" :key="'lg'+s.ttt" style="display:inline-flex;align-items:center;gap:5px">
-              <i :style="{width:'12px',height:'3px',background:s.color,display:'inline-block'}"></i>TTT={{ s.ttt }}ms
-            </span>
+        <div class="noc-study-toolbar" style="margin-bottom:0">
+          <div class="noc-actions">
+            <button type="button" class="noc-btn" :disabled="isRunning" @click="sendCmd('run_part1', { method: 'rssi' })">▶ Đo RSSI (200 seed)</button>
+            <button type="button" class="noc-btn" :disabled="isRunning" @click="sendCmd('run_part1', { method: 'saw' })">▶ Đo SAW (200 seed)</button>
+            <button type="button" class="noc-btn" :disabled="isRunning" @click="sendCmd('run_part1', { method: 'topsis' })">▶ Đo TOPSIS (200 seed)</button>
+            <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('run_part1', { method: 'ALL' })">▶▶ Đo cả 3 thuật toán</button>
           </div>
         </div>
       </div>
 
-      <div class="noc-panel">
-        <div class="noc-toolbar">
-          <h2>Ma trận Heatmap {{ activeMetric.label }} (H × TTT)</h2>
-          <span class="noc-quiet">{{ activeScenario==='S2' ? s2Speed + ' m/s' : '2 m/s' }}</span>
-        </div>
-        <p v-if="!sweepChartRows.length" class="noc-empty">Chưa có dữ liệu heatmap.</p>
-        <svg v-else viewBox="0 0 540 270" style="width:100%;height:auto;background:#0e1928;border:1px solid #293b51;border-radius:8px;display:block">
-          <text v-for="(h, hi) in sweepHeatmap.hVals" :key="'hh'+h" :x="88 + hi * 62 + 28" y="24" text-anchor="middle" fill="#a6b7ce" font-size="11">H={{ h }}</text>
-          <g v-for="(ttt, ti) in sweepHeatmap.tttVals" :key="'ht'+ttt">
-            <text x="80" :y="38 + ti * 42 + 22" text-anchor="end" fill="#a6b7ce" font-size="11">{{ ttt }} ms</text>
-            <g v-for="(h, hi) in sweepHeatmap.hVals" :key="'cell'+ttt+'_'+h">
-              <rect :x="88 + hi * 62" :y="38 + ti * 42" width="56" height="36" rx="5"
-                    :fill="sweepHeatmap.cell(h, ttt).bg"
-                    :stroke="sweepHeatmap.cell(h, ttt).isOpt ? '#7cf2c2' : '#22344d'"
-                    :stroke-width="sweepHeatmap.cell(h, ttt).isOpt ? 2.2 : 1" />
-              <text :x="88 + hi * 62 + 28" :y="38 + ti * 42 + 22" text-anchor="middle" fill="#f3f8ff" font-size="11" font-weight="600">
-                {{ sweepHeatmap.cell(h, ttt).label }}
-              </text>
+      <!-- 4 Hình chính thức Phần 1: K1 (S1, S3) & K2 (S5, K2-a) -->
+      <div class="noc-study-grid" v-if="part1K1Rows.length || part1K2Rows.length">
+        <!-- Hình 1: S1 -->
+        <div class="noc-panel" v-if="part1K1Rows.length">
+          <h3>S1 · K1: Lỗi mất kết nối (%) theo tốc độ (CI 95%)</h3>
+          <svg viewBox="0 0 560 260" class="noc-svg-box">
+            <g v-for="t in s1Chart.yTicks" :key="'s1y'+t.val">
+              <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+              <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}%</text>
             </g>
-          </g>
-        </svg>
-      </div>
-    </div>
+            <line x1="56" y1="24" x2="56" y2="202" stroke="#3b5370" />
+            <line x1="56" y1="202" x2="536" y2="202" stroke="#3b5370" />
+            <g v-for="b in s1Chart.bars" :key="'s1'+b.id">
+              <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :fill="b.color" rx="3" />
+              <line :x1="b.x+b.w/2" :y1="b.errTop" :x2="b.x+b.w/2" :y2="b.errBot" stroke="#fff" stroke-width="1.4" />
+              <text :x="b.x+b.w/2" :y="b.y-6" text-anchor="middle" fill="#e5edf9" font-size="10">{{ b.val }}%</text>
+              <text v-if="b.groupLabel" :x="b.groupX" y="220" text-anchor="middle" fill="#cfe0f5" font-size="11">{{ b.groupLabel }}</text>
+            </g>
+            <text x="14" y="114" text-anchor="middle" transform="rotate(-90 14 114)" fill="#a6b7ce" font-size="11">Lỗi mất kết nối (%)</text>
+            <text x="296" y="244" text-anchor="middle" fill="#a6b7ce" font-size="11">Tốc độ bay K1 (m/s)</text>
+          </svg>
+        </div>
 
-    <!-- Đồ thị cột SVG cho K1–K3 -->
-    <div v-else class="noc-study-grid">
+        <!-- Hình 2: S3 -->
+        <div class="noc-panel" v-if="part1K1Rows.length">
+          <h3>S3 · K1: Box plot vị trí x chuyển cell (5 m/s, vạch x = 30 m)</h3>
+          <svg viewBox="0 0 560 260" class="noc-svg-box">
+            <g v-for="t in makeTicks(15, 45, 5, 202, 24, ' m')" :key="'s3y'+t.val">
+              <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+              <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+            </g>
+            <line x1="56" y1="24" x2="56" y2="202" stroke="#3b5370" />
+            <line x1="56" y1="202" x2="536" y2="202" stroke="#3b5370" />
+            <line x1="56" :y1="yOfRange(30, 15, 45, 202, 24)" x2="536" :y2="yOfRange(30, 15, 45, 202, 24)" stroke="#ff7b72" stroke-dasharray="4 3" stroke-width="1.5" />
+            <text x="64" :y="yOfRange(30, 15, 45, 202, 24) - 5" fill="#ff7b72" font-size="10">x = 30 m</text>
+            <g v-for="bx in s3BoxPlots" :key="'s3'+bx.method">
+              <line :x1="bx.cx" :y1="bx.yMin" :x2="bx.cx" :y2="bx.yMax" :stroke="bx.color" stroke-width="1.8" />
+              <rect :x="bx.cx-24" :y="bx.yQ3" width="48" :height="Math.max(4, bx.yQ1 - bx.yQ3)" :fill="bx.color" fill-opacity="0.45" :stroke="bx.color" stroke-width="1.8" />
+              <line :x1="bx.cx-24" :y1="bx.yMed" :x2="bx.cx+24" :y2="bx.yMed" stroke="#fff" stroke-width="2.2" />
+              <text :x="bx.cx" :y="bx.yQ3 - 6" text-anchor="middle" fill="#e5edf9" font-size="10">Med={{ bx.medVal }}m</text>
+              <text :x="bx.cx" y="220" text-anchor="middle" fill="#cfe0f5" font-size="11">{{ methodName(bx.method) }}</text>
+            </g>
+            <text x="14" y="114" text-anchor="middle" transform="rotate(-90 14 114)" fill="#a6b7ce" font-size="11">Vị trí x (m)</text>
+            <text x="296" y="244" text-anchor="middle" fill="#a6b7ce" font-size="11">Thuật toán</text>
+          </svg>
+        </div>
+
+        <!-- Hình 3: S5 -->
+        <div class="noc-panel" v-if="part1K2Rows.length">
+          <h3>S5 · K2: Ping-pong (lần/phút, CI 95%)</h3>
+          <svg viewBox="0 0 560 260" class="noc-svg-box">
+            <g v-for="t in s5Chart.yTicks" :key="'s5y'+t.val">
+              <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+              <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+            </g>
+            <line x1="56" y1="24" x2="56" y2="202" stroke="#3b5370" />
+            <line x1="56" y1="202" x2="536" y2="202" stroke="#3b5370" />
+            <g v-for="b in s5Chart.bars" :key="'s5'+b.method">
+              <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :fill="b.color" rx="4" />
+              <line :x1="b.x+b.w/2" :y1="b.errTop" :x2="b.x+b.w/2" :y2="b.errBot" stroke="#fff" stroke-width="1.6" />
+              <text :x="b.x+b.w/2" :y="b.y-6" text-anchor="middle" fill="#e5edf9" font-size="11">{{ b.val }}</text>
+              <text :x="b.x+b.w/2" y="220" text-anchor="middle" fill="#cfe0f5" font-size="11">{{ methodName(b.method) }}</text>
+            </g>
+            <text x="14" y="114" text-anchor="middle" transform="rotate(-90 14 114)" fill="#a6b7ce" font-size="11">Ping-pong (lần/phút)</text>
+            <text x="296" y="244" text-anchor="middle" fill="#a6b7ce" font-size="11">Thuật toán</text>
+          </svg>
+        </div>
+
+        <!-- Hình 4: K2-a (3 thuật toán xếp chồng trong 1 hình) -->
+        <div class="noc-panel" v-if="part1K2Rows.length">
+          <h3>K2-a · K2: Vị trí x dao động &amp; Cell phục vụ 3 thuật toán (1 seed)</h3>
+          <svg viewBox="0 0 560 280" class="noc-svg-box">
+            <!-- Khung trên: Vị trí x (23..37 m) -->
+            <g v-for="t in makeTicks(23, 37, 2, 102, 22, 'm')" :key="'k2xy'+t.val">
+              <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+              <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="9">{{ t.label }}</text>
+            </g>
+            <line x1="56" :y1="yOfRange(30, 23, 37, 102, 22)" x2="536" :y2="yOfRange(30, 23, 37, 102, 22)" stroke="#ff7b72" stroke-dasharray="4 3" stroke-width="1.2" />
+            <polyline :points="traceSeries(k2AnySample, 'x', 23, 37, 102, 22)" fill="none" stroke="#9ecbff" stroke-width="1.6" />
+            <text x="60" y="16" fill="#9ecbff" font-size="10">― Vị trí x (m) · Đường đứt đỏ: x = 30 m</text>
+
+            <!-- 3 dải bậc thang xếp chồng: RSSI, SAW, TOPSIS -->
+            <g v-for="band in k2StackedBands" :key="'band_'+band.method">
+              <line x1="56" :y1="band.yB" x2="536" :y2="band.yB" stroke="#18263a" />
+              <line x1="56" :y1="band.yA" x2="536" :y2="band.yA" stroke="#23364f" />
+              <text x="50" :y="band.yMid" text-anchor="end" :fill="band.color" font-size="10" font-weight="600">{{ methodName(band.method) }}</text>
+              <text x="540" :y="band.yB+4" fill="#9fb2cb" font-size="9">B</text>
+              <text x="540" :y="band.yA+3" fill="#9fb2cb" font-size="9">A</text>
+              <polyline :points="band.points" fill="none" :stroke="band.color" stroke-width="2" />
+            </g>
+
+            <line x1="56" y1="22" x2="56" y2="248" stroke="#3b5370" />
+            <line x1="56" y1="248" x2="536" y2="248" stroke="#3b5370" />
+            <text x="296" y="268" text-anchor="middle" fill="#a6b7ce" font-size="11">Thời gian chuyến bay K2 (s) — dưới = Cell A, trên = Cell B</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bảng chung K1 & K2 -->
       <div class="noc-panel">
         <div class="noc-toolbar">
-          <h2>{{ activeMetric.label }} (Trung bình)</h2>
-          <span class="noc-quiet">{{ activeScenario }}</span>
+          <h2>Tổng hợp Phần 1 · Bảng chung K1 (Mean ± CI95% qua 200 seed)</h2>
         </div>
-        <p v-if="!summaryRows.length" class="noc-empty">Chưa có dữ liệu đo cho {{ activeScenario }}. Nhấn "▶ Đo tự động {{ activeScenario }}" để vẽ đồ thị.</p>
-        <svg v-else viewBox="0 0 540 260" style="width:100%;height:auto;background:#0e1928;border:1px solid #293b51;border-radius:8px;display:block">
-          <g v-for="t in buildBarChart(metric, activeMetric.digits).yTicks" :key="'by'+t.val">
-            <line x1="48" :y1="t.y" x2="520" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
-            <text x="42" :y="t.y + 4" text-anchor="end" fill="#9fb2cb" font-size="11">{{ t.label }}</text>
-          </g>
-          <line x1="48" y1="22" x2="48" y2="205" stroke="#3b5370" />
-          <line x1="48" y1="205" x2="520" y2="205" stroke="#3b5370" />
-          <g v-for="(b, idx) in buildBarChart(metric, activeMetric.digits).bars" :key="'bar'+idx">
-            <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" rx="4" :fill="b.color" />
-            <text :x="b.x + b.w/2" :y="b.y - 6" text-anchor="middle" fill="#e5edf9" font-size="11" font-weight="600">{{ b.valLabel }}</text>
-            <text :x="b.x + b.w/2" :y="222" text-anchor="middle" fill="#cfe0f5" font-size="10">{{ b.label1 }}</text>
-            <text v-if="b.label2" :x="b.x + b.w/2" :y="236" text-anchor="middle" fill="#9fb2cb" font-size="10">{{ b.label2 }}</text>
-          </g>
-        </svg>
+        <div class="noc-scroll">
+          <table class="noc-results-table">
+            <thead>
+              <tr>
+                <th>Thuật toán</th><th>Tốc độ</th><th>Lỗi mất kết nối (%)</th><th>Thời gian HO (ms)</th>
+                <th>Vị trí x (m)</th><th>Số HO / chuyến</th><th>Thông lượng (kbps)</th><th>Mất gói (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in part1K1Rows" :key="'p1k1_'+r.method+'_'+r.speed">
+                <th scope="row">{{ methodName(r.method) }}</th>
+                <td>{{ r.speed }} m/s</td>
+                <td>{{ fmtCI(r.rlfPct) }}</td>
+                <td>{{ fmtCI(r.hoDelayMs) }}</td>
+                <td>{{ fmtCI(r.hoX) }}</td>
+                <td>{{ fmtCI(r.handovers) }}</td>
+                <td>{{ fmtCI(r.throughputKbps) }}</td>
+                <td>{{ fmtCI(r.plrPct) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="noc-panel">
         <div class="noc-toolbar">
-          <h2>Gap telemetry tối đa trung bình (ms)</h2>
-          <span class="noc-quiet">3 seed: 11, 22, 33</span>
+          <h2>Tổng hợp Phần 1 · Bảng chung K2 (2 m/s, biên độ ±5 m, Mean ± CI95% qua 200 seed)</h2>
         </div>
-        <p v-if="!summaryRows.length" class="noc-empty">Chưa có dữ liệu gap.</p>
-        <svg v-else viewBox="0 0 540 260" style="width:100%;height:auto;background:#0e1928;border:1px solid #293b51;border-radius:8px;display:block">
-          <g v-for="t in buildBarChart('avgMaxGapMs', 1).yTicks" :key="'gy'+t.val">
-            <line x1="48" :y1="t.y" x2="520" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
-            <text x="42" :y="t.y + 4" text-anchor="end" fill="#9fb2cb" font-size="11">{{ t.label }}</text>
-          </g>
-          <line x1="48" y1="22" x2="48" y2="205" stroke="#3b5370" />
-          <line x1="48" y1="205" x2="520" y2="205" stroke="#3b5370" />
-          <g v-for="(b, idx) in buildBarChart('avgMaxGapMs', 1).bars" :key="'gbar'+idx">
-            <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" rx="4" :fill="b.color" />
-            <text :x="b.x + b.w/2" :y="b.y - 6" text-anchor="middle" fill="#e5edf9" font-size="11" font-weight="600">{{ b.valLabel }}</text>
-            <text :x="b.x + b.w/2" :y="222" text-anchor="middle" fill="#cfe0f5" font-size="10">{{ b.label1 }}</text>
-            <text v-if="b.label2" :x="b.x + b.w/2" :y="236" text-anchor="middle" fill="#9fb2cb" font-size="10">{{ b.label2 }}</text>
-          </g>
-        </svg>
+        <div class="noc-scroll">
+          <table class="noc-results-table">
+            <thead>
+              <tr>
+                <th>Thuật toán</th><th>Ping-pong (lần/phút)</th><th>Tổng HO (lần/phút)</th>
+                <th>Gap lớn nhất (ms)</th><th>Số gap &gt; 500 ms</th><th>Gián đoạn (% thời gian)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in part1K2Rows" :key="'p1k2_'+r.method">
+                <th scope="row">{{ methodName(r.method) }}</th>
+                <td>{{ fmtCI(r.pingPongPerMin) }}</td>
+                <td>{{ fmtCI(r.handoversPerMin) }}</td>
+                <td>{{ fmtCI(r.maxGapMs) }}</td>
+                <td>{{ fmtCI(r.gapsOver500ms) }}</td>
+                <td>{{ fmtCI(r.outagePct) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- Kết luận vùng tối ưu tự động cho S1 / S2 -->
-    <div v-if="isSweep && sweepSummaryText" class="noc-panel">
-      <div class="noc-toolbar">
-        <h2>Thống kê vùng tối ưu (S1 &amp; S2)</h2>
-        <span class="noc-quiet">Tự động tổng hợp sau khi đo</span>
+    <!-- ==================== PHẦN 2 ==================== -->
+    <div v-if="activePart===2">
+      <!-- GĐ1 Baseline -->
+      <div class="noc-panel">
+        <div class="noc-toolbar">
+          <h2>Giai đoạn 1 · Baseline (H = 0, TTT = 0, 200 seed)</h2>
+          <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('run_part2_baseline')">▶ Chạy Baseline (H=0, TTT=0)</button>
+        </div>
+        <div v-if="part2BaselineK2Rows.length" class="noc-scroll">
+          <table class="noc-results-table">
+            <thead>
+              <tr><th>Thuật toán</th><th>RLF xấu nhất (%)</th><th>Ping-pong K2 (/phút)</th><th>Tổng HO K2 (/phút)</th><th>Gap max K2 (ms)</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in part2BaselineK2Rows" :key="'p2b'+r.method">
+                <th scope="row">{{ methodName(r.method) }}</th>
+                <td>{{ fmtCI(r.rlfWorst) }}</td>
+                <td>{{ fmtCI(r.pingPongPerMin) }}</td>
+                <td>{{ fmtCI(r.handoversPerMin) }}</td>
+                <td>{{ fmtCI(r.maxGapMs) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <p class="noc-note" style="margin:0">{{ sweepSummaryText }}</p>
+
+      <!-- GĐ2 Quét H (Chỉ vẽ 2 hình: H3 & H1) -->
+      <div class="noc-panel">
+        <div class="noc-toolbar">
+          <h2>Giai đoạn 2 · Quét riêng H (TTT = 0; H = 0..6 dB, 200 seed)</h2>
+          <div class="noc-actions">
+            <label style="font-size:12px">Ngưỡng lỗi RLF (%): <input v-model.number="threshRlf" type="number" min="0" max="100" step="1" class="noc-input-sm" /></label>
+            <label style="font-size:12px">Ngưỡng Ping-pong (/phút): <input v-model.number="threshPingPong" type="number" min="0" max="100" step="0.5" class="noc-input-sm" /></label>
+            <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('run_sweep_h')">▶ Quét H (TTT = 0)</button>
+          </div>
+        </div>
+
+        <div v-if="hasSweepH" class="noc-study-grid">
+          <div v-for="cfg in hChartsConfig" :key="cfg.id" class="noc-panel">
+            <h3>{{ cfg.title }}</h3>
+            <svg viewBox="0 0 560 255" class="noc-svg-box">
+              <g v-for="t in makeTicks(cfg.minY, cfg.maxY, 4, 198, 24, cfg.unit)" :key="cfg.id+'y'+t.val">
+                <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+                <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+              </g>
+              <g v-for="h in [0,1,2,3,4,5,6]" :key="cfg.id+'x'+h">
+                <line :x1="66 + (h/6)*458" y1="24" :x2="66 + (h/6)*458" y2="198" stroke="#18263a" />
+                <text :x="66 + (h/6)*458" y="216" text-anchor="middle" fill="#cfe0f5" font-size="10">{{ h }} dB</text>
+              </g>
+              <line x1="56" y1="24" x2="56" y2="198" stroke="#3b5370" />
+              <line x1="56" y1="198" x2="536" y2="198" stroke="#3b5370" />
+              <line v-if="cfg.thresh !== null" x1="56" :y1="yOfRange(cfg.thresh, cfg.minY, cfg.maxY, 198, 24)" x2="536" :y2="yOfRange(cfg.thresh, cfg.minY, cfg.maxY, 198, 24)" stroke="#ff7b72" stroke-dasharray="5 3" stroke-width="1.5" />
+              <g v-for="s in sweepHLineSeries(cfg.key, cfg.minY, cfg.maxY)" :key="cfg.id+s.method">
+                <polyline :points="s.points" fill="none" :stroke="s.color" stroke-width="2.2" />
+                <circle v-for="p in s.pts" :key="cfg.id+'p'+s.method+p.xVal" :cx="p.x" :cy="p.y" r="3.6" :fill="s.color">
+                  <title>{{ methodName(s.method) }} H={{ p.xVal }}dB: {{ p.val }}</title>
+                </circle>
+              </g>
+              <text x="14" y="112" text-anchor="middle" transform="rotate(-90 14 112)" fill="#a6b7ce" font-size="11">{{ cfg.yLabel }}</text>
+              <text x="296" y="240" text-anchor="middle" fill="#a6b7ce" font-size="11">Hysteresis H (dB)</text>
+            </svg>
+          </div>
+        </div>
+        <p v-if="hasSweepH" class="noc-note" style="margin-top:8px">{{ hRangeSummary }}</p>
+      </div>
+
+      <!-- GĐ3 Quét TTT (Chỉ vẽ 2 hình: T3 & T1) -->
+      <div class="noc-panel">
+        <div class="noc-toolbar">
+          <h2>Giai đoạn 3 · Quét riêng TTT (H = 0; TTT = 0..500 ms, 200 seed)</h2>
+          <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('run_sweep_ttt')">▶ Quét TTT (H = 0)</button>
+        </div>
+
+        <div v-if="hasSweepTTT" class="noc-study-grid">
+          <div v-for="cfg in tttChartsConfig" :key="cfg.id" class="noc-panel">
+            <h3>{{ cfg.title }}</h3>
+            <svg viewBox="0 0 560 255" class="noc-svg-box">
+              <g v-for="t in makeTicks(cfg.minY, cfg.maxY, 4, 198, 24, cfg.unit)" :key="cfg.id+'y'+t.val">
+                <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+                <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+              </g>
+              <g v-for="tv in [0,100,200,300,400,500]" :key="cfg.id+'x'+tv">
+                <line :x1="66 + (tv/500)*458" y1="24" :x2="66 + (tv/500)*458" y2="198" stroke="#18263a" />
+                <text :x="66 + (tv/500)*458" y="216" text-anchor="middle" fill="#cfe0f5" font-size="10">{{ tv }}</text>
+              </g>
+              <line x1="56" y1="24" x2="56" y2="198" stroke="#3b5370" />
+              <line x1="56" y1="198" x2="536" y2="198" stroke="#3b5370" />
+              <line v-if="cfg.thresh !== null" x1="56" :y1="yOfRange(cfg.thresh, cfg.minY, cfg.maxY, 198, 24)" x2="536" :y2="yOfRange(cfg.thresh, cfg.minY, cfg.maxY, 198, 24)" stroke="#ff7b72" stroke-dasharray="5 3" stroke-width="1.5" />
+              <g v-for="s in sweepTTTLineSeries(cfg.key, cfg.minY, cfg.maxY)" :key="cfg.id+s.method">
+                <polyline :points="s.points" fill="none" :stroke="s.color" stroke-width="2.2" />
+                <circle v-for="p in s.pts" :key="cfg.id+'p'+s.method+p.xVal" :cx="p.x" :cy="p.y" r="3.6" :fill="s.color">
+                  <title>{{ methodName(s.method) }} TTT={{ p.xVal }}ms: {{ p.val }}</title>
+                </circle>
+              </g>
+              <text x="14" y="112" text-anchor="middle" transform="rotate(-90 14 112)" fill="#a6b7ce" font-size="11">{{ cfg.yLabel }}</text>
+              <text x="296" y="240" text-anchor="middle" fill="#a6b7ce" font-size="11">Time-To-Trigger TTT (ms)</text>
+            </svg>
+          </div>
+        </div>
+        <p v-if="hasSweepTTT" class="noc-note" style="margin-top:8px">{{ tttRangeSummary }}</p>
+      </div>
+
+      <!-- GĐ4 Heatmap H x TTT (Chỉ vẽ 2 hình chính thức: Heatmap vùng an toàn & Cột diện tích vùng an toàn) -->
+      <div class="noc-panel">
+        <div class="noc-toolbar">
+          <h2>Giai đoạn 4 · Lưới H × TTT &amp; Vùng an toàn (200 seed / ô)</h2>
+          <div class="noc-actions">
+            <label style="font-size:12px">H từ <input v-model.number="hmHMin" type="number" min="0" max="6" class="noc-input-sm" /></label>
+            <label style="font-size:12px">đến <input v-model.number="hmHMax" type="number" min="0" max="6" class="noc-input-sm" /></label>
+            <label style="font-size:12px">TTT từ <input v-model.number="hmTMin" type="number" min="0" max="500" step="100" class="noc-input-sm" /></label>
+            <label style="font-size:12px">đến <input v-model.number="hmTMax" type="number" min="0" max="500" step="100" class="noc-input-sm" /></label>
+            <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('run_heatmap', { opts: { hMin: hmHMin, hMax: hmHMax, tttMin: hmTMin, tttMax: hmTMax } })">
+              ▶ Chạy Heatmap (H × TTT)
+            </button>
+          </div>
+        </div>
+
+        <div v-if="hasHeatmap">
+          <!-- Điều chỉnh ngưỡng vùng an toàn trực tiếp trên Heatmap -->
+          <div class="noc-study-toolbar" style="margin:8px 0 10px;padding:8px 10px;background:#0f1926;border:1px solid #22344d;border-radius:6px">
+            <div class="noc-actions">
+              <strong style="font-size:12px;color:#cfe0f5">Điều chỉnh ngưỡng vùng an toàn:</strong>
+              <label style="font-size:12px">Ngưỡng Ping-pong (/phút): <input v-model.number="threshPingPong" type="number" min="0" max="100" step="0.5" class="noc-input-sm" /></label>
+              <label style="font-size:12px">Ngưỡng lỗi RLF (%): <input v-model.number="threshRlf" type="number" min="0" max="100" step="1" class="noc-input-sm" /></label>
+            </div>
+            <div class="noc-actions">
+              <button type="button" class="noc-btn" @click="threshPingPong=3; threshRlf=20">Mặc định (3 / 20%)</button>
+              <button type="button" class="noc-btn" @click="threshPingPong=2; threshRlf=10">Chặt (2 / 10%)</button>
+              <button type="button" class="noc-btn" @click="threshPingPong=1; threshRlf=0">Rất chặt (1 / 0%)</button>
+            </div>
+          </div>
+
+          <!-- Hình 9: Heatmap vùng an toàn (3 thuật toán cạnh nhau) -->
+          <h3 style="margin:10px 0 4px">Heatmap Vùng an toàn (Cột ngang X: TTT [ms] · Hàng dọc Y: H [dB])</h3>
+          <p class="noc-quiet" style="margin:0 0 8px">
+            <strong style="color:#68c9a6">Ô Xanh (OK):</strong> đạt cả 2 ngưỡng (Ping-pong ≤ {{ threshPingPong }}/phút và RLF ≤ {{ threshRlf }}%) ·
+            <strong style="color:#ff7b72">Ô Đỏ (X):</strong> vượt ngưỡng ·
+            <strong style="color:#fff">★:</strong> Điểm khuyến nghị ở giữa vùng xanh.
+          </p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">
+            <div v-for="m in ['rssi','saw','topsis']" :key="'hmsafe'+m" class="noc-panel">
+              <div class="noc-toolbar" style="margin-bottom:6px">
+                <strong>{{ methodName(m) }}</strong>
+                <span class="noc-quiet">★ ({{ recommendedConfigs[m].h }} dB, {{ recommendedConfigs[m].ttt }} ms)</span>
+              </div>
+              <div class="noc-scroll">
+                <table class="noc-hm-table">
+                  <thead>
+                    <tr><th>H \ TTT</th><th v-for="t in hmTVals" :key="'ht'+t">{{ t }}ms</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="h in hmHVals" :key="'hh'+h">
+                      <th>{{ h }} dB</th>
+                      <td v-for="t in hmTVals" :key="'hc'+h+'_'+t"
+                          :style="{background: hmSafeCell(m, h, t).bg, outline: hmSafeCell(m, h, t).isStar ? '2px solid #fff' : 'none'}">
+                        {{ hmSafeCell(m, h, t).isStar ? '★' : hmSafeCell(m, h, t).text }}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hình 10: Cột diện tích vùng an toàn -->
+          <div class="noc-panel" style="margin-top:12px;max-width:600px">
+            <h3>Diện tích vùng an toàn (Số ô xanh đạt chuẩn mỗi thuật toán)</h3>
+            <svg viewBox="0 0 560 250" class="noc-svg-box">
+              <g v-for="t in makeTicks(0, Math.max(5, ...safeAreaBars.map(b=>b.count)), 4, 195, 24, ' ô')" :key="'say'+t.val">
+                <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+                <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+              </g>
+              <line x1="56" y1="24" x2="56" y2="195" stroke="#3b5370" />
+              <line x1="56" y1="195" x2="536" y2="195" stroke="#3b5370" />
+              <g v-for="b in safeAreaBars" :key="'sa'+b.method">
+                <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :fill="b.color" rx="4" />
+                <text :x="b.x+b.w/2" :y="b.y-6" text-anchor="middle" fill="#e5edf9" font-size="11">{{ b.count }} ô</text>
+                <text :x="b.x+b.w/2" y="214" text-anchor="middle" fill="#cfe0f5" font-size="11">{{ methodName(b.method) }}</text>
+              </g>
+              <text x="14" y="110" text-anchor="middle" transform="rotate(-90 14 110)" fill="#a6b7ce" font-size="11">Số ô xanh (ô)</text>
+              <text x="296" y="238" text-anchor="middle" fill="#a6b7ce" font-size="11">Thuật toán</text>
+            </svg>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Bảng tổng hợp -->
-    <div class="noc-panel">
-      <div class="noc-toolbar">
-        <h2>Bảng tổng hợp kết quả · {{ activeScenario }}</h2>
-        <span class="noc-quiet">Trung bình theo tổ hợp</span>
+    <!-- ==================== PHẦN 3 ==================== -->
+    <div v-if="activePart===3">
+      <div class="noc-panel">
+        <div class="noc-toolbar">
+          <h2>Phần 3 · Chạy lại đối chứng với điểm khuyến nghị (H*, TTT*) của từng thuật toán</h2>
+          <button type="button" class="noc-btn noc-btn-primary" :disabled="isRunning" @click="sendCmd('run_part3', { configs: recommendedConfigs })">
+            ▶ Chạy lại Phần 3 (200 seed)
+          </button>
+        </div>
+        <div class="noc-study-toolbar" style="margin-bottom:0">
+          <span v-for="m in ['rssi','saw','topsis']" :key="'rec'+m" style="font-size:13px">
+            <strong>{{ methodName(m) }}:</strong> H = {{ recommendedConfigs[m].h }} dB, TTT = {{ recommendedConfigs[m].ttt }} ms
+          </span>
+        </div>
       </div>
-      <p v-if="!summaryRows.length" class="noc-empty">Chưa có dữ liệu tổng hợp.</p>
-      <div v-else class="noc-scroll">
-        <table class="noc-results-table">
-          <thead>
-            <tr>
-              <th scope="col">Phương pháp</th>
-              <th scope="col">Tốc độ</th>
-              <th scope="col">H / TTT</th>
-              <th scope="col">Số lượt</th>
-              <th scope="col">Handover / lượt</th>
-              <th scope="col">Ping-pong / lượt</th>
-              <th scope="col">Mất telemetry (%)</th>
-              <th scope="col">RLF (%)</th>
-              <th scope="col">Gap tối đa (ms)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in summaryRows" :key="row.key">
-              <th scope="row">{{ methodName(row.method) }}</th>
-              <td>{{ row.speed }} m/s</td>
-              <td>{{ (row.filterOn || row.hysteresis > 0 || row.tttMs > 0) ? (row.hysteresis + ' dB / ' + row.tttMs + ' ms') : 'Tắt (0 / 0)' }}</td>
-              <td>{{ row.count }}</td>
-              <td>{{ formatVal(row.avgHandovers, 2) }}</td>
-              <td>{{ formatVal(row.avgPingPong, 2) }}</td>
-              <td>{{ formatVal(row.avgPlrPct, 2) }}%</td>
-              <td>{{ formatVal(row.avgRlfPct ?? 0, 1) }}%</td>
-              <td>{{ formatVal(row.avgMaxGapMs, 1) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
 
-    <!-- Bảng chi tiết từng lượt -->
-    <div class="noc-panel">
-      <div class="noc-toolbar">
-        <h2>Chi tiết từng lượt đo ({{ isSweep ? 'seed 1, 2, 3' : 'seed 11, 22, 33' }})</h2>
-        <span class="noc-quiet">{{ currentRuns.length }} lượt</span>
+      <div class="noc-panel" v-if="part3K1Rows.length">
+        <h3>Bảng so sánh cuối cùng tại điểm khuyến nghị · K1 (Mean ± CI95%)</h3>
+        <div class="noc-scroll">
+          <table class="noc-results-table">
+            <thead>
+              <tr>
+                <th>Thuật toán</th><th>Tốc độ</th><th>Lỗi mất kết nối (%)</th><th>Thời gian HO (ms)</th>
+                <th>Vị trí x (m)</th><th>Thông lượng (kbps)</th><th>Mất gói (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in part3K1Rows" :key="'p3k1_'+r.method+'_'+r.speed">
+                <th scope="row">{{ methodName(r.method) }}</th>
+                <td>{{ r.speed }} m/s</td>
+                <td>{{ fmtCI(r.rlfPct) }}</td>
+                <td>{{ fmtCI(r.hoDelayMs) }}</td>
+                <td>{{ fmtCI(r.hoX) }}</td>
+                <td>{{ fmtCI(r.throughputKbps) }}</td>
+                <td>{{ fmtCI(r.plrPct) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <p v-if="!currentRuns.length" class="noc-empty">Chưa có lượt đo nào.</p>
-      <div v-else class="noc-scroll">
-        <table class="noc-results-table">
-          <thead>
-            <tr>
-              <th scope="col">Mã lượt</th>
-              <th scope="col">Thuật toán</th>
-              <th scope="col">Tốc độ</th>
-              <th scope="col">Lọc H/TTT</th>
-              <th scope="col">Seed</th>
-              <th scope="col">Chuỗi gateway</th>
-              <th scope="col">Handover</th>
-              <th scope="col">Ping-pong</th>
-              <th scope="col">Mất (%)</th>
-              <th scope="col">Gap max (ms)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in currentRuns" :key="r.runId">
-              <th scope="row">{{ r.runId }}</th>
-              <td>{{ methodName(r.method) }}</td>
-              <td>{{ r.speed }} m/s</td>
-              <td>{{ (r.filterOn || r.hysteresis > 0 || r.tttMs > 0) ? (r.hysteresis + ' dB / ' + r.tttMs + ' ms') : 'Tắt' }}</td>
-              <td>{{ r.seed }}</td>
-              <td>{{ r.routeChain }}</td>
-              <td>{{ r.handovers }}</td>
-              <td>{{ r.pingPong }}</td>
-              <td>{{ formatVal(r.plrPct, 2) }}%</td>
-              <td>{{ r.maxGapMs }}</td>
-            </tr>
-          </tbody>
-        </table>
+
+      <div class="noc-panel" v-if="part3K2Rows.length">
+        <h3>Bảng so sánh cuối cùng tại điểm khuyến nghị · K2 (2 m/s, biên độ ±5 m, Mean ± CI95%)</h3>
+        <div class="noc-scroll">
+          <table class="noc-results-table">
+            <thead>
+              <tr>
+                <th>Thuật toán</th><th>Ping-pong (lần/phút)</th><th>Tổng HO (lần/phút)</th>
+                <th>Gap lớn nhất (ms)</th><th>Số gap &gt; 500 ms</th><th>Gián đoạn (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in part3K2Rows" :key="'p3k2_'+r.method">
+                <th scope="row">{{ methodName(r.method) }}</th>
+                <td>{{ fmtCI(r.pingPongPerMin) }}</td>
+                <td>{{ fmtCI(r.handoversPerMin) }}</td>
+                <td>{{ fmtCI(r.maxGapMs) }}</td>
+                <td>{{ fmtCI(r.gapsOver500ms) }}</td>
+                <td>{{ fmtCI(r.outagePct) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2 biểu đồ cột Phần 3: Độ an toàn & Độ trễ -->
+      <div class="noc-study-grid" v-if="part3K1Rows.length && part3K2Rows.length">
+        <!-- Hình 1: Độ an toàn -->
+        <div class="noc-panel">
+          <h3>Phần 3 · Hình 1: Độ an toàn tại điểm khuyến nghị (CI 95% nét đứt)</h3>
+          <svg viewBox="0 0 560 270" class="noc-svg-box">
+            <g v-for="t in part3SafetyChart.yTicks" :key="'p3sy'+t.val">
+              <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+              <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+            </g>
+            <line x1="56" y1="24" x2="56" y2="202" stroke="#3b5370" />
+            <line x1="56" y1="202" x2="536" y2="202" stroke="#3b5370" />
+            <g v-for="b in part3SafetyChart.bars" :key="'p3s_'+b.id">
+              <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :fill="b.color" rx="3" />
+              <line :x1="b.x+b.w/2" :y1="b.errTop" :x2="b.x+b.w/2" :y2="b.errBot" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2" />
+              <line :x1="b.x+b.w/2-5" :y1="b.errTop" :x2="b.x+b.w/2+5" :y2="b.errTop" stroke="#fff" stroke-width="1.4" />
+              <line :x1="b.x+b.w/2-5" :y1="b.errBot" :x2="b.x+b.w/2+5" :y2="b.errBot" stroke="#fff" stroke-width="1.4" />
+              <text :x="b.x+b.w/2" :y="Math.min(b.y, b.errTop)-5" text-anchor="middle" fill="#e5edf9" font-size="10">{{ b.valText }}</text>
+              <text :x="b.x+b.w/2" y="216" text-anchor="middle" :fill="b.color" font-size="9">{{ b.cfgLabel }}</text>
+              <text v-if="b.groupLabel" :x="b.groupX" y="236" text-anchor="middle" fill="#cfe0f5" font-size="11" font-weight="600">{{ b.groupLabel }}</text>
+            </g>
+            <text x="14" y="114" text-anchor="middle" transform="rotate(-90 14 114)" fill="#a6b7ce" font-size="11">Tỉ lệ (%) / Lần/phút</text>
+            <text x="296" y="256" text-anchor="middle" fill="#a6b7ce" font-size="11">Chỉ số lỗi an toàn (Điểm khuyến nghị H, TTT)</text>
+          </svg>
+        </div>
+
+        <!-- Hình 2: Độ trễ -->
+        <div class="noc-panel">
+          <h3>Phần 3 · Hình 2: Độ trễ tại điểm khuyến nghị (Vạch Timeout proxy 500 ms)</h3>
+          <svg viewBox="0 0 560 270" class="noc-svg-box">
+            <g v-for="t in part3LatencyChart.yTicks" :key="'p3ly'+t.val">
+              <line x1="56" :y1="t.y" x2="536" :y2="t.y" stroke="#1f3047" stroke-dasharray="3 3" />
+              <text x="50" :y="t.y+4" text-anchor="end" fill="#9fb2cb" font-size="10">{{ t.label }}</text>
+            </g>
+            <line x1="56" y1="24" x2="56" y2="202" stroke="#3b5370" />
+            <line x1="56" y1="202" x2="536" y2="202" stroke="#3b5370" />
+            <line x1="56" :y1="part3LatencyChart.timeoutY" x2="536" :y2="part3LatencyChart.timeoutY" stroke="#ff7b72" stroke-dasharray="5 3" stroke-width="1.6" />
+            <text x="64" :y="part3LatencyChart.timeoutY - 5" fill="#ff7b72" font-size="10">Timeout proxy = 500 ms</text>
+            <g v-for="b in part3LatencyChart.bars" :key="'p3l_'+b.id">
+              <rect :x="b.x" :y="b.y" :width="b.w" :height="b.h" :fill="b.color" rx="3" />
+              <line :x1="b.x+b.w/2" :y1="b.errTop" :x2="b.x+b.w/2" :y2="b.errBot" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2" />
+              <line :x1="b.x+b.w/2-5" :y1="b.errTop" :x2="b.x+b.w/2+5" :y2="b.errTop" stroke="#fff" stroke-width="1.4" />
+              <line :x1="b.x+b.w/2-5" :y1="b.errBot" :x2="b.x+b.w/2+5" :y2="b.errBot" stroke="#fff" stroke-width="1.4" />
+              <text :x="b.x+b.w/2" :y="Math.min(b.y, b.errTop)-5" text-anchor="middle" fill="#e5edf9" font-size="10">{{ b.valText }}</text>
+              <text :x="b.x+b.w/2" y="216" text-anchor="middle" :fill="b.color" font-size="9">{{ b.cfgLabel }}</text>
+              <text v-if="b.groupLabel" :x="b.groupX" y="236" text-anchor="middle" fill="#cfe0f5" font-size="11" font-weight="600">{{ b.groupLabel }}</text>
+            </g>
+            <text x="14" y="114" text-anchor="middle" transform="rotate(-90 14 114)" fill="#a6b7ce" font-size="11">Thời gian (ms)</text>
+            <text x="296" y="256" text-anchor="middle" fill="#a6b7ce" font-size="11">Chỉ số độ trễ (Điểm khuyến nghị H, TTT)</text>
+          </svg>
+        </div>
       </div>
     </div>
   </section>
@@ -276,87 +558,25 @@
 export default {
   data() {
     return {
-      activeScenario: 'K1',
-      runMode: 'sitl',
-      s2Speed: 5,
-      metric: 'avgPlrPct',
-      metricChoices: [
-        { id: 'avgPlrPct', label: 'Tỷ lệ mất telemetry (%)', digits: 2 },
-        { id: 'avgPingPong', label: 'Ping-pong / lượt', digits: 2 },
-        { id: 'avgRlfPct', label: 'Tỷ lệ RLF (%)', digits: 1 },
-        { id: 'avgHandovers', label: 'Handover xác nhận / lượt', digits: 2 },
-        { id: 'avgMaxGapMs', label: 'Gap tối đa (ms)', digits: 1 }
-      ]
+      activePart: 1,
+      threshRlf: 20,
+      threshPingPong: 3,
+      hmHMin: 0,
+      hmHMax: 6,
+      hmTMin: 0,
+      hmTMax: 500
     };
-  },
-  watch: {
-    activeScenario(next) {
-      if (next === 'K1') this.metric = 'avgPlrPct';
-      else if (next === 'K2' || next === 'S1') this.metric = 'avgPingPong';
-      else if (next === 'S2') this.metric = 'avgRlfPct';
-      else this.metric = 'avgHandovers';
-    }
   },
   computed: {
     state() { return this.msg?.payload || {}; },
     isRunning() { return this.state.status === 'running'; },
-    isSweep() { return this.activeScenario === 'S1' || this.activeScenario === 'S2'; },
-    scenarioInfo() {
-      return this.state.scenarios?.[this.activeScenario] || {
-        description: 'Chọn kịch bản K1–K3 hoặc S1–S2 để chạy đo tự động.'
-      };
+    recordingList() {
+      const r = this.state.recordings || {};
+      return ['K1_2ms', 'K1_5ms', 'K1_10ms', 'K2_2ms'].map(k => r[k] || { key: k, scenario: k.slice(0, 2), speed: k.includes('10') ? 10 : k.includes('5') ? 5 : 2, title: k, exists: false });
     },
-    scenarioRunsCount() {
-      if (this.state.scenarios?.[this.activeScenario]?.totalRuns) {
-        return this.state.scenarios[this.activeScenario].totalRuns;
-      }
-      return { K1: 9, K2: 18, K3: 18, S1: 105, S2: 210 }[this.activeScenario] || 18;
-    },
-    sweepSummaryText() {
-      const s1 = this.state.summaries?.S1 || [];
-      const s2 = this.state.summaries?.S2 || [];
-      if (!s1.length && !s2.length) return '';
-      const s2Safe = new Set();
-      if (s2.length) {
-        const byPair = new Map();
-        for (const r of s2) {
-          const k = `${r.hysteresis}|${r.tttMs}`;
-          if (!byPair.has(k)) byPair.set(k, []);
-          byPair.get(k).push(r);
-        }
-        for (const [k, list] of byPair.entries()) {
-          if (list.every(x => (Number(x.avgRlfPct) || 0) === 0)) s2Safe.add(k);
-        }
-      }
-      if (s1.length && s2.length) {
-        const candidates = s1
-          .filter(r => s2Safe.has(`${r.hysteresis}|${r.tttMs}`))
-          .sort((a, b) => (a.avgPingPong - b.avgPingPong) || (a.hysteresis - b.hysteresis) || (a.tttMs - b.tttMs));
-        if (candidates.length) {
-          const best = candidates[0];
-          return `Vùng đạt chuẩn (RLF = 0% ở S2 tại 5 & 10 m/s): ${s2Safe.size} tổ hợp. Điểm tối ưu (Ping-pong thấp nhất ở S1): H = ${best.hysteresis} dB, TTT = ${best.tttMs} ms (Ping-pong TB = ${this.formatVal(best.avgPingPong, 2)}, Gap TB = ${this.formatVal(best.avgMaxGapMs, 1)} ms).`;
-        }
-        return `Đã đo S1 (${s1.length} tổ hợp) và S2 (${s2.length} tổ hợp), nhưng chưa có tổ hợp nào đạt RLF = 0% trên tất cả tốc độ.`;
-      }
-      if (s1.length) {
-        const best = [...s1].sort((a, b) => (a.avgPingPong - b.avgPingPong) || (a.hysteresis - b.hysteresis) || (a.tttMs - b.tttMs))[0];
-        return `S1: Ngưỡng nhỏ nhất triệt tiêu Ping-pong tốt nhất hiện tại là H = ${best.hysteresis} dB, TTT = ${best.tttMs} ms (Ping-pong TB = ${this.formatVal(best.avgPingPong, 2)}). Hãy chạy thêm S2 để kiểm tra giới hạn RLF.`;
-      }
-      return `S2: Có ${s2Safe.size} tổ hợp (H, TTT) đạt RLF = 0% ở cả 5 m/s và 10 m/s. Hãy chạy thêm S1 để chọn điểm có Ping-pong thấp nhất trong vùng này.`;
-    },
-    progressPct() {
-      if (Number.isFinite(this.state.percent) && this.state.total > 0) return this.state.percent;
-      return this.currentRuns.length ? 100 : 0;
-    },
+    progressPct() { return Number.isFinite(this.state.percent) ? this.state.percent : 0; },
     statusText() {
-      const map = {
-        idle: 'Sẵn sàng',
-        running: 'Đang đo tự động',
-        completed: 'Hoàn tất',
-        stopped: 'Đã dừng',
-        error: 'Lỗi: ' + (this.state.error || '')
-      };
-      return map[this.state.status] || 'Sẵn sàng';
+      return { idle: 'Sẵn sàng', running: 'Đang đo...', completed: 'Hoàn tất', stopped: 'Đã dừng', error: 'Lỗi: ' + (this.state.error || '') }[this.state.status] || 'Sẵn sàng';
     },
     statusClass() {
       if (this.state.status === 'running') return 'Stale';
@@ -364,135 +584,335 @@ export default {
       if (this.state.status === 'error') return 'Offline';
       return 'Unknown';
     },
-    currentRuns() {
-      return this.state.results?.[this.activeScenario] || [];
-    },
-    summaryRows() {
-      return this.state.summaries?.[this.activeScenario] || [];
-    },
-    activeMetric() {
-      return this.metricChoices.find(m => m.id === this.metric) || this.metricChoices[0];
-    },
-    sweepChartRows() {
-      if (!this.isSweep) return [];
-      const targetSpeed = this.activeScenario === 'S2' ? this.s2Speed : 2;
-      return this.summaryRows.filter(r => Number(r.speed) === targetSpeed);
-    },
-    optimalPairKey() {
-      const s1 = this.state.summaries?.S1 || [];
-      const s2 = this.state.summaries?.S2 || [];
-      const s2Safe = new Set();
-      if (s2.length) {
-        const byPair = new Map();
-        for (const r of s2) {
-          const k = `${r.hysteresis}|${r.tttMs}`;
-          if (!byPair.has(k)) byPair.set(k, []);
-          byPair.get(k).push(r);
-        }
-        for (const [k, list] of byPair.entries()) {
-          if (list.every(x => (Number(x.avgRlfPct) || 0) === 0)) s2Safe.add(k);
-        }
+    part1K1Rows() {
+      const k1 = this.state.part1?.k1 || {};
+      const out = [];
+      for (const m of ['rssi', 'saw', 'topsis']) {
+        for (const sp of [2, 5, 10]) if (k1[`${m}|${sp}`]) out.push({ ...k1[`${m}|${sp}`], speed: sp });
       }
-      if (s1.length && s2.length) {
-        const cands = s1.filter(r => s2Safe.has(`${r.hysteresis}|${r.tttMs}`))
-          .sort((a, b) => (a.avgPingPong - b.avgPingPong) || (a.hysteresis - b.hysteresis) || (a.tttMs - b.tttMs));
-        return cands.length ? `${cands[0].hysteresis}|${cands[0].tttMs}` : null;
-      }
-      if (s1.length) {
-        const best = [...s1].sort((a, b) => (a.avgPingPong - b.avgPingPong) || (a.hysteresis - b.hysteresis) || (a.tttMs - b.tttMs))[0];
-        return `${best.hysteresis}|${best.tttMs}`;
-      }
-      return null;
+      return out;
     },
-    sweepLineChart() {
-      const rows = this.sweepChartRows;
-      const hVals = [0, 1, 2, 3, 4, 5, 6];
-      const tttVals = [0, 100, 200, 400, 640];
-      const colors = ['#ff7b72', '#f2cc60', '#79c0ff', '#56d364', '#d2a8ff'];
-      const vals = rows.map(r => Number(r[this.metric]) || 0);
-      const maxVal = Math.max(1, ...vals);
-      const xOf = h => 54 + (h / 6) * 466;
-      const yOf = v => 225 - ((Number(v) || 0) / maxVal) * 198;
-      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => {
-        const v = maxVal * f;
-        return { val: v, y: yOf(v), label: this.formatVal(v, this.activeMetric.digits) };
+    part1K2Rows() {
+      const k2 = this.state.part1?.k2 || {};
+      return ['rssi', 'saw', 'topsis'].map(m => k2[m]).filter(Boolean);
+    },
+    k2AnySample() {
+      const k2 = this.state.part1?.k2 || {};
+      return k2.rssi?.sampleTrace || k2.saw?.sampleTrace || k2.topsis?.sampleTrace || [];
+    },
+    k2StackedBands() {
+      const k2 = this.state.part1?.k2 || {};
+      const specs = [
+        { method: 'rssi', yB: 122, yA: 148 },
+        { method: 'saw', yB: 164, yA: 190 },
+        { method: 'topsis', yB: 206, yA: 232 }
+      ];
+      return specs.map(sp => {
+        const trace = k2[sp.method]?.sampleTrace || [];
+        return {
+          ...sp,
+          yMid: (sp.yB + sp.yA) / 2 + 4,
+          color: this.methodColor(sp.method),
+          points: this.traceStepPoints(trace, sp.yA, sp.yB)
+        };
       });
-      const xTicks = hVals.map(h => ({ val: h, x: xOf(h) }));
-      const series = tttVals.map((ttt, idx) => {
-        const pts = hVals
-          .map(h => rows.find(r => Number(r.hysteresis) === h && Number(r.tttMs) === ttt))
-          .filter(Boolean)
-          .map(r => ({ h: Number(r.hysteresis), val: Number(r[this.metric]) || 0, x: xOf(Number(r.hysteresis)), y: yOf(r[this.metric]) }));
-        return { ttt, color: colors[idx], pts, points: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') };
-      }).filter(s => s.pts.length > 0);
-      return { yTicks, xTicks, series };
     },
-    sweepHeatmap() {
-      const rows = this.sweepChartRows;
-      const hVals = [0, 1, 2, 3, 4, 5, 6];
-      const tttVals = [0, 100, 200, 400, 640];
-      const vals = rows.map(r => Number(r[this.metric]) || 0);
-      const maxVal = Math.max(1e-6, ...vals);
-      const cell = (h, ttt) => {
-        const r = rows.find(x => Number(x.hysteresis) === h && Number(x.tttMs) === ttt);
-        if (!r) return { bg: '#131e2e', label: '—', isOpt: false };
-        const v = Number(r[this.metric]) || 0;
-        const ratio = Math.min(1, Math.max(0, v / maxVal));
-        const hue = Math.round((1 - ratio) * 145);
-        const bg = `hsla(${hue}, 62%, 34%, 0.85)`;
-        const isOpt = this.optimalPairKey === `${h}|${ttt}`;
-        return { bg, label: this.formatVal(v, this.activeMetric.digits), isOpt };
-      };
-      return { hVals, tttVals, cell };
-    }
-  },
-  methods: {
-    buildBarChart(key, digits = 2) {
-      const rows = this.summaryRows;
-      const maxVal = Math.max(1, ...rows.map(r => Number(r[key]) || 0));
-      const yOf = v => 205 - ((Number(v) || 0) / maxVal) * 175;
-      const yTicks = [0, 0.25, 0.5, 0.75, 1].map(f => {
-        const v = maxVal * f;
-        return { val: v, y: yOf(v), label: this.formatVal(v, digits) };
+    part2BaselineK2Rows() {
+      const b = this.state.part2?.baseline || {};
+      return ['rssi', 'saw', 'topsis'].map(m => {
+        if (!b.k2?.[m]) return null;
+        const rlfVals = [2, 5, 10].map(sp => b.k1?.[`${m}|${sp}`]?.rlfPct).filter(Boolean);
+        const rlfWorst = rlfVals.length ? rlfVals.reduce((a, c) => (c.mean > a.mean ? c : a)) : null;
+        return { ...b.k2[m], rlfWorst };
+      }).filter(Boolean);
+    },
+    part3K1Rows() {
+      const k1 = this.state.part3?.k1 || {};
+      const out = [];
+      for (const m of ['rssi', 'saw', 'topsis']) {
+        for (const sp of [2, 5, 10]) if (k1[`${m}|${sp}`]) out.push({ ...k1[`${m}|${sp}`], speed: sp });
+      }
+      return out;
+    },
+    part3K2Rows() {
+      const k2 = this.state.part3?.k2 || {};
+      return ['rssi', 'saw', 'topsis'].map(m => k2[m]).filter(Boolean);
+    },
+    part3SafetyChart() {
+      const k1 = this.state.part3?.k1 || {};
+      const k2 = this.state.part3?.k2 || {};
+      const cfgs = this.state.part3?.configs || this.recommendedConfigs;
+      const items = [];
+      ['rssi', 'saw', 'topsis'].forEach((m, mi) => {
+        const pp = k2[m]?.pingPongPerMin || { mean: 0, ci95: 0 };
+        const cfg = cfgs[m] || this.recommendedConfigs[m];
+        const cfgLabel = `${cfg.h},${cfg.ttt}`;
+        items.push({ gi: 0, mi, m, st: pp, valText: pp.mean.toFixed(2), cfgLabel, groupLabel: mi === 1 ? 'Ping-pong K2 (/phút)' : null });
+        const rlfVals = [2, 5, 10].map(sp => k1[`${m}|${sp}`]?.rlfPct).filter(Boolean);
+        const rlfWorst = rlfVals.length ? rlfVals.reduce((a, c) => (c.mean > a.mean ? c : a)) : { mean: 0, ci95: 0 };
+        items.push({ gi: 1, mi, m, st: rlfWorst, valText: `${rlfWorst.mean.toFixed(1)}%`, cfgLabel, groupLabel: mi === 1 ? 'Mất kết nối K1 (%)' : null });
       });
-      const n = Math.max(1, rows.length);
-      const slot = 468 / n;
-      const w = Math.min(54, Math.max(18, slot * 0.62));
-      const bars = rows.map((r, i) => {
-        const v = Number(r[key]) || 0;
-        const y = yOf(v);
-        const h = Math.max(2, 205 - y);
-        const x = 52 + i * slot + (slot - w) / 2;
-        const shortM = r.method === 'topsis' ? 'TOPSIS' : r.method.toUpperCase();
-        const sub = this.activeScenario === 'K2' ? (r.filterOn ? 'H/TTT ON' : 'H/TTT OFF') : (this.activeScenario === 'K3' ? `${r.speed} m/s` : '');
-        return { x, y, w, h, color: this.methodColor(r.method), valLabel: this.formatVal(v, digits), label1: shortM, label2: sub };
+      const maxVal = Math.max(10, ...items.map(it => (it.st.mean || 0) + (it.st.ci95 || 0))) * 1.18;
+      const yTicks = this.makeTicks(0, maxVal, 4, 202, 24, '');
+      const bars = items.map(it => {
+        const x = 90 + it.gi * 224 + it.mi * 58;
+        const y = this.yOfRange(it.st.mean, 0, maxVal, 202, 24);
+        return {
+          id: `${it.gi}_${it.m}`,
+          x, w: 42, y, h: Math.max(2, 202 - y),
+          color: this.methodColor(it.m),
+          valText: it.valText,
+          cfgLabel: it.cfgLabel,
+          errTop: this.yOfRange((it.st.mean || 0) + (it.st.ci95 || 0), 0, maxVal, 202, 24),
+          errBot: this.yOfRange(Math.max(0, (it.st.mean || 0) - (it.st.ci95 || 0)), 0, maxVal, 202, 24),
+          groupLabel: it.groupLabel,
+          groupX: 90 + it.gi * 224 + 79
+        };
       });
       return { yTicks, bars };
     },
-    sendCmd(action, target) {
-      this.send({ payload: { action, target, mode: this.runMode } });
+    part3LatencyChart() {
+      const k1 = this.state.part3?.k1 || {};
+      const k2 = this.state.part3?.k2 || {};
+      const cfgs = this.state.part3?.configs || this.recommendedConfigs;
+      const items = [];
+      ['rssi', 'saw', 'topsis'].forEach((m, mi) => {
+        const cfg = cfgs[m] || this.recommendedConfigs[m];
+        const cfgLabel = `${cfg.h},${cfg.ttt}`;
+        const hoVals = [2, 5, 10].map(sp => k1[`${m}|${sp}`]?.hoDelayMs).filter(Boolean);
+        const hoWorst = hoVals.length ? hoVals.reduce((a, c) => (c.mean > a.mean ? c : a)) : { mean: 0, ci95: 0 };
+        items.push({ gi: 0, mi, m, st: hoWorst, valText: `${Math.round(hoWorst.mean)}ms`, cfgLabel, groupLabel: mi === 1 ? 'Thời gian HO K1 (ms)' : null });
+        const gap = k2[m]?.maxGapMs || { mean: 0, ci95: 0 };
+        items.push({ gi: 1, mi, m, st: gap, valText: `${Math.round(gap.mean)}ms`, cfgLabel, groupLabel: mi === 1 ? 'Khoảng trống K2 (ms)' : null });
+      });
+      const maxVal = Math.max(560, ...items.map(it => (it.st.mean || 0) + (it.st.ci95 || 0))) * 1.12;
+      const yTicks = this.makeTicks(0, maxVal, 4, 202, 24, '');
+      const timeoutY = this.yOfRange(500, 0, maxVal, 202, 24);
+      const bars = items.map(it => {
+        const x = 90 + it.gi * 224 + it.mi * 58;
+        const y = this.yOfRange(it.st.mean, 0, maxVal, 202, 24);
+        return {
+          id: `${it.gi}_${it.m}`,
+          x, w: 42, y, h: Math.max(2, 202 - y),
+          color: this.methodColor(it.m),
+          valText: it.valText,
+          cfgLabel: it.cfgLabel,
+          errTop: this.yOfRange((it.st.mean || 0) + (it.st.ci95 || 0), 0, maxVal, 202, 24),
+          errBot: this.yOfRange(Math.max(0, (it.st.mean || 0) - (it.st.ci95 || 0)), 0, maxVal, 202, 24),
+          groupLabel: it.groupLabel,
+          groupX: 90 + it.gi * 224 + 79
+        };
+      });
+      return { yTicks, timeoutY, bars };
     },
-    methodName(id) {
-      return { rssi: 'RSSI', saw: 'SAW', topsis: 'TOPSIS (Euclidean)' }[id] || id;
+    s1Chart() { return this.groupedBars(this.part1K1Rows, 'rlfPct', 10); },
+    s3BoxPlots() {
+      const k1 = this.state.part1?.k1 || {};
+      return ['rssi', 'saw', 'topsis'].map((m, i) => {
+        const r = k1[`${m}|5`]?.hoX || { min: 30, q1: 30, median: 30, q3: 30, max: 30 };
+        const yOf = x => this.yOfRange(x, 15, 45, 202, 24);
+        return { method: m, color: this.methodColor(m), cx: 140 + i * 155, medVal: r.median.toFixed(1), yMin: yOf(r.min), yQ1: yOf(r.q1), yMed: yOf(r.median), yQ3: yOf(r.q3), yMax: yOf(r.max) };
+      });
     },
-    methodColor(id) {
-      return { rssi: '#68c9a6', saw: '#e6b878', topsis: '#679de4' }[id] || '#679de4';
+    s5Chart() { return this.singleMethodBars(this.part1K2Rows, 'pingPongPerMin'); },
+    hasSweepH() { return Object.keys(this.state.part2?.sweepH?.k2 || {}).length > 0; },
+    hasSweepTTT() { return Object.keys(this.state.part2?.sweepTTT?.k2 || {}).length > 0; },
+    hasHeatmap() { return Object.keys(this.state.part2?.heatmap?.cells || {}).length > 0; },
+    maxSweepHPP() {
+      const vals = Object.values(this.state.part2?.sweepH?.k2 || {}).map(r => r.pingPongPerMin?.mean || 0);
+      return Math.max(10, ...vals) * 1.1;
     },
-    formatGroupLabel(row) {
-      if (this.activeScenario === 'S1' || this.activeScenario === 'S2') {
-        const sp = this.activeScenario === 'S2' ? `${row.speed}m/s · ` : '';
-        return `${sp}H=${row.hysteresis}dB · TTT=${row.tttMs}ms`;
+    maxSweepTTTPP() {
+      const vals = Object.values(this.state.part2?.sweepTTT?.k2 || {}).map(r => r.pingPongPerMin?.mean || 0);
+      return Math.max(10, ...vals) * 1.1;
+    },
+    hChartsConfig() {
+      return [
+        { id: 'h3', title: `H3 · K2: Ping-pong (lần/phút) theo H → đọc H_min (ngưỡng ${this.threshPingPong})`, key: 'pp', minY: 0, maxY: this.maxSweepHPP, unit: '', thresh: this.threshPingPong, yLabel: 'Ping-pong (/phút)' },
+        { id: 'h1', title: `H1 · K1: Lỗi mất kết nối xấu nhất (%) theo H → đọc H_max (ngưỡng ${this.threshRlf}%)`, key: 'rlfWorst', minY: 0, maxY: 100, unit: '%', thresh: this.threshRlf, yLabel: 'RLF xấu nhất (%)' }
+      ];
+    },
+    tttChartsConfig() {
+      return [
+        { id: 't3', title: `T3 · K2: Ping-pong (lần/phút) theo TTT → đọc TTT_min (ngưỡng ${this.threshPingPong})`, key: 'pp', minY: 0, maxY: this.maxSweepTTTPP, unit: '', thresh: this.threshPingPong, yLabel: 'Ping-pong (/phút)' },
+        { id: 't1', title: `T1 · K1: Lỗi mất kết nối xấu nhất (%) theo TTT → đọc TTT_max (ngưỡng ${this.threshRlf}%)`, key: 'rlfWorst', minY: 0, maxY: 100, unit: '%', thresh: this.threshRlf, yLabel: 'RLF xấu nhất (%)' }
+      ];
+    },
+    hRangeSummary() {
+      const sH = this.state.part2?.sweepH || {};
+      return ['rssi', 'saw', 'topsis'].map(m => {
+        const safe = [0,1,2,3,4,5,6].filter(h => {
+          const pp = sH.k2?.[`${m}|${h}`]?.pingPongPerMin?.mean ?? 999;
+          const rlf = Math.max(...[2,5,10].map(sp => sH.k1?.[`${m}|${h}|${sp}`]?.rlfPct?.mean ?? 100));
+          return pp <= this.threshPingPong && rlf <= this.threshRlf;
+        });
+        return `${this.methodName(m)}: ${safe.length ? `H ∈ [${safe[0]}, ${safe[safe.length - 1]}] dB` : 'Chưa đạt đồng thời'}`;
+      }).join(' | ');
+    },
+    tttRangeSummary() {
+      const sT = this.state.part2?.sweepTTT || {};
+      return ['rssi', 'saw', 'topsis'].map(m => {
+        const safe = [0,100,200,300,400,500].filter(t => {
+          const pp = sT.k2?.[`${m}|${t}`]?.pingPongPerMin?.mean ?? 999;
+          const rlf = Math.max(...[2,5,10].map(sp => sT.k1?.[`${m}|${t}|${sp}`]?.rlfPct?.mean ?? 100));
+          return pp <= this.threshPingPong && rlf <= this.threshRlf;
+        });
+        return `${this.methodName(m)}: ${safe.length ? `TTT ∈ [${safe[0]}, ${safe[safe.length - 1]}] ms` : 'Chưa đạt đồng thời'}`;
+      }).join(' | ');
+    },
+    hmHVals() { return this.state.part2?.heatmap?.hVals || []; },
+    hmTVals() { return this.state.part2?.heatmap?.tttVals || []; },
+    recommendedConfigs() {
+      const cells = this.state.part2?.heatmap?.cells || {};
+      const out = {};
+      for (const m of ['rssi', 'saw', 'topsis']) {
+        const safe = Object.values(cells).filter(c => c.method === m && c.pingPongPerMin <= this.threshPingPong && c.worstRlfPct <= this.threshRlf);
+        if (safe.length) {
+          const avgH = safe.reduce((s, c) => s + c.h, 0) / safe.length;
+          const avgT = safe.reduce((s, c) => s + c.ttt, 0) / safe.length;
+          safe.sort((a, b) => (Math.abs(a.h - avgH) + Math.abs(a.ttt - avgT) / 100) - (Math.abs(b.h - avgH) + Math.abs(b.ttt - avgT) / 100));
+          out[m] = { h: safe[0].h, ttt: safe[0].ttt };
+        } else {
+          out[m] = { h: 2, ttt: 400 };
+        }
       }
-      const filterLabel = this.activeScenario === 'K2' ? (row.filterOn ? ' · Lọc Bật' : ' · Lọc Tắt') : '';
-      const speedLabel = this.activeScenario === 'K3' ? ` · ${row.speed}m/s` : '';
-      return `${this.methodName(row.method)}${speedLabel}${filterLabel}`;
+      return out;
     },
-    barWidth(val, rows, key = this.metric) {
-      const max = Math.max(0.001, ...rows.map(r => Number(r[key]) || 0));
-      return Math.min(100, Math.round(((Number(val) || 0) / max) * 100));
+    safeAreaBars() {
+      const cells = this.state.part2?.heatmap?.cells || {};
+      const counts = ['rssi', 'saw', 'topsis'].map(m => ({
+        method: m,
+        count: Object.values(cells).filter(c => c.method === m && c.pingPongPerMin <= this.threshPingPong && c.worstRlfPct <= this.threshRlf).length
+      }));
+      const maxC = Math.max(5, ...counts.map(c => c.count));
+      return counts.map((c, i) => {
+        const y = this.yOfRange(c.count, 0, maxC, 195, 24);
+        return { ...c, x: 105 + i * 145, y, w: 72, h: Math.max(2, 195 - y), color: this.methodColor(c.method) };
+      });
+    }
+  },
+  methods: {
+    sendCmd(action, extra = {}) { this.send({ payload: { action, ...extra } }); },
+    methodName(id) { return { rssi: 'RSSI', saw: 'SAW', topsis: 'TOPSIS' }[id] || id; },
+    methodColor(id) { return { rssi: '#68c9a6', saw: '#e6b878', topsis: '#679de4' }[id] || '#679de4'; },
+    fmtCI(st) { return (!st || !Number.isFinite(st.mean)) ? '—' : `${st.mean.toFixed(2)} ± ${st.ci95.toFixed(2)}`; },
+    yOfRange(v, minV, maxV, bottom, top) {
+      const span = Math.max(0.001, maxV - minV);
+      const clamped = Math.min(maxV, Math.max(minV, Number(v) || 0));
+      return bottom - ((clamped - minV) / span) * (bottom - top);
     },
-    formatVal(val, digits = 2) {
-      return Number.isFinite(Number(val)) ? Number(val).toFixed(digits) : 'N/A';
+    makeTicks(minV, maxV, steps, bottom, top, unit = '') {
+      const out = [];
+      for (let i = 0; i <= steps; i++) {
+        const val = minV + ((maxV - minV) * i) / steps;
+        const label = (Math.abs(maxV - minV) >= 10 ? Math.round(val) : val.toFixed(1)) + unit;
+        out.push({ val, y: this.yOfRange(val, minV, maxV, bottom, top), label });
+      }
+      return out;
+    },
+    traceSeries(trace, field, lo, hi, bottom, top) {
+      if (!trace || !trace.length) return '';
+      const maxT = Math.max(1, trace[trace.length - 1].tSec || 1);
+      return trace.map(pt => {
+        const x = 56 + ((pt.tSec || 0) / maxT) * 480;
+        const y = this.yOfRange(pt[field] ?? lo, lo, hi, bottom, top);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+    },
+    traceStepPoints(trace, yA, yB) {
+      if (!trace || !trace.length) return '';
+      const maxT = Math.max(1, trace[trace.length - 1].tSec || 1);
+      const pts = [];
+      let prevY = null;
+      for (const pt of trace) {
+        const x = 56 + ((pt.tSec || 0) / maxT) * 480;
+        const y = pt.serving === 'B' ? yB : yA;
+        if (prevY !== null && prevY !== y) {
+          pts.push(`${x.toFixed(1)},${prevY.toFixed(1)}`);
+        }
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+        prevY = y;
+      }
+      return pts.join(' ');
+    },
+    groupedBars(rows, field, minMax) {
+      const maxVal = Math.max(minMax, ...rows.map(r => (r[field]?.mean || 0) + (r[field]?.ci95 || 0))) * 1.15;
+      const yTicks = this.makeTicks(0, maxVal, 4, 202, 24, '');
+      const bars = [];
+      [2, 5, 10].forEach((sp, gi) => {
+        ['rssi', 'saw', 'topsis'].forEach((m, mi) => {
+          const r = rows.find(x => x.method === m && x.speed === sp);
+          if (!r) return;
+          const st = r[field] || { mean: 0, ci95: 0 };
+          const y = this.yOfRange(st.mean, 0, maxVal, 202, 24);
+          bars.push({
+            id: `${sp}_${m}`,
+            x: 74 + gi * 158 + mi * 38,
+            y, w: 30, h: Math.max(2, 202 - y),
+            color: this.methodColor(m),
+            val: st.mean.toFixed(1),
+            errTop: this.yOfRange(st.mean + st.ci95, 0, maxVal, 202, 24),
+            errBot: this.yOfRange(Math.max(0, st.mean - st.ci95), 0, maxVal, 202, 24),
+            groupLabel: mi === 1 ? `${sp} m/s` : null,
+            groupX: 74 + gi * 158 + 52
+          });
+        });
+      });
+      return { yTicks, bars };
+    },
+    singleMethodBars(rows, field) {
+      const maxVal = Math.max(5, ...rows.map(r => (r[field]?.mean || 0) + (r[field]?.ci95 || 0))) * 1.15;
+      const yTicks = this.makeTicks(0, maxVal, 4, 202, 24, '');
+      const bars = rows.map((r, i) => {
+        const st = r[field] || { mean: 0, ci95: 0 };
+        const y = this.yOfRange(st.mean, 0, maxVal, 202, 24);
+        return {
+          method: r.method,
+          x: 105 + i * 145,
+          y, w: 72, h: Math.max(2, 202 - y),
+          color: this.methodColor(r.method),
+          val: st.mean.toFixed(1),
+          errTop: this.yOfRange(st.mean + st.ci95, 0, maxVal, 202, 24),
+          errBot: this.yOfRange(Math.max(0, st.mean - st.ci95), 0, maxVal, 202, 24)
+        };
+      });
+      return { yTicks, bars };
+    },
+    sweepHLineSeries(metricKey, minY, maxY) {
+      const sH = this.state.part2?.sweepH || {};
+      return ['rssi', 'saw', 'topsis'].map(m => {
+        const pts = [0,1,2,3,4,5,6].map(h => {
+          let v = 0;
+          if (metricKey === 'rlfWorst') v = Math.max(...[2,5,10].map(sp => sH.k1?.[`${m}|${h}|${sp}`]?.rlfPct?.mean ?? 0));
+          else if (metricKey === 'pp') v = sH.k2?.[`${m}|${h}`]?.pingPongPerMin?.mean ?? 0;
+          return { xVal: h, val: v.toFixed(2), x: 66 + (h / 6) * 458, y: this.yOfRange(v, minY, maxY, 198, 24) };
+        });
+        return { method: m, color: this.methodColor(m), pts, points: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') };
+      });
+    },
+    sweepTTTLineSeries(metricKey, minY, maxY) {
+      const sT = this.state.part2?.sweepTTT || {};
+      return ['rssi', 'saw', 'topsis'].map(m => {
+        const pts = [0,100,200,300,400,500].map(t => {
+          let v = 0;
+          if (metricKey === 'rlfWorst') v = Math.max(...[2,5,10].map(sp => sT.k1?.[`${m}|${t}|${sp}`]?.rlfPct?.mean ?? 0));
+          else if (metricKey === 'pp') v = sT.k2?.[`${m}|${t}`]?.pingPongPerMin?.mean ?? 0;
+          return { xVal: t, val: v.toFixed(2), x: 66 + (t / 500) * 458, y: this.yOfRange(v, minY, maxY, 198, 24) };
+        });
+        return { method: m, color: this.methodColor(m), pts, points: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') };
+      });
+    },
+    hmSafeCell(m, h, t) {
+      const c = this.state.part2?.heatmap?.cells?.[`${m}|${h}|${t}`];
+      if (!c) return { bg: '#131e2e', text: '—', isStar: false };
+      const safe = c.pingPongPerMin <= this.threshPingPong && c.worstRlfPct <= this.threshRlf;
+      const rec = this.recommendedConfigs[m];
+      const isStar = safe && rec && rec.h === h && rec.ttt === t;
+      return {
+        bg: safe ? 'rgba(56, 175, 110, 0.78)' : 'rgba(195, 65, 65, 0.72)',
+        text: safe ? 'OK' : 'X',
+        isStar
+      };
     }
   }
 };

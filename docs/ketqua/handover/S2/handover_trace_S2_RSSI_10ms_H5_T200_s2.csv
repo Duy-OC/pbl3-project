@@ -1,2 +1,0 @@
-unix_ms,elapsed_ms,sysid,handover_id,event,from_gw,to_gw,reason,ack_ms
-1797606732451,3000,1,1,confirmed,A,B,metric_triggered,44

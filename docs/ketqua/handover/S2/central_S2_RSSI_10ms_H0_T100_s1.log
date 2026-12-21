@@ -1,4 +1,0 @@
-[Central] Run S2_RSSI_10ms_H0_T100_s1 started: mode=rssi, speed=10m/s, H=0, TTT=100ms, seed=1
-[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, rssi_margin=4.50dB, ack=30ms)
-[Central] Handover confirmed: SYSID=1 -> Gateway A (from B, rssi_margin=1.20dB, ack=33ms)
-[Central] Handover confirmed: SYSID=1 -> Gateway B (from A, rssi_margin=2.45dB, ack=32ms)

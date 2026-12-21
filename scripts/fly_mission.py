@@ -167,7 +167,7 @@ class CentralMavClient:
                 return
         raise RuntimeError("Chua nhan du HEARTBEAT / LOCAL_POSITION_NED / GLOBAL_POSITION_INT tu PX4 qua Central")
 
-    def build_mission_items(self, waypoints: list[list[float]], include_takeoff: bool = True) -> list[dict]:
+    def build_mission_items(self, waypoints: list[list[float]], include_takeoff: bool = True, speed: float | None = None) -> list[dict]:
         assert self.ned_pos is not None and self.global_pos is not None
         n_cur, e_cur, _ = self.ned_pos
         lat_cur, lon_cur, _ = self.global_pos
@@ -187,6 +187,19 @@ class CentralMavClient:
                 "x": int(round(lat_cur * 1e7)),
                 "y": int(round(lon_cur * 1e7)),
                 "z": float(waypoints[0][2]),
+            })
+        if speed is not None and speed > 0:
+            items.append({
+                "command": mavlink2.MAV_CMD_DO_CHANGE_SPEED,
+                "frame": mavlink2.MAV_FRAME_MISSION,
+                "autocontinue": 1,
+                "param1": 1.0,
+                "param2": float(speed),
+                "param3": -1.0,
+                "param4": 0.0,
+                "x": 0,
+                "y": 0,
+                "z": 0.0,
             })
         for wp in waypoints:
             n, e, d = world_to_ned(float(wp[0]), float(wp[1]), float(wp[2]), self.transform)
@@ -262,8 +275,13 @@ class CentralMavClient:
 
     def fly(self, waypoints: list[list[float]], speed: float, timeout_s: float):
         in_air = self.armed and self.landed_state != mavlink2.MAV_LANDED_STATE_ON_GROUND
-        items = self.build_mission_items(waypoints, include_takeoff=not in_air)
+        items = self.build_mission_items(waypoints, include_takeoff=not in_air, speed=speed)
         self.upload_mission(items)
+        if speed > 10.0:
+            self.send_msg(self.mav.param_set_encode(self.sysid, self.compid, b"MPC_XY_VEL_MAX", float(speed + 2.0), mavlink2.MAV_PARAM_TYPE_REAL32))
+            time.sleep(0.1)
+        self.send_msg(self.mav.param_set_encode(self.sysid, self.compid, b"MPC_XY_CRUISE", float(speed), mavlink2.MAV_PARAM_TYPE_REAL32))
+        time.sleep(0.2)
         self.send_command(mavlink2.MAV_CMD_DO_CHANGE_SPEED, 1, speed, -1, 0)
         if not self.armed:
             res = self.send_command(mavlink2.MAV_CMD_COMPONENT_ARM_DISARM, 1)
@@ -277,6 +295,7 @@ class CentralMavClient:
             start_res = self.send_command(mavlink2.MAV_CMD_MISSION_START, 0, len(items) - 1)
             if start_res not in (0, None):
                 raise RuntimeError(f"MISSION_START failed (result={start_res}): {self.last_status}")
+        self.send_command(mavlink2.MAV_CMD_DO_CHANGE_SPEED, 1, speed, -1, 0)
 
         self.reached_seq = -1
         self.rx_packets = 0

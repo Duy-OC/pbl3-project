@@ -60,7 +60,7 @@ namespace Hysteresis
                 return false;
 
             const auto stamp = reference->report.unixTimeMs;
-            if (state.epoch != reference->report.sourceEpoch || state.sequence + 1 != reference->sequence ||
+            if (state.epoch != reference->report.sourceEpoch ||
                 state.current != current || stamp < state.lastSample ||
                 stamp - state.lastSample > static_cast<std::uint64_t>(config_.freshnessMs))
             {

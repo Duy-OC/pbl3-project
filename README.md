@@ -18,13 +18,9 @@ Chạy mô phỏng và các tiến trình theo phần bên dưới. Dashboard t�
 | Trang | Nội dung |
 | --- | --- |
 | Network Monitoring | Trạng thái phiên và thuật toán, bản đồ ENU, RSSI, RT, tải, RTT, probe loss, SAW, handover, ping-pong và ACK |
-| Algorithm Comparison | Benchmark MDP v3 so với RSSI + H/TTT, SAW + H/TTT và Reward tức thời. Các bản ghi nghiệm thu SITL có chế độ xem riêng. |
+| Algorithm Comparison | Đo & so sánh **RSSI · SAW · TOPSIS** (200 seed, quét H/TTT, Heatmap vùng an toàn và đối chứng tại điểm khuyến nghị `★`). |
 
-[Hướng dẫn Ubuntu và Windows](docs/DASHBOARD_USER_GUIDE.md) · [Kiến trúc](docs/DASHBOARD_ARCHITECTURE.md) · [Kiểm thử](docs/DASHBOARD_TEST_REPORT.md) · [Nghiệm thu và ảnh thực tế](docs/STAGE_06_REPORT.md)
-
-![Network Monitoring trong phiên PX4 SITL trên Firefox](docs/screenshots/network-monitoring.png)
-
-[Ảnh Algorithm Comparison trên Firefox](docs/screenshots/algorithm-comparison.png)
+Tài liệu liên quan: [Kế hoạch đo Handover](docs/ke-hoach-do-handover%20(2).md) · [Thuật toán Handover](docs/handover_algorithms.md) · [Công thức Handover](docs/handover_formulas.md) · [Thông số môi trường](docs/thong_so_moi_truong.md) · [Kết quả đo Handover](docs/ketqua/handover/README.md)
 
 ## Kiến trúc hệ thống
 
@@ -34,7 +30,7 @@ flowchart TD
     P <-->|"UDP 14560 tại A"| A["Gateway A"]
     P <-->|"UDP 14561 tại B"| B["Gateway B"]
     P <-->|"UDP 14562 tại C"| C["Gateway C"]
-    A <-->|"UDP 14700 tại central"| CT["Central · MDP v3"]
+    A <-->|"UDP 14700 tại central"| CT["Central · RSSI / SAW / TOPSIS"]
     B <-->|"UDP 14700 tại central"| CT
     C <-->|"UDP 14700 tại central"| CT
     CT <-->|"TCP 5760 tại central"| Q["QGroundControl / TCP client"]
@@ -228,26 +224,9 @@ Thử mất phủ bằng cách cho X500 đến gần tọa độ Gazebo `(X=0, Y
 Các bảng trạng thái cập nhật tại chỗ. Dùng `Ctrl+C` để dừng từng tiến trình. CSV từng lượt nằm trong `out/proxy_metrics/`, `out/gateway_metrics/` và `out/central_metrics/`. `bin/` và `out/` được tạo cục bộ. Node-RED là phần giám sát tùy chọn. Nếu cần xem ba vòng phủ trên bản đồ QGC, có thể dùng tile ảnh cục bộ. [Ba vòng phủ trên QGroundControl](docs/udp_proxy.md#xem-vùng-phủ-trên-qgroundcontrol)
 
 
-### . Handover MDP v3 và chạy đối chứng
+### 7. Chuyển vùng Handover (RSSI · SAW · TOPSIS)
 
-Các lệnh chạy chuẩn ở mục 1 và 2 đã bật MDP v3. `config/central.json` nạp policy v3 và `config/proxy.json` đặt `handover.mode="central"`.
-
-Central ghi `[MDP v3]`, `blk` và `reason=table` khi tra chính sách. `Handover confirmed` cho biết đã nhận ACK. CLI tái lập benchmark, cách chạy 10 vòng SITL và điều kiện đánh giá nằm trong [báo cáo MDP v3](docs/MDP_V3_REPORT.md).
-
-Để chạy đối chứng RSSI, sao chép `config/central.json` trong cùng thư mục, đặt `handover.mode="rssi"` và chạy Central với file đó. Proxy tiếp tục dùng `config/proxy.json`.
-
-### 8. Thử MDP v3 kèm tiêu chí phụ theo tải
-
-Dùng `config/central_mdp_v3_load.json` cho Central và `config/proxy.json` cho Proxy. Cấu hình chạy chuẩn `config/central.json` dùng MDP v3 theo bảng. Tải chỉ là tiêu chí phụ của cấu hình thử nghiệm và nằm ngoài state, Reward của MDP.
-
-| Khóa trong `handover.mdp` | Giá trị thử nghiệm mặc định | Tác dụng |
-| --- | ---: | --- |
-| `load_tiebreak_q_margin` | 0,02 | Chỉ so tải giữa các Gateway còn sống, còn phủ và có chênh Q trong biên. |
-| `load_tiebreak_min_load_gap` | 0,10 | Đích thay thế phải thấp hơn tải gốc ít nhất 10 điểm phần trăm `q/Q`. |
-| `load_tiebreak_may_leave_serving` | `false` | Nếu bảng chọn ở lại, tải giữ nguyên lựa chọn đó. |
-| `load_tiebreak_cooldown_ms` | 5000 | Sau khi chuyển, chờ 5 giây trước khi cho tải thay đổi hành động gốc. Miễn chờ nếu Gateway đang phục vụ mất phủ. |
-
-Central dùng báo cáo tải còn hạn cho cả đích gốc và đích thay thế. Log ghi `reason=load_tiebreak` khi chọn theo tải và `load_blocked=cooldown|stay|min_gap` khi điều kiện tương ứng chặn phân xử. Ba khóa phụ yêu cầu có biên Q. Để tái lập policy đã công bố, chạy `solve --epsilon .2` và thêm `--action-values` cho bảng thử tải. Trainer mặc định dùng `0,05`. [Kết quả so sánh và lệnh tái lập](docs/MDP_V3_LOAD_REPORT.md)
+Cấu hình mặc định tại `config/central.json` đặt `handover.mode = "rssi"` (có thể đổi sang `"saw"` hoặc `"topsis"`), và `config/proxy.json` đặt `handover.mode = "central"`. Chi tiết công thức và kế hoạch đo xem tại [thuật toán Handover](docs/handover_algorithms.md) và [kế hoạch đo Handover](docs/ke-hoach-do-handover%20(2).md).
 
 ## Cấu trúc thư mục
 

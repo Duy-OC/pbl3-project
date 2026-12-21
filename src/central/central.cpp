@@ -413,8 +413,8 @@ int main(int argc, char **argv)
                 std::cout << "[Central] Client #" << clientId << " acquired controller lock\n";
             }
             const auto now = Clock::now();
-            // MAVLink target_system is not universal across all messages; default to SYSID 1 when absent.
-            const std::uint8_t targetSysid = 1;
+            const int parsedTarget = getTargetSystem(msg);
+            const std::uint8_t targetSysid = parsedTarget > 0 ? static_cast<std::uint8_t>(parsedTarget) : 1;
             const auto routeGw = routes.resolveForCommand(targetSysid, now);
             if (!routeGw)
             {
@@ -528,8 +528,12 @@ int main(int argc, char **argv)
                         }
                         continue;
                     }
-                    if ((selector || topsis) && env.type == EnvelopeCodec::MessageType::HandoverAck &&
-                        !gateways.isRegisteredSender(env, sender, receivedAt)) continue;
+                    if (env.type != EnvelopeCodec::MessageType::GatewayRegister &&
+                        env.type != EnvelopeCodec::MessageType::GatewayHeartbeat &&
+                        !gateways.isRegisteredSender(env, sender, receivedAt))
+                    {
+                        continue;
+                    }
                     bool restarted = false;
                     if (!gateways.handleRegisterOrHeartbeat(env.gatewayId, sender, env.sessionId, now, restarted))
                     {

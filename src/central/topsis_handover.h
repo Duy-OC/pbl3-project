@@ -42,15 +42,17 @@ namespace Topsis
                                                                 const EnvelopeCodec::GatewayLoadPayload &gateway)
     {
         if (proxy.position != EnvelopeCodec::PositionStatus::Valid ||
-            !proxy.inRange.value_or(false) || !proxy.rssiDbm || !proxy.residenceSeconds ||
-            !std::isfinite(*proxy.rssiDbm) || !std::isfinite(*proxy.residenceSeconds) ||
-            *proxy.residenceSeconds < 0 || !gateway.commandCapacity ||
+            !proxy.inRange.value_or(false) || !proxy.rssiDbm ||
+            !std::isfinite(*proxy.rssiDbm) || !gateway.commandCapacity ||
             gateway.commandQueued > gateway.commandCapacity)
         {
             return std::nullopt;
         }
+        const double rtSec = (proxy.residenceSeconds && std::isfinite(*proxy.residenceSeconds) && *proxy.residenceSeconds >= 0)
+            ? static_cast<double>(*proxy.residenceSeconds)
+            : 10.0;
         const double signal = std::clamp((static_cast<double>(*proxy.rssiDbm) + 90.0) / 50.0, 0.0, 1.0);
-        const double time = std::clamp(static_cast<double>(*proxy.residenceSeconds) / 10.0, 0.0, 1.0);
+        const double time = std::clamp(rtSec / 10.0, 0.0, 1.0);
         const double load = 1.0 - static_cast<double>(gateway.commandQueued) / gateway.commandCapacity;
         return std::array<double, 3>{signal, time, load};
     }
@@ -187,7 +189,7 @@ namespace Topsis
                     link->report.sourceEpoch != reference->report.sourceEpoch ||
                     link->report.unixTimeMs != reference->report.unixTimeMs ||
                     link->activeGateway != current)
-                    return std::nullopt;
+                    continue;
                 const auto load = gateways.loadFor(id, now);
                 if (!load || load->unixTimeMs > wallMs ||
                     wallMs - load->unixTimeMs > static_cast<std::uint64_t>(config_.freshnessMs))

@@ -415,6 +415,25 @@ public:
         return result;
     }
 
+    void seedProxyEndpoint(int sysid, const sockaddr_in &sender, TimePoint now, bool forceRebind = false)
+    {
+        if (sysid <= 0)
+        {
+            return;
+        }
+        auto &uav = uavs_[sysid];
+        if (!uav.online || forceRebind)
+        {
+            if (!Network::sameAddress(uav.address, sender))
+            {
+                ++uav.generation;
+                uav.address = sender;
+            }
+            uav.online = true;
+            uav.lastSeen = now;
+        }
+    }
+
     bool acceptTelemetry(
         const mavlink_message_t &message,
         const sockaddr_in &sender,

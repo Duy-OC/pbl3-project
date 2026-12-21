@@ -36,15 +36,33 @@ try {
         func:`const observer = global.get('pbl3');
 if (!observer || !observer.experiment) return null;
 return {payload:observer.experiment.snapshot()};`},
-    {id:'pbl3-research-cmd',type:'function',z:tab,name:'Điều khiển đo tự động K1–K3',outputs:1,x:420,y:430,wires:[[widgets[1]]],
+    {id:'pbl3-research-cmd',type:'function',z:tab,name:'Điều khiển đo tự động & mô phỏng',outputs:1,x:420,y:430,wires:[[widgets[1]]],
         func:`const observer = global.get('pbl3');
 if (!observer || !observer.experiment) return null;
+const exp = observer.experiment;
 const cmd = msg.payload || {};
-if (cmd.action === 'start') return {payload:observer.experiment.start(cmd.target || 'K1', cmd.mode || 'sitl')};
-if (cmd.action === 'stop') return {payload:observer.experiment.stop()};
-if (cmd.action === 'clear') return {payload:observer.experiment.clear(cmd.target || 'ALL')};
-if (cmd.action === 'reload') { observer.experiment.loadSaved(); return {payload:observer.experiment.snapshot()}; }
-return {payload:observer.experiment.snapshot()};`},
+if (cmd.action === 'record_csv') return {payload:exp.recordCsv(cmd.key)};
+if (cmd.action === 'run_part1') return {payload:exp.runPart1(cmd.method || 'ALL')};
+if (cmd.action === 'run_part2_baseline') return {payload:exp.runPart2Baseline()};
+if (cmd.action === 'run_sweep_h') return {payload:exp.runSweepH()};
+if (cmd.action === 'run_sweep_ttt') return {payload:exp.runSweepTTT()};
+if (cmd.action === 'run_heatmap') return {payload:exp.runHeatmap(cmd.opts || {})};
+if (cmd.action === 'run_part3') return {payload:exp.runPart3(cmd.configs || {})};
+if (cmd.action === 'stop') return {payload:exp.stop()};
+if (cmd.action === 'clear_study') return {payload:exp.clearStudy()};
+if (cmd.action === 'reload') { exp.loadSaved(); return {payload:exp.snapshot()}; }
+return {payload:exp.snapshot()};`},
+    {id:'pbl3-csv-in',type:'http in',z:tab,name:'Tải CSV bay thật',url:'/px4-dashboard/recordings/:file',method:'get',upload:false,x:160,y:500,wires:[['pbl3-csv-read']]},
+    {id:'pbl3-csv-read',type:'function',z:tab,name:'Đọc file CSV recordings',outputs:1,x:410,y:500,wires:[['pbl3-csv-out']],
+        func:`const observer = global.get('pbl3');
+const file = msg.req && msg.req.params && msg.req.params.file;
+const csv = observer && observer.experiment ? observer.experiment.readRecordingCsv(file) : null;
+if (!csv) { msg.statusCode = 404; msg.payload = 'Not found'; return msg; }
+msg.statusCode = 200;
+msg.headers = {'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'inline; filename=\"'+file+'\"'};
+msg.payload = csv;
+return msg;`},
+    {id:'pbl3-csv-out',type:'http response',z:tab,name:'Trả CSV',statusCode:'',headers:{},x:640,y:500,wires:[]},
     {id:base,type:'ui-base',name:'PBL3 · Network Operations',path:'/px4-dashboard',includeClientData:false,
         acceptsClientConfig:[],showPathInSidebar:false,showPageTitle:false,navigationStyle:'fixed',titleBarStyle:'hidden',allowInstall:false},
     {id:theme,type:'ui-theme',name:'PBL3 NOC',colors:{surface:'#131e2e',primary:'#6ba5ff',bgPage:'#0b1320',
