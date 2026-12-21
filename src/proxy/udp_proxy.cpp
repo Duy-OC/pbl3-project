@@ -272,6 +272,9 @@ int main(int argc, char** argv) {
         auto nextLog = Clock::time_point::min();
         auto nextReport = Clock::time_point::min();
         auto nextMetrics = Clock::time_point::min();
+        auto nextRssiTick = Clock::time_point::min();
+        std::optional<WorldPosition> prevRssiWorld;
+        const auto metricsStep = std::chrono::milliseconds(settings.metricsIntervalMs);
         std::string previousStatus;
         auto previousMotion = PositionTracker::Motion::Stationary;
         bool previousTransform = settings.transform.valid();
@@ -393,6 +396,18 @@ int main(int argc, char** argv) {
 
             now = Clock::now();
             // Probe, RSSI & coverage-change notifications per gateway.
+            // Sample correlated shadowing + 3GPP L3 RSSI at fixed metricsStep (100 ms / 10 Hz)
+            const bool sampleRssiNow = (now >= nextRssiTick);
+            double stepDistM = 0.0;
+            if (sampleRssiNow) {
+                nextRssiTick = now + metricsStep;
+                if (world) {
+                    if (prevRssiWorld) {
+                        stepDistM = std::hypot(world->x - prevRssiWorld->x, world->y - prevRssiWorld->y);
+                    }
+                    prevRssiWorld = *world;
+                }
+            }
             std::vector<HandoverExecutor::Candidate> handoverCandidates;
             handoverCandidates.reserve(peers.size());
             for (auto& peer : peers) {
@@ -400,8 +415,11 @@ int main(int argc, char** argv) {
                 if (rssiModel.enabled() && world && peer.zone) {
                     const WorldPosition antenna{peer.zone->x, peer.zone->y, peer.zone->z};
                     peer.dynamicNlos = obstacleModel.isObstructed(*world, antenna);
-                    peer.lastRssiDbm = rssiModel.estimateDbm(st.distance3dM, peer.additionalLossDb(nlosLossDb));
-                    peer.hasRssi = true;
+                    if (sampleRssiNow || !peer.hasRssi) {
+                        peer.lastRssiDbm = rssiModel.sampleGatewayDbm(
+                            peer.id, st.distance3dM, stepDistM, peer.additionalLossDb(nlosLossDb));
+                        peer.hasRssi = true;
+                    }
                 } else {
                     peer.dynamicNlos = false;
                     peer.hasRssi = false;
@@ -463,7 +481,7 @@ int main(int argc, char** argv) {
 
             // Periodically send LinkReport to each gateway when probe or RSSI is enabled.
             if ((linkMonitor.enabled() || rssiModel.enabled()) && now >= nextReport) {
-                nextReport = now + std::chrono::milliseconds(500);
+                nextReport = now + metricsStep;
                 for (const auto& peer : peers) {
                     const auto st = peerStatus(peer, world);
                     if (!coverageGate.allow(st, CoverageGate::TrafficKind::Probe)) continue;
@@ -504,7 +522,7 @@ int main(int argc, char** argv) {
                 positionStatus = world ? "VALID" : "TRANSFORM_NOT_CONFIGURED";
             }
             if ((metrics.enabled() || centralHandover) && now >= nextMetrics) {
-                nextMetrics = now + std::chrono::milliseconds(500);
+                nextMetrics = now + metricsStep;
                 const auto velocity = world
                     ? settings.transform.applyVelocity(ned.position->vx, ned.position->vy, ned.position->vz)
                     : std::nullopt;

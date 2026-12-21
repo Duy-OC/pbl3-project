@@ -701,8 +701,8 @@
                 <th>K2 · 2 m/s<br/>PP (/phút)</th>
                 <th>K3 · 5 m/s<br/>HO / chuyến</th>
                 <th>K3 · 5 m/s<br/>Skip C (%)</th>
+                <th>K4 · C=85%<br/>RLF (%)</th>
                 <th>K4 · C=85%<br/>Nghẽn (%)</th>
-                <th>K4 · C=85%<br/>RSSI TB (dBm)</th>
                 <th>K4 · C=85%<br/>Chuỗi mẫu</th>
               </tr>
             </thead>
@@ -714,15 +714,15 @@
                 <td>{{ fmtCI(row.k2?.pingPongPerMin) }}</td>
                 <td>{{ fmtCI(row.k3?.handovers) }}</td>
                 <td>{{ fmtCI(row.k3?.skippedCPct) }}</td>
+                <td>{{ fmtCI(row.k4?.rlfPct) }}</td>
                 <td>{{ fmtCI(row.k4?.overloadPct) }}</td>
-                <td>{{ fmtCI(row.k4?.avgRssiDbm) }}</td>
                 <td style="text-align:left;font-family:monospace;font-size:11.5px">{{ row.k4?.sampleRouteChain || '—' }}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p v-if="part4PValueSummary" class="noc-quiet" style="margin-top:8px">
-          <b>Kiểm định thống kê paired t-test (200 seed):</b> {{ part4PValueSummary }}
+          <b>Kiểm định thống kê phi tham số (McNemar / Wilcoxon · 200 seed):</b> {{ part4PValueSummary }}
         </p>
       </div>
       <p v-else class="noc-empty">Chưa có dữ liệu Phần 4. Nhấn "▶▶ Chạy Ablation Study (200 seed)" để tạo bảng &amp; đồ thị so sánh ARTS-SAW.</p>
@@ -852,7 +852,8 @@ export default {
     part4Specs() {
       return [
         { id: 'rssi', label: 'RSSI (Cố định)', shortLabel: 'RSSI', color: '#68c9a6' },
-        { id: 'topsis', label: 'TOPSIS (Cố định)', shortLabel: 'TOPSIS', color: '#679de4' },
+        { id: 'topsis', label: 'TOPSIS (Tuned)', shortLabel: 'TOPSIS', color: '#679de4' },
+        { id: 'arts_topsis', label: 'ARTS-TOPSIS', shortLabel: 'A-TOPSIS', color: '#818cf8' },
         { id: 'saw', label: 'SAW (Cố định)', shortLabel: 'SAW', color: '#e6b878' },
         { id: 'saw_skip', label: 'SAW + Skip', shortLabel: 'SAW+Skip', color: '#38bdf8' },
         { id: 'arts_saw', label: 'ARTS-SAW (Đề xuất)', shortLabel: 'ARTS-SAW', color: '#c084fc' }
@@ -861,8 +862,8 @@ export default {
     part4PValueSummary() {
       const pv = this.state.part4?.pValues;
       if (!pv) return '';
-      const f = (v) => (v === null || v === undefined) ? '—' : (v < 0.001 ? '< 0.001' : v.toFixed(4));
-      return `ARTS-SAW vs RSSI (RLF K1 10 m/s): p ${f(pv.artsVsRssi_k1Rlf)} · ARTS-SAW vs SAW (Trễ HO K1): p ${f(pv.artsVsSaw_k1Delay)} · ARTS-SAW vs TOPSIS (Ping-pong K2): p ${f(pv.artsVsTopsis_k2PP)} · ARTS-SAW vs SAW (HO K3): p ${f(pv.artsVsSaw_k3HO)} · ARTS-SAW vs RSSI (Nghẽn K4): p ${f(pv.artsVsRssi_k4Ov)}`;
+      const f = (v) => (v === null || v === undefined) ? '—' : String(v);
+      return `McNemar RLF K1 (vs RSSI): p ${f(pv.artsVsRssi_k1Rlf)} · McNemar RLF K4 (vs TOPSIS): p ${f(pv.artsVsTopsis_k4Rlf)} · Wilcoxon Trễ HO K1 (vs SAW): p ${f(pv.artsVsSaw_k1Delay)} · Wilcoxon HO K3 (vs SAW): p ${f(pv.artsVsSaw_k3HO)} · Wilcoxon Nghẽn K4 (vs RSSI): p ${f(pv.artsVsRssi_k4Ov)}`;
     },
     part4HasData() {
       return Object.keys(this.state.part4?.k3 || {}).length > 0;
@@ -886,7 +887,7 @@ export default {
         const y = this.yOfRange(st.mean, 0, maxVal, 202, 24);
         return {
           id: r.id, shortLabel: r.shortLabel, color: r.color,
-          x: 78 + i * 92, w: 54, y, h: Math.max(2, 202 - y),
+          x: 68 + i * 78, w: 46, y, h: Math.max(2, 202 - y),
           val: st.mean.toFixed(2),
           skipPct: Math.round(r.k3.skippedCPct?.mean || 0),
           errTop: this.yOfRange(st.mean + st.ci95, 0, maxVal, 202, 24),
@@ -904,7 +905,7 @@ export default {
         const y = this.yOfRange(st.mean, 0, maxVal, 202, 24);
         return {
           id: r.id, shortLabel: r.shortLabel, color: r.color,
-          x: 78 + i * 92, w: 54, y, h: Math.max(2, 202 - y),
+          x: 68 + i * 78, w: 46, y, h: Math.max(2, 202 - y),
           val: st.mean.toFixed(1),
           hoVal: (r.k4.handovers?.mean || 0).toFixed(2),
           errTop: this.yOfRange(st.mean + st.ci95, 0, maxVal, 202, 24),

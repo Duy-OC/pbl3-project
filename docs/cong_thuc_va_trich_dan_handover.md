@@ -3,9 +3,9 @@
 Tài liệu này tổng hợp toàn bộ hệ thống công thức toán học đang được cài đặt đồng nhất giữa mã nguồn C++ (`src/proxy/`, `src/central/`) và bộ mô phỏng kiểm chứng 200 seed (`dashboard/node-red/sim_engine.js`), trình bày theo quy chuẩn bài báo khoa học: mọi phương trình đều được đánh số liên tục, phân biệt rõ **công thức gốc kế thừa từ tài liệu khoa học** với **biến đổi/cài đặt cho hệ thống UAV PX4 SITL**, và gắn số trích dẫn `[1]–[12]` kèm liên kết DOI/URL trực tiếp ở cuối tài liệu.
 
 > **Thuật toán đề xuất tổng hợp — `ARTS-SAW` (*Adaptive Residence-Time & Skip-enabled SAW*):** Kết hợp 3 tầng thống nhất trên cùng 3 tiêu chí $(\text{RSSI}_{\text{L3}}\text{ có 3D NLoS},\; RT,\; \text{Load})$ với trọng số đồng nhất $w = (\tfrac{1}{3}, \tfrac{1}{3}, \tfrac{1}{3})$:
-> 1. **Tầng 1 — SAW chuẩn hóa biên cố định** *(Phương trình 11–12)*: ổn định ở vùng giao 2 trạm ($m = 2$), tránh hiệu ứng khuếch đại nhiễu và rank-reversal của TOPSIS, độ phức tạp $O(N)$.
-> 2. **Tầng 2 — Load-Aware Skip Handover** *(Phương trình 20–23)*: chiết khấu $RT_{\text{eff}} = RT(1 - \beta L)$ với $T_{\text{skip}} = T_{\min,\text{alt}} = 6.0\text{ s}$, nhảy cóc bỏ qua trạm lướt ngắn/quá tải kèm chốt an toàn $T_{\text{safe}} = 0.8\text{ s}$.
-> 3. **Tầng 3 — Hysteresis + RT-Adaptive TTT** *(Phương trình 18–19b)*: lấy $(H, TTT_{\text{base}})$ tối ưu từ bước quét vùng an toàn 200 seed và co giãn tự động $TTT_{\text{eff}} \in [100, 640]\text{ ms}$ theo $RT_{\text{curr}} / 6.0\text{ s}$.
+> 1. **Tầng 1 — SAW chuẩn hóa biên cố định** *(Phương trình 12, 14)*: bất biến theo số trạm $m \in \{2, 3\}$, tránh hiệu ứng méo thang đo (*scale distortion*) của TOPSIS khi có trạm ngoại lai quá tải ở $m=3$, độ phức tạp $O(N)$.
+> 2. **Tầng 2 — Load-Aware Skip Handover** *(Phương trình 23–24)*: chiết khấu $RT_{\text{eff}} = RT(1 - \beta L)$ với $T_{\text{skip}} = T_{\min,\text{alt}} = 6.0\text{ s}$, nhảy cóc bỏ qua trạm lướt ngắn/quá tải kèm chốt an toàn $T_{\text{safe}} = 0.8\text{ s}$.
+> 3. **Tầng 3 — Hysteresis + RT-Adaptive TTT** *(Phương trình 19–19b)*: lấy $(H, TTT_{\text{base}})$ tối ưu từ bước quét vùng an toàn 200 seed và co giãn tự động $TTT_{\text{eff}} \in [100, 640]\text{ ms}$ theo $RT_{\text{curr}} / 6.0\text{ s}$.
 
 ---
 
@@ -59,13 +59,13 @@ L_{\text{NLoS}} = 15.0\text{ dB}, & \text{nếu } \exists\, b \in \mathcal{B}:\;
 
 ### 2.2. Shadowing tương quan không gian & Bộ lọc Layer-3 (3GPP)
 - **Nguồn gốc:** Mô hình tương quan hàm mũ Gudmundson cho shadowing theo quãng đường di chuyển $\Delta s$ và bộ lọc Layer-3 (L3) theo chuẩn 3GPP TS 38.331 [3].
-- **Cài đặt (mô phỏng kênh đo K1–K3, S1–S2):** [`dashboard/node-red/handover_runner.js`](../dashboard/node-red/handover_runner.js), [`config/env_handover.json`](../config/env_handover.json)
+- **Cài đặt đồng nhất (C++ 10 Hz & mô phỏng 200 seed):** [`src/proxy/rssi_model.h`](../src/proxy/rssi_model.h), [`src/proxy/udp_proxy.cpp`](../src/proxy/udp_proxy.cpp), [`dashboard/node-red/sim_engine.js`](../dashboard/node-red/sim_engine.js), [`config/proxy.json`](../config/proxy.json)
 
 $$X_g(t) = \rho_s\,X_g(t - \Delta t) + \sqrt{1 - \rho_s^2}\,\sigma\,\varepsilon_t, \qquad \rho_s = \exp\!\left(-\frac{\Delta s}{d_{\text{corr}}}\right), \qquad \varepsilon_t \sim \mathcal{N}(0, 1) \tag{5}$$
 
 $$F_g(t) = (1 - a)\,F_g(t - \Delta t) + a\,M_g(t), \qquad a = \frac{1}{2^{k/4}} \tag{6}$$
 
-*(Tham số cấu hình trong `config/env_handover.json`: $d_{\text{corr}} = 5.0\text{ m}$, $\sigma = 3.0\text{ dB}$, hệ số lọc 3GPP $k = 4 \Rightarrow a = 0.5$, chu kỳ đo $\Delta t = 100\text{ ms}$.)*
+*(Tham số cấu hình đồng bộ trong `config/proxy.json`: $d_{\text{corr}} = 5.0\text{ m}$, $\sigma = 3.0\text{ dB}$, nhiễu đo $\sigma_{\text{meas}} = 1.5\text{ dB}$, bước làm tròn $1.0\text{ dB}$, hệ số lọc 3GPP $k = 4 \Rightarrow a = 0.5$, chu kỳ lấy mẫu & báo cáo $\Delta t = 100\text{ ms}$ / 10 Hz.)*
 
 ---
 
@@ -196,7 +196,7 @@ Khi $\text{shortDwell}(g^*) = \text{true}$, quy tắc quyết định gồm 3 nh
 |---|---|---:|---|
 | `skip_handover.enabled` | — | `false` (bật/tắt qua UI & K3) | Công tắc bật/tắt `PBL3-Skip` |
 | `skip_handover.min_residence_s` | $T_{\text{skip}}$ | `6.0 s` | Ngưỡng thời gian lưu trú hiệu dụng tối thiểu (đồng nhất $T_{\min,\text{alt}} = RT_{\text{ref}} = 6.0\text{ s}$) |
-| `skip_handover.alt_rt_ratio` | $\alpha$ | `0.6` | Tỷ số $\text{RT}_{\text{eff}}(g^*) / \text{RT}(g_{\text{alt}})$ để nhảy cóc (thích ứng đa tốc độ 2–5 m/s) |
+| `skip_handover.alt_rt_ratio` | $\alpha$ | `0.6` | Tỷ số $\text{RT}_{\text{eff}}(g^*) / \text{RT}(g_{\text{alt}})$ để nhảy cóc trực tiếp khi $g_{\text{alt}}$ đã vào vùng phủ |
 | `skip_handover.min_alt_residence_s` | $T_{\text{min\_alt}}$ | `6.0 s` | Thời gian lưu trú tối thiểu của trạm đích nhảy cóc $g_{\text{alt}}$ |
 | `skip_handover.safe_stay_s` | $T_{\text{safe\_stay}}$ | `0.8 s` | Ngưỡng an toàn để giữ $g_{\text{curr}}$ khi chưa vào vùng phủ $g_{\text{alt}}$ |
 | `skip_handover.load_weight` | $\beta$ | `0.5` | Trọng số phạt tải hàng đợi (ánh xạ từ $\overline{\text{RBUR}}$ trong [4], [5]) |
@@ -206,14 +206,15 @@ Khi $\text{shortDwell}(g^*) = \text{true}$, quy tắc quyết định gồm 3 nh
 
 ## 7. Chỉ số Đánh giá Hiệu năng (KPIs) và Phạm vi Bảo mật
 
-### 7.1. Các công thức chỉ số đánh giá (K1–K3, S1–S2)
-- **Cài đặt:** [`dashboard/node-red/handover_runner.js`](../dashboard/node-red/handover_runner.js), [`scripts/fly_mission.py`](../scripts/fly_mission.py)
+### 7.1. Các công thức chỉ số đánh giá (K1–K4, 200 seed)
+- **Cài đặt:** [`dashboard/node-red/sim_engine.js`](../dashboard/node-red/sim_engine.js), [`dashboard/node-red/handover_runner.js`](../dashboard/node-red/handover_runner.js), [`scripts/fly_mission.py`](../scripts/fly_mission.py)
+- *(Ghi chú tiền xử lý quỹ đạo K1, K3: hình học 3D thu từ chuyến bay PX4 SITL thực trong `recordings/*.csv` được chuẩn hóa vận tốc theo độ dài cung (*arc-length speed-normalized resampling*) ở chu kỳ $\Delta t = 100\text{ ms}$ để đánh giá công bằng ở $v \in \{2, 5, 10\}\text{ m/s}$; các gói telemetry mô phỏng tại $50\text{ Hz}$, $72\text{ B/gói}$, trễ xác nhận chuyển giao $t_{\text{ack}} \sim \mathcal{U}(25, 45)\text{ ms}$ và gián đoạn chuyển tuyến $45 + t_{\text{ack}}\text{ ms}$.)*
 
-$$\text{PLR (\%)} = \frac{N_{\text{in}} - N_{\text{unique}}}{N_{\text{in}}} \times 100\%, \qquad \text{RLF (\%)} = \frac{N_{\text{tick}}(\neg\,\text{inRange}(g_{\text{curr}}))}{N_{\text{tick,total}}} \times 100\% \tag{25}$$
+$$\text{PLR (\%)} = \frac{N_{\text{in}} - N_{\text{unique}}}{N_{\text{in}}} \times 100\%, \qquad \text{RLF (\%)} = \frac{1}{N_{\text{seed}}}\sum_{s=1}^{N_{\text{seed}}} \mathbb{I}\!\left(\exists\, t:\; \neg\,\text{inRange}(g_{\text{curr}}^{(s)}(t))\right) \times 100\% \tag{25}$$
 
 $$\text{Ping-Pong} = \sum_{k=2}^{N_{\text{HO}}} \mathbb{I}\!\left(g_{\text{to}}^{(k)} = g_{\text{from}}^{(k-1)} \;\land\; g_{\text{from}}^{(k)} = g_{\text{to}}^{(k-1)} \;\land\; t_{\text{ack}}^{(k)} - t_{\text{ack}}^{(k-1)} \le T_{\text{crit}}\right) \tag{26}$$
 
-*(Với $T_{\text{crit}} = 2000\text{ ms}$ theo `config/env_handover.json`; kèm chỉ số **Max Telemetry Gap** $\max_m (t_{\text{rx}}^{(m)} - t_{\text{rx}}^{(m-1)})$ tính bằng ms.)*
+*(Với $T_{\text{crit}} = 2000\text{ ms}$, $N_{\text{seed}} = 200$; **Outage (%)** là tỷ lệ mẫu mất kết nối/chuyển tuyến trên toàn chuyến; kiểm định ý nghĩa thống kê dùng **McNemar's test** cho biến nhị phân RLF và **Wilcoxon signed-rank test** cho các chỉ số Ping-Pong, số Handover, độ trễ HO và % thời gian ở trạm quá tải.)*
 
 ### 7.2. Ghi chú về cơ chế an toàn và bảo mật
 - Trong phạm vi mô phỏng PBL3, hệ thống áp dụng các cơ chế kiểm soát cơ bản: khóa điều khiển đơn (`Single-Controller Policy` trong [`control_policy.h`](../src/central/control_policy.h)), danh sách Gateway hợp lệ + kiểm tra `centralEpoch` khi xác nhận `HandoverAck` ([`central.cpp`](../src/central/central.cpp)), và bảo toàn 13 byte chữ ký MAVLink v2 khi chuyển tiếp ([`mavlink_codec.h`](../src/common/mavlink_codec.h)).

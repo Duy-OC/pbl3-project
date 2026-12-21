@@ -13,7 +13,9 @@ const {
     loadBuildingsFromSdf,
     buildSyntheticWaypointsSamples,
     parseRecordingCsv,
-    pairedPValue,
+    mcnemarPValue,
+    wilcoxonPValue,
+    formatPValue,
     runBatch
 } = require('./sim_engine');
 
@@ -178,7 +180,8 @@ async function executeRecordFlight(recDef, root, proxyCfg, recordingsDir, option
 
 const PART4_VARIANTS = [
     { id: 'rssi', label: 'RSSI (Cố định)', method: 'rssi', skipHandover: false, adaptiveTtt: false },
-    { id: 'topsis', label: 'TOPSIS (Cố định)', method: 'topsis', skipHandover: false, adaptiveTtt: false },
+    { id: 'topsis', label: 'TOPSIS (Tuned)', method: 'topsis', skipHandover: false, adaptiveTtt: false },
+    { id: 'arts_topsis', label: 'ARTS-TOPSIS', method: 'topsis', skipHandover: true, adaptiveTtt: true },
     { id: 'saw', label: 'SAW (Cố định)', method: 'saw', skipHandover: false, adaptiveTtt: false },
     { id: 'saw_skip', label: 'SAW + Skip', method: 'saw', skipHandover: true, adaptiveTtt: false },
     { id: 'arts_saw', label: 'ARTS-SAW (Đề xuất)', method: 'saw', skipHandover: true, adaptiveTtt: true }
@@ -633,6 +636,8 @@ function createRunner(root) {
 
         const k3Real5 = Boolean(samplesMap.K3_5ms);
         const k3Samples5 = samplesMap.K3_5ms || buildSyntheticWaypointsSamples(RECORDING_DEFS.K3_5ms.waypoints, 5);
+        const k3Real10 = Boolean(samplesMap.K3_10ms);
+        const k3Samples10 = samplesMap.K3_10ms || buildSyntheticWaypointsSamples(RECORDING_DEFS.K3_10ms.waypoints, 10);
         const k3Real2 = Boolean(samplesMap.K3_2ms);
         const k3Samples2 = samplesMap.K3_2ms || buildSyntheticWaypointsSamples(RECORDING_DEFS.K3_2ms.waypoints, 2);
 
@@ -647,6 +652,7 @@ function createRunner(root) {
                 k1: 'CSV SITL thật (K1_10ms.csv)',
                 k2: 'CSV SITL thật (K2_2ms.csv)',
                 k3_5ms: k3Real5 ? 'CSV SITL thật (K3_5ms.csv + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + 3D NLoS (chưa bay K3_5ms.csv)',
+                k3_10ms: k3Real10 ? 'CSV SITL thật (K3_10ms.csv + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + 3D NLoS (chưa bay K3_10ms.csv)',
                 k3_2ms: k3Real2 ? 'CSV SITL thật (K3_2ms.csv + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + 3D NLoS (chưa bay K3_2ms.csv)',
                 k4_5ms: k3Real5 ? 'CSV SITL thật (K3_5ms.csv + C=85% + 3D NLoS)' : 'Quỹ đạo K3 chuẩn + C=85% + 3D NLoS'
             }
@@ -756,6 +762,28 @@ function createRunner(root) {
                 }
             });
             tasks.push({
+                label: `Phần 4 (Ablation 200 seed) · ${v.label} · K3 (A→C→B · 10 m/s · 3D NLoS)`,
+                fn: () => {
+                    state.part4.k3[`${v.id}|10`] = {
+                        ...runBatch({
+                            samples: k3Samples10,
+                            zones,
+                            proxyCfg,
+                            method: v.method,
+                            hysteresisDb: cfg.h,
+                            tttMs: cfg.ttt,
+                            seeds: DEFAULT_SEEDS,
+                            skipHandover: v.skipHandover,
+                            adaptiveTtt: v.adaptiveTtt,
+                            buildings,
+                            useDynamicNlos: true
+                        }),
+                        variantId: v.id,
+                        label: v.label
+                    };
+                }
+            });
+            tasks.push({
                 label: `Phần 4 (Ablation 200 seed) · ${v.label} · K3 (A→C→B · 2 m/s · 3D NLoS)`,
                 fn: () => {
                     state.part4.k3[`${v.id}|2`] = {
@@ -779,17 +807,16 @@ function createRunner(root) {
             });
         }
         tasks.push({
-            label: 'Phần 4 · Tính kiểm định thống kê paired t-test (p-value, 200 seed)',
+            label: 'Phần 4 · Kiểm định McNemar (RLF) & Wilcoxon signed-rank (PP, HO, Delay, Overload)',
             fn: () => {
-                const fmtP = (p) => (p === null || !Number.isFinite(p)) ? null : Number(p.toExponential(2));
                 state.part4.pValues = {
-                    artsVsRssi_k1Rlf: fmtP(pairedPValue(rawMap.k1.arts_saw?.rlfPct, rawMap.k1.rssi?.rlfPct)),
-                    artsVsSaw_k1Delay: fmtP(pairedPValue(rawMap.k1.arts_saw?.hoDelayMs, rawMap.k1.saw?.hoDelayMs)),
-                    artsVsTopsis_k2PP: fmtP(pairedPValue(rawMap.k2.arts_saw?.pingPongPerMin, rawMap.k2.topsis?.pingPongPerMin)),
-                    artsVsSaw_k2PP: fmtP(pairedPValue(rawMap.k2.arts_saw?.pingPongPerMin, rawMap.k2.saw?.pingPongPerMin)),
-                    artsVsSaw_k3HO: fmtP(pairedPValue(rawMap.k3.arts_saw?.handovers, rawMap.k3.saw?.handovers)),
-                    artsVsTopsis_k3HO: fmtP(pairedPValue(rawMap.k3.arts_saw?.handovers, rawMap.k3.topsis?.handovers)),
-                    artsVsRssi_k4Ov: fmtP(pairedPValue(rawMap.k4.arts_saw?.overloadPct, rawMap.k4.rssi?.overloadPct))
+                    artsVsRssi_k1Rlf: formatPValue(mcnemarPValue(rawMap.k1.arts_saw?.rlfPct, rawMap.k1.rssi?.rlfPct)),
+                    artsVsSaw_k1Delay: formatPValue(wilcoxonPValue(rawMap.k1.arts_saw?.hoDelayMs, rawMap.k1.saw?.hoDelayMs)),
+                    artsVsTopsis_k4Rlf: formatPValue(mcnemarPValue(rawMap.k4.arts_saw?.rlfPct, rawMap.k4.topsis?.rlfPct)),
+                    artsVsArtsTopsis_k4Rlf: formatPValue(mcnemarPValue(rawMap.k4.arts_saw?.rlfPct, rawMap.k4.arts_topsis?.rlfPct)),
+                    artsVsSaw_k2PP: formatPValue(wilcoxonPValue(rawMap.k2.arts_saw?.pingPongPerMin, rawMap.k2.saw?.pingPongPerMin)),
+                    artsVsSaw_k3HO: formatPValue(wilcoxonPValue(rawMap.k3.arts_saw?.handovers, rawMap.k3.saw?.handovers)),
+                    artsVsRssi_k4Ov: formatPValue(wilcoxonPValue(rawMap.k4.arts_saw?.overloadPct, rawMap.k4.rssi?.overloadPct))
                 };
             }
         });

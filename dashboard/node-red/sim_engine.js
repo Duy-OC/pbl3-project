@@ -389,7 +389,7 @@ function scoreTopsis(candidates) {
         }
         sPlus = Math.sqrt(sPlus);
         sMinus = Math.sqrt(sMinus);
-        out[candidates[i].id] = (sPlus + sMinus) > 0 ? sMinus / (sPlus + sMinus) : 0.5;
+        out[candidates[i].id] = (sPlus + sMinus) > 0 ? sMinus / (sPlus + sMinus) : 1.0;
     }
     return out;
 }
@@ -486,13 +486,10 @@ function simulateRun({
             const slope = g.prevL3 !== null ? (g.l3Rssi - g.prevL3) / dtSec : 0;
             const rt = inRange ? estimateResidenceTime(s.x, s.y, s.vx, s.vy, g.x, g.y, g.R) : 0;
             const rtt = s.rtt[g.id] ?? (8 + d3d * 0.25);
-            let load;
-            if (syntheticLoad && typeof syntheticLoad[g.id] === 'number') {
-                load = clamp(syntheticLoad[g.id], 0.0, 0.99);
-            } else {
-                const baseLoad = g.id === 'A' ? 0.28 : (g.id === 'B' ? 0.12 : 0.18);
-                load = clamp(baseLoad + (rtt * 0.005) + (g.id === serving ? 0.08 : 0.0), 0.05, 0.95);
-            }
+            // Uniform baseline load (0.0 matching C++ commandQueued=0/512) unless syntheticLoad is injected (K4)
+            const load = (syntheticLoad && typeof syntheticLoad[g.id] === 'number')
+                ? clamp(syntheticLoad[g.id], 0.0, 0.99)
+                : 0.0;
             gwState[g.id] = { inRange, rssi: g.l3Rssi, rt, load, slope, rtt };
             if (inRange) {
                 candList.push({
@@ -596,10 +593,16 @@ function simulateRun({
             candidateSinceMs = null;
         } else if (bestCand && bestCand.id !== serving) {
             const servingScore = scoreOf(servingCand);
-            // Fair score hysteresis scale: RSSI uses dB directly; SAW & TOPSIS both use identical score step (0.02 per unit H)
-            const marginOk = method === 'rssi'
-                ? (bestCand.rssi - servingCand.rssi) >= hysteresisDb
-                : (bestScore - servingScore) >= (hysteresisDb * 0.02);
+            // Native-scale fair hysteresis & strict tie-break matching C++ hysteresis_filter.h
+            const delta = method === 'rssi'
+                ? (bestCand.rssi - servingCand.rssi)
+                : (bestScore - servingScore);
+            const hThreshold = method === 'rssi'
+                ? hysteresisDb
+                : method === 'saw'
+                    ? (hysteresisDb * 0.02)
+                    : (hysteresisDb * 0.10);
+            const marginOk = hThreshold > 0 ? (delta >= hThreshold) : (delta > 1e-12);
             if (marginOk) {
                 if (candidateId !== bestCand.id) {
                     candidateId = bestCand.id;
@@ -764,21 +767,76 @@ function erfcApprox(x) {
     return x >= 0 ? r : 2.0 - r;
 }
 
-function pairedPValue(a, b) {
+// Exact continuity-corrected McNemar's test for paired binary outcomes (RLF in {0, 100})
+function mcnemarPValue(a, b) {
     if (!Array.isArray(a) || !Array.isArray(b)) return null;
     const n = Math.min(a.length, b.length);
-    if (n < 2) return null;
-    const diffs = [];
+    let b01 = 0; // a=0, b>0
+    let b10 = 0; // a>0, b=0
     for (let i = 0; i < n; i++) {
-        if (Number.isFinite(a[i]) && Number.isFinite(b[i])) diffs.push(a[i] - b[i]);
+        const va = a[i] > 0 ? 1 : 0;
+        const vb = b[i] > 0 ? 1 : 0;
+        if (va === 0 && vb === 1) b01++;
+        else if (va === 1 && vb === 0) b10++;
     }
-    if (diffs.length < 2) return null;
-    const m = diffs.reduce((s, x) => s + x, 0) / diffs.length;
-    const v = diffs.reduce((s, x) => s + (x - m) * (x - m), 0) / (diffs.length - 1);
-    if (v <= 1e-12) return Math.abs(m) <= 1e-12 ? 1.0 : 0.0;
-    const tStat = Math.abs(m) / Math.sqrt(v / diffs.length);
-    // For n = 200 (df = 199), Student-t tail matches normal tail to < 1e-4
-    return erfcApprox(tStat / Math.SQRT2);
+    const disc = b01 + b10;
+    if (disc === 0) return 1.0;
+    if (disc < 25) {
+        // Exact two-sided binomial tail
+        const k = Math.min(b01, b10);
+        let cdf = 0;
+        let coeff = 1;
+        for (let i = 0; i <= k; i++) {
+            if (i > 0) coeff = (coeff * (disc - i + 1)) / i;
+            cdf += coeff;
+        }
+        return Math.min(1.0, 2.0 * cdf * Math.pow(0.5, disc));
+    }
+    const chi2 = Math.pow(Math.max(0, Math.abs(b01 - b10) - 1), 2) / disc;
+    return erfcApprox(Math.sqrt(chi2 / 2.0));
+}
+
+// Two-sided Wilcoxon signed-rank test (with average-rank tie handling & continuity correction)
+function wilcoxonPValue(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b)) return null;
+    const n = Math.min(a.length, b.length);
+    const nz = [];
+    for (let i = 0; i < n; i++) {
+        if (!Number.isFinite(a[i]) || !Number.isFinite(b[i])) continue;
+        const d = a[i] - b[i];
+        if (Math.abs(d) > 1e-12) nz.push({ d, abs: Math.abs(d) });
+    }
+    const m = nz.length;
+    if (m === 0) return 1.0;
+    nz.sort((x, y) => x.abs - y.abs);
+    let wPos = 0;
+    let wNeg = 0;
+    let tieCorrection = 0;
+    let i = 0;
+    while (i < m) {
+        let j = i + 1;
+        while (j < m && Math.abs(nz[j].abs - nz[i].abs) <= 1e-12) j++;
+        const cnt = j - i;
+        const avgRank = (i + 1 + j) / 2.0;
+        if (cnt > 1) tieCorrection += (cnt * cnt * cnt - cnt);
+        for (let k = i; k < j; k++) {
+            if (nz[k].d > 0) wPos += avgRank;
+            else wNeg += avgRank;
+        }
+        i = j;
+    }
+    const W = Math.min(wPos, wNeg);
+    const meanW = (m * (m + 1)) / 4.0;
+    const varW = (m * (m + 1) * (2 * m + 1) - tieCorrection / 2.0) / 24.0;
+    if (varW <= 1e-12) return 1.0;
+    const z = Math.max(0, Math.abs(W - meanW) - 0.5) / Math.sqrt(varW);
+    return Math.min(1.0, erfcApprox(z / Math.SQRT2));
+}
+
+function formatPValue(p) {
+    if (p === null || p === undefined || !Number.isFinite(p)) return '—';
+    if (p < 0.001) return '< 0.001';
+    return p.toFixed(4);
 }
 
 function runBatch({
@@ -874,6 +932,8 @@ module.exports = {
     loadBuildingsFromSdf,
     buildSyntheticWaypointsSamples,
     parseRecordingCsv,
-    pairedPValue,
+    mcnemarPValue,
+    wilcoxonPValue,
+    formatPValue,
     runBatch
 };

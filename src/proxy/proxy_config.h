@@ -44,6 +44,7 @@ struct Settings {
     RssiModel::Config rssiConfig{};
     ObstacleModel::Config dynamicNlosConfig{};
     LinkMonitor::Config probeConfig{};
+    int metricsIntervalMs = 100;
     std::string handoverMode = "manual";
     std::filesystem::path metricsDirectory;
 
@@ -109,6 +110,10 @@ struct Settings {
             rssiConfig.referenceRssiDbm = setting(rssi, "reference_rssi_dbm", -40.0);
             rssiConfig.pathLossExponent = setting(rssi, "path_loss_exponent", 2.0);
             rssiConfig.shadowingStddevDb = setting(rssi, "shadowing_stddev_db", 0.0);
+            rssiConfig.shadowingCorrelationDistanceM = setting(rssi, "shadowing_correlation_distance_m", 5.0);
+            rssiConfig.measurementNoiseStddevDb = setting(rssi, "measurement_noise_stddev_db", 0.0);
+            rssiConfig.roundingStepDb = setting(rssi, "rounding_step_db", 0.0);
+            rssiConfig.l3FilterA = setting(rssi, "l3_filter_a", 1.0);
             rssiConfig.randomSeed = static_cast<unsigned int>(integer(rssi, "random_seed", 1, 0, 2000000000));
             const auto& dynNlos = rssi.get("dynamic_nlos");
             if (!dynNlos.empty()) {
@@ -128,6 +133,7 @@ struct Settings {
             probeConfig.intervalMs = integer(probe, "interval_ms", 100, 10, 60000);
             probeConfig.timeoutMs = integer(probe, "timeout_ms", 500, 10, 60000);
             probeConfig.statisticsWindowMs = integer(probe, "statistics_window_ms", 2000, 100, 600000);
+            metricsIntervalMs = probeConfig.intervalMs;
         }
 
         const auto& handover = config.get("handover");
