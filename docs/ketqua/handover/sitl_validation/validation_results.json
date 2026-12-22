@@ -1,0 +1,81 @@
+{
+  "updatedAt": "2026-12-22T16:23:25.395Z",
+  "seed": 11,
+  "results": [
+    {
+      "id": "K3_SAW",
+      "latexLabel": "K3 ($5\\text{ m/s}$) $\\cdot$ SAW",
+      "seed": 11,
+      "routeChain": "A -> B",
+      "handovers": 1,
+      "plrPct": 5,
+      "maxGapMs": 96.5,
+      "packetsIn": 1581,
+      "packetsUnique": 1502,
+      "rlfPct": 0,
+      "unsafeSkipPct": 0,
+      "overloadPct": 0,
+      "avgRssiDbm": -58.58
+    },
+    {
+      "id": "K3_ARTS_SAW",
+      "latexLabel": "K3 ($5\\text{ m/s}$) $\\cdot$ ARTS-SAW",
+      "seed": 11,
+      "routeChain": "A -> B",
+      "handovers": 1,
+      "plrPct": 4.84,
+      "maxGapMs": 100.2,
+      "packetsIn": 1653,
+      "packetsUnique": 1573,
+      "rlfPct": 0,
+      "unsafeSkipPct": 0,
+      "overloadPct": 0,
+      "avgRssiDbm": -57.08
+    },
+    {
+      "id": "K4_SAW",
+      "latexLabel": "K4 ($C=85\\%$) $\\cdot$ SAW",
+      "seed": 11,
+      "routeChain": "A -> B",
+      "handovers": 1,
+      "plrPct": 4.88,
+      "maxGapMs": 100.5,
+      "packetsIn": 1660,
+      "packetsUnique": 1579,
+      "rlfPct": 0,
+      "unsafeSkipPct": 0,
+      "overloadPct": 0,
+      "avgRssiDbm": -57.85
+    },
+    {
+      "id": "K4_ARTS_SAW",
+      "latexLabel": "K4 ($C=85\\%$) $\\cdot$ ARTS-SAW",
+      "seed": 11,
+      "routeChain": "A -> B",
+      "handovers": 1,
+      "plrPct": 4.86,
+      "maxGapMs": 96.7,
+      "packetsIn": 1606,
+      "packetsUnique": 1528,
+      "rlfPct": 0,
+      "unsafeSkipPct": 0,
+      "overloadPct": 0,
+      "avgRssiDbm": -57.83
+    },
+    {
+      "id": "BRIDGE_ARTS_SAW",
+      "latexLabel": "Safety Bridge ($C$ req.)",
+      "seed": 11,
+      "routeChain": "A -> C -> B",
+      "handovers": 2,
+      "plrPct": 4.86,
+      "maxGapMs": 96.5,
+      "packetsIn": 2222,
+      "packetsUnique": 2114,
+      "rlfPct": 0,
+      "unsafeSkipPct": 0,
+      "overloadPct": 0,
+      "avgRssiDbm": -59.58
+    }
+  ]
+}
