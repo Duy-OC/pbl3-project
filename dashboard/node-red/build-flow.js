@@ -42,11 +42,11 @@ if (!observer || !observer.experiment) return null;
 const exp = observer.experiment;
 const cmd = msg.payload || {};
 if (cmd.action === 'record_csv') return {payload:exp.recordCsv(cmd.key)};
-if (cmd.action === 'run_part1') return {payload:exp.runPart1(cmd.method || 'ALL')};
+if (cmd.action === 'run_part1') return {payload:exp.runPart1(cmd.method || 'ALL', cmd.opts || {})};
 if (cmd.action === 'run_part2') return {payload:exp.runPart2(cmd.opts || {})};
 if (cmd.action === 'run_part3') return {payload:exp.runPart3(cmd.opts || {})};
 if (cmd.action === 'run_part4') return {payload:exp.runPart4(cmd.opts || {})};
-if (cmd.action === 'run_part5') return {payload:exp.runPart5()};
+if (cmd.action === 'run_part5') return {payload:exp.runPart5(cmd.opts || {})};
 if (cmd.action === 'stop') return {payload:exp.stop()};
 if (cmd.action === 'clear_study') return {payload:exp.clearStudy()};
 if (cmd.action === 'reload') { exp.loadSaved(); return {payload:exp.snapshot()}; }
