@@ -1,0 +1,17 @@
+{
+  "test": "sitl_system_tests_2_3_4",
+  "createdAt": "2026-12-23T10:01:26.006Z",
+  "git": {
+    "commit": "5bdb6c8",
+    "dirty": true
+  },
+  "command": "node scripts/run_sitl_system_tests.js",
+  "completedFlights": 13,
+  "failedFlights": 0,
+  "files": [
+    "manifest.json",
+    "summary.json",
+    "flights.csv",
+    "report.md"
+  ]
+}

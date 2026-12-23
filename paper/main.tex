@@ -1,538 +1,338 @@
-\documentclass[journal]{IEEEtran}
+\documentclass[conference]{IEEEtran}
 
-% ============================================================================
-% PACKAGES (100% standard Overleaf IEEEtran packages)
-% ============================================================================
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{algorithm}
-\usepackage{algorithmic}
 \usepackage{graphicx}
-\usepackage{textcomp}
-\usepackage{xcolor}
 \usepackage{booktabs}
-\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{makecell}
 \usepackage{array}
+\usepackage{microtype}
+\usepackage{xcolor}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
 
-% Helper command for clean figure placeholder boxes (replace with \includegraphics once exported)
-\newcommand{\figplaceholder}[2]{%
-  \fbox{%
-    \begin{minipage}[c][#1][c]{0.95\linewidth}
-      \centering\footnotesize\color{gray}
-      \textbf{[FIGURE PLACEHOLDER]}\\[4pt]
-      #2
-    \end{minipage}%
-  }%
+\renewcommand\theadfont{\bfseries\footnotesize}
+\renewcommand\theadalign{bc}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
 }
 
 \begin{document}
 
-% ============================================================================
-% TITLE AND AUTHORS
-% ============================================================================
-\title{ARTS-SAW: Adaptive Residence-Time and Load-Aware Skip Handover for Multi-Gateway UAV Telemetry in 3D Urban Environments}
+\title{Design and Closed-Loop PX4 Evaluation of a Centralized Multi-Gateway Handover Architecture for Extending Urban UAV Connectivity}
 
-\author{Dinh~Quoc~Trung, % <-- Update full author names & order
-        Nguyen~Duy,
-        and~Dao~Duy~Tuan% <-this % stops a space
-\thanks{The authors are with the Faculty of Electronics and Telecommunication Engineering, University of Science and Technology --- The University of Da Nang (DUT), Da Nang, Vietnam (e-mail: \{trung, duy, ddtuan\}@dut.udn.vn).}%
-\thanks{This work was carried out as part of the PBL3 Multi-Gateway UAV Communication Project.}%
+\author{
+  \IEEEauthorblockN{Trung Dinh, Duy Nguyen, and Advisors}
+  \IEEEauthorblockA{Faculty of Electronics and Telecommunications, University of Science and Technology -- The University of Danang, Vietnam\\
+  Email: \texttt{\{trung.dinh, duy.nguyen\}@dut.udn.vn}}
 }
-
-\markboth{IEEE / DUT PBL3 Research Manuscript Template --- Draft v1.0}%
-{Trung \MakeLowercase{\textit{et al.}}: ARTS-SAW: Adaptive Residence-Time and Load-Aware Skip Handover for Multi-Gateway UAV Telemetry}
 
 \maketitle
 
-% ============================================================================
-% ABSTRACT & INDEX TERMS
-% ============================================================================
 \begin{abstract}
-Maintaining continuous, low-latency telemetry and command links for Unmanned Aerial Vehicles (UAVs) traversing multi-gateway urban corridors remains challenging due to rapid mobility, 3D building obstructions, and gateway congestion. Conventional received signal strength indicator (RSSI)-based handover with fixed hysteresis ($H$) and Time-To-Trigger ($\text{TTT}$) suffers from an inherent trade-off between frequent ping-pong handovers at low speeds and severe radio link failure (RLF) at high speeds. Moreover, multi-criteria decision-making (MCDM) schemes relying on relative normalization, such as TOPSIS, exhibit score-scale sensitivity when the number of visible gateways changes or an overloaded outlier appears, while standard MCDM methods still trigger unnecessary handovers when a UAV briefly grazes a third gateway. To overcome these limitations, this paper proposes \textbf{ARTS-SAW} (\textit{Adaptive Residence-Time and Skip-enabled Simple Additive Weighting}), a lightweight $O(N)$ three-layer handover controller integrated into a distributed PX4 Software-in-the-Loop (SITL) and Gazebo 3D urban testbed with 12 building obstacles and dynamic 3D Ray--AABB non-line-of-sight (NLoS) attenuation. ARTS-SAW combines: (i) fixed-bound SAW scoring over 3GPP Layer-3 filtered RSSI, real-time geometric residence time, and gateway queue load; (ii) a load-aware skip handover mechanism with a safety hold guard to bypass transient or congested cells without pre-loaded mission waypoints; and (iii) residence-time-adaptive $\text{TTT}$ scaling. Evaluated via 200-seed Monte Carlo replay over seven real PX4 SITL trajectories across four scenarios (K1--K4) with non-parametric McNemar and Wilcoxon signed-rank tests, fixed-bound SAW achieves a $2\times$ wider safe operating region ($39/42$ grid cells) than fairly tuned TOPSIS ($19/42$) and $19.5\times$ wider than RSSI ($2/42$). Furthermore, ARTS-SAW achieves $0.00\%$ RLF across all speeds ($2$--$10\text{ m/s}$), $0.00$ ping-pong handovers/min, $100\%$ skip rate of transient intermediate cells at $5$--$10\text{ m/s}$ ($p < 0.001$), $0.00\%$ residence in overloaded gateways ($p < 0.001$), and a $60\%$ reduction in high-speed handover trigger delay compared to fixed-$\text{TTT}$ SAW ($134.2\text{ ms}$ vs. $334.6\text{ ms}$, $p < 0.001$).
+Maintaining reliable command-and-control (C2) and telemetry links for unmanned aerial vehicles (UAVs) in dense urban environments is difficult because buildings obstruct line-of-sight (LoS) propagation and restrict the effective range of a single ground station. This paper presents a lightweight, centralized multi-gateway communication architecture for extending UAV connectivity using PX4 and MAVLink~v2. Rather than burdening the aircraft with multiple wireless interfaces or relying on public cellular networks, the system separates forwarding from control through three C++ components---an onboard UDP proxy, distributed ground gateways, and a central controller---that enforce single-active-route telemetry forwarding, configurable handover policies, and automatic failover. We evaluate the architecture using five complementary system tests combining 3D ray--box non-line-of-sight (NLoS) coverage modeling, a 500-corridor blind Monte Carlo benchmark with realistic positioning noise and signal-only radio link failure (RLF), and 13 end-to-end closed-loop PX4 Software-in-the-Loop (SITL) flights in a 12-building Gazebo arena. Across the pre-surveyed urban arena, deploying three gateways expands usable 2D coverage by $1.96\times$ (from $40.86\%$ to $79.97\%$) and reduces blind-test RLF from $92.8\%$ (1~GW) to $3.4\%$ under default RSSI~A3 handover while raising connected uptime from $77.95\%$ to $98.24\%$--$98.96\%$ ($p_{\mathrm{Holm}} < 10^{-4}$). Fair policy comparison reveals a clear Pareto trade-off: RSSI~A3 achieves the lowest RLF ($3.4\%$), RSSI with residence-time filtering balances RLF ($6.2\%$) and handovers ($1.83$/flight), and Simple Additive Weighting (SAW) minimizes handovers ($1.25$/flight) and ping-pong ($0.43$/min) at higher RLF ($12.8\%$), whereas adaptive time-to-trigger and handover skipping yield no statistically significant gain over fixed-parameter SAW. In live PX4 SITL flights, normal handovers sustain $0.00\%$--$0.01\%$ raw MAVLink~v2 packet loss, zero duplicate frames, sub-$100\text{ ms}$ maximum telemetry gaps, and $100\%$ uplink \texttt{COMMAND\_ACK} delivery ($54.1$--$56.1\text{ ms}$ mean RTT). Under mid-flight hard termination of the active gateway, the controller automatically fails over in $1607 \pm 69\text{ ms}$ ($1499 \pm 75\text{ ms}$ telemetry outage) and recovers full mission control without triggering flight failsafes.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Unmanned Aerial Vehicle (UAV), Multi-Gateway Handover, Simple Additive Weighting (SAW), Skip Handover, Adaptive Time-To-Trigger, 3D Urban NLoS, PX4 SITL, MAVLink.
+UAV communications, multi-gateway handover, PX4 SITL, MAVLink~v2, 3D NLoS, gateway failover, empirical evaluation.
 \end{IEEEkeywords}
 
-% ============================================================================
-% SECTION I: INTRODUCTION
-% ============================================================================
+% =========================================================================
 \section{Introduction}
-\IEEEPARstart{U}{nmanned} Aerial Vehicles (UAVs) are increasingly deployed in urban inspection, emergency response, logistics, and aerial surveillance, where uninterrupted bidirectional command-and-control (C2) and telemetry links via protocols such as MAVLink are mission-critical~\cite{vasconcelos2023drone, saboor2025cash}. Because a single ground control gateway cannot guarantee line-of-sight (LoS) coverage over wide urban corridors obstructed by buildings, multi-gateway architectures coordinated by a central routing controller are widely adopted. As a UAV moves across overlapping gateway cells, handover management directly determines packet loss, telemetry interruption gaps, ping-pong oscillations, and radio link failures (RLF)~\cite{neetu2024analysis, ozaki2025study}.
+% =========================================================================
 
-Classical 3GPP Event A3 handover compares received signal strength indicators (RSSI) with fixed Hysteresis ($H$) and Time-To-Trigger ($\text{TTT}$) thresholds~\cite{3gpp38331}. However, in 3D urban UAV deployments, fixed RSSI-based handover faces three fundamental limitations:
+Unmanned aerial vehicles (UAVs) are increasingly deployed for urban inspection, environmental sensing, and emergency response. In these missions, the ground control station (GCS) must sustain a bidirectional data--control loop carrying high-rate downlink telemetry and latency-sensitive uplink commands over protocols such as MAVLink~v2~\cite{koubaa2019mavlink} on autopilots like PX4~\cite{meier2015px4}. When a UAV flies beyond a single ground radio or passes behind urban structures, non-line-of-sight (NLoS) shadowing rapidly degrades link quality and can trigger return-to-launch (RTL) or landing failsafes, aborting the mission.
+
+Several architectures have been proposed to overcome single-station range limits. Cellular-connected telemetry frameworks route MAVLink streams through commercial 4G/5G modems, cloud relays, and virtual private network (VPN) tunnels~\cite{menon2025mobile}. This approach offers virtually unlimited range wherever public mobile coverage exists and simplifies NAT traversal; however, it depends entirely on third-party carrier infrastructure and leaves handover behavior opaque to the UAV operator, making it unsuitable for private industrial campuses, disaster zones, or areas with poor cellular service. To operate over local infrastructure, Shaikh \textit{et al.}~\cite{shaikh2018robust} developed a multi-path urban IoT framework over IEEE~802.11 access points and demonstrated reduced control delay under background Wi-Fi congestion in outdoor flights. Although effective against localized congestion, their UAV-centric design requires five external wireless dongles onboard the aircraft (three in monitor mode and two for make-before-break switching), adding payload, power, and complexity on the UAV side.
+
+Parallel studies have examined Software-in-the-Loop (SITL) handover testbeds~\cite{vasconcelos2023drone} and multi-criteria decision-making (MCDM) handover algorithms such as SAW, TOPSIS, velocity-aware time-to-trigger (TTT), and handover skipping~\cite{ciardiello2023comparison, arshad2016topology, addali2019dynamic, du2025handover}. While these works highlight the potential of combining signal strength, residence time, and load, evaluations frequently define radio link failure (RLF) via a hard geometric disk that matches the algorithm's own residence-time radius, or tune and test on overlapping channel realizations. Such setups mask NLoS outage effects and leave open how a complete multi-gateway PX4 forwarding system behaves in terms of packet duplication, uplink command acknowledgment, and sudden gateway failure.
+
+To address these gaps within a pre-surveyed urban operating area (\texttt{map\_PBL3}), we design, implement, and evaluate a centralized multi-gateway handover architecture for PX4 UAVs. By moving routing, policy evaluation, and failover coordination to a ground-side central controller, the aircraft only needs a single MAVLink UDP interface while ground gateways remain stateless forwarders. Rather than claiming a universally superior handover heuristic, we adopt standard RSSI~A3 as a simple, low-RLF default and conduct a controlled empirical comparison against residence-time-filtered RSSI (\texttt{RSSI+RT}), SAW, TOPSIS, and adaptive/skipping ablations under identical tuning budgets. The main contributions of this work are:
 \begin{enumerate}
-  \item \textit{Rigid Ping-Pong vs. RLF Trade-off:} Large $(H, \text{TTT})$ pairs suppress ping-pong during slow hovering or boundary oscillation ($2\text{ m/s}$), yet induce delayed switching and high RLF at high cruise speeds ($10\text{ m/s}$), whereas small $(H, \text{TTT})$ pairs trigger excessive switching under correlated shadowing~\cite{arshad2017velocity, saboor2025cash}.
-  \item \textit{Blindness to Trajectory Geometry and Gateway Load:} RSSI-only selection ignores both how long a UAV will remain inside a candidate cell (residence time) and whether the target gateway's command queue is congested~\cite{addali2019dynamic, addali2020mobility}.
-  \item \textit{Unnecessary Transient Handovers and MCDM Scale Sensitivity:} Multi-criteria decision-making (MCDM) methods such as TOPSIS and SAW~\cite{ciardiello2023comparison} incorporate multiple link metrics, yet relative PIS/NIS normalization in TOPSIS amplifies score jumps across small candidate sets ($m = 2$) and narrows its safe $(H, \text{TTT})$ operating region. Moreover, neither plain SAW nor plain TOPSIS skips transient third-gateway zones briefly grazed along a corridor~\cite{arshad2016topology, demarchou2018mobility}.
+  \item \textbf{Centralized Multi-Gateway Architecture:} A C++ Proxy--Gateway--Central forwarding stack integrated with PX4 SITL and Gazebo 3D building geometry, supporting zero-duplicate telemetry routing, pluggable handover policies, and automatic gateway crash failover.
+  \item \textbf{Signal-Only RLF \& Parity Validation:} Elimination of hard geometric-disk RLF in favor of an explicit signal-outage state machine verified tick-for-tick ($0/1000$ mismatches) between the C++ proxy and the offline Monte Carlo evaluator.
+  \item \textbf{Fair Policy Trade-Off Analysis:} A disjoint tuning-to-blind-test evaluation across $500$ unseen urban corridors with realistic positioning noise and Holm--Bonferroni statistical tests, revealing concrete Pareto trade-offs across RSSI~A3, RSSI+RT, SAW, and TOPSIS and showing that adaptive TTT and skipping provide no statistically significant gain under signal-only RLF.
+  \item \textbf{Five-Test System Evaluation:} End-to-end validation covering 1-GW vs.\ 3-GW expansion, telemetry continuity and packet duplication, active 2~Hz uplink command delivery, mid-flight gateway kill failover across 13 real PX4 SITL flights, and network scalability over gateway count and spacing.
 \end{enumerate}
 
-To address these gaps, this paper designs, implements, and rigorously evaluates \textbf{ARTS-SAW} (\textit{Adaptive Residence-Time and Skip-enabled SAW}) on a realistic distributed multi-gateway PX4 SITL/Gazebo testbed. The main contributions of this work are summarized as follows:
-\begin{itemize}
-  \item \textbf{Distributed 3D Urban SITL Testbed:} We build a complete C++/MAVLink v2 multi-gateway architecture (\texttt{PX4 SITL + Gazebo 3D} $\leftrightarrow$ \texttt{UDP Proxy} $\leftrightarrow$ \texttt{3 Gateways} $\leftrightarrow$ \texttt{Central}) featuring real-time 3D Slab Ray--AABB building occlusion detection across 12 urban structures ($-15\text{ dB}$ NLoS loss), synchronized $10\text{ Hz}$ Gudmundson correlated shadowing, and 3GPP Layer-3 filtering.
-  \item \textbf{Fair Comparative Analysis of MCDM Normalization:} Under strictly identical 3-criteria inputs and equal weights ($w_1 = w_2 = w_3 = 1/3$), we systematically sweep $(H \times \text{TTT})$ on native scales and demonstrate that fixed-bound SAW yields a $2\times$ broader safe operating region ($39/42$ cells) than fairly tuned TOPSIS ($19/42$) and $19.5\times$ broader than RSSI ($2/42$).
-  \item \textbf{Proposed ARTS-SAW Algorithm and Rigorous Validation:} We integrate fixed-bound SAW with a waypoint-free, load-aware skip handover module (protected by a safety-stay fallback guard) and residence-time-adaptive $\text{TTT}$ scaling at $O(N)$ complexity. Validation over 200 paired Monte Carlo seeds across seven real PX4 SITL trajectories confirms statistically significant improvements ($p < 0.001$, McNemar and Wilcoxon signed-rank tests) across high-speed crossing, boundary oscillation, three-cell grazing under 3D NLoS, and $85\%$ gateway overload scenarios.
-\end{itemize}
+The remainder of this paper is organized as follows. Section~\ref{sec:arch} describes the system architecture, channel model, and handover/failover mechanisms. Section~\ref{sec:setup} defines the experimental methodology and the five system tests. Section~\ref{sec:results} presents the scalability, Monte Carlo, and live PX4 SITL results. Section~\ref{sec:discussion} discusses limitations and practical design guidelines, and Section~\ref{sec:conclusion} concludes the paper.
 
-The remainder of this paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:system} defines the system architecture, notations, and 3D channel/mobility models. Section~\ref{sec:proposed} details the proposed ARTS-SAW algorithm. Section~\ref{sec:eval} presents parameter settings, 200-seed ablation results, and end-to-end testbed verification. Finally, Section~\ref{sec:conclusion} concludes the paper.
+% =========================================================================
+\section{System Architecture and Models}
+\label{sec:arch}
+% =========================================================================
 
-% ============================================================================
-% SECTION II: RELATED WORK
-% ============================================================================
-\section{Related Work}
-\label{sec:related}
-
-Existing UAV and small-cell handover studies can be grouped into three main categories.
-
-\textit{1) Hysteresis/TTT Tuning and Context-Aware Handover:} Standard 3GPP Event A3 mechanisms~\cite{3gpp38331} rely on fixed $H$ and $\text{TTT}$ parameters. Recent aerial corridor studies such as CASH~\cite{saboor2025cash} and trajectory-coupled optimization~\cite{du2025handover} adapt handover decisions to UAV kinematics and context, but often assume centralized global trajectory knowledge or high optimization complexity unsuitable for $100\text{ ms}$ real-time MAVLink control loops.
-
-\textit{2) Multi-Criteria Decision-Making (MCDM) Handover:} Utility-based load balancing frameworks such as UMLB-HO~\cite{addali2019dynamic, addali2020mobility} combine signal strength, estimated residence time, and cell resource load to avoid congested base stations. Comparative studies of MCDM methods~\cite{ciardiello2023comparison} highlight structural differences between additive fixed-bound methods (SAW) and relative ideal-solution methods (TOPSIS); however, their sensitivity to small dynamic candidate counts ($m \in \{2, 3\}$) under urban UAV mobility has received limited attention.
-
-\textit{3) Handover Skipping Schemes:} Topology-aware and velocity-aware handover skipping~\cite{arshad2016topology, arshad2017velocity, demarchou2018mobility} reduce signaling overhead by bypassing cells with short expected dwell times. Nonetheless, purely geometric skipping ignores queue congestion at candidate gateways and lacks explicit safety-hold guards when the next long-dwell gateway has not yet entered coverage. On the implementation side, SITL-validated drone handover frameworks~\cite{vasconcelos2023drone} and lightweight group handover security protocols~\cite{gerenli2025lightweight} emphasize practical protocol integration, motivating our combined SITL/C++ testbed validation. Table~\ref{tab:related} summarizes how ARTS-SAW compares with prior approaches.
-
-\begin{table}[!t]
-\centering
-\caption{Comparison of ARTS-SAW with Related Handover Approaches}
-\label{tab:related}
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-\textbf{Scheme} & \textbf{Criteria} & \textbf{3D NLoS} & \textbf{A-TTT} & \textbf{Load Skip} & \textbf{No WP} & \textbf{SITL} \\
-\midrule
-3GPP A3~\cite{3gpp38331} & RSSI & -- & -- & -- & \checkmark & -- \\
-UMLB-HO~\cite{addali2019dynamic,addali2020mobility} & RSSI, RT, Load & -- & -- & -- & \checkmark & -- \\
-Vel.-Skip~\cite{arshad2016topology,arshad2017velocity} & Geom./Vel. & -- & -- & Geom. & \checkmark & -- \\
-CASH~\cite{saboor2025cash} & Context/Corridor & \checkmark & \checkmark & -- & -- & -- \\
-SIL-Sec~\cite{vasconcelos2023drone} & RSSI + Sec. & -- & -- & -- & \checkmark & \checkmark \\
-\textbf{ARTS-SAW (Ours)} & \textbf{RSSI, RT, Load} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} & \textbf{\checkmark} \\
-\bottomrule
-\end{tabular}
-\vspace{2pt}
-\footnotesize{\\Note: ``No WP'' indicates real-time operation without requiring pre-known mission waypoints; ``A-TTT'' denotes Adaptive Time-To-Trigger.}
-\end{table}
-
-% ============================================================================
-% SECTION III: SYSTEM ARCHITECTURE, NOTATIONS & MODELS
-% ============================================================================
-\section{System Architecture, Notations, and Models}
-\label{sec:system}
-
-To avoid symbol ambiguity across coordinate, radio channel, mobility, and decision equations, all mathematical symbols used in this paper are uniquely defined in Table~\ref{tab:notations}.
-
-\begin{table}[!t]
-\centering
-\caption{Summary of Mathematical Notations}
-\label{tab:notations}
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}ll l@{}}
-\toprule
-\textbf{Symbol} & \textbf{Description} & \textbf{Unit} \\
-\midrule
-$\mathcal{G} = \{A, B, C\}$ & Set of deployed ground gateways ($|\mathcal{G}|=3$) & -- \\
-$\mathcal{B}$ & Set of 3D urban building AABBs ($|\mathcal{B}|=12$) & -- \\
-$\mathbf{p}=(x,y,z)$ & UAV position in Gazebo World ENU frame & m \\
-$\mathbf{v}=(v_x,v_y,v_z)$ & UAV velocity vector in World ENU frame & m/s \\
-$\mathbf{p}_{\text{NED}}, \mathbf{v}_{\text{NED}}$ & UAV position/velocity in PX4 NED frame & m, m/s \\
-$\mathbf{O}, \psi, \Delta z_0$ & Frame origin, NED-to-World yaw, altitude offset & m, rad, m \\
-$\mathbf{g}=(x_g,y_g,z_g)$ & 3D antenna coordinates of gateway $g \in \mathcal{G}$ & m \\
-$R_g$ & Horizontal coverage radius of gateway $g$ & m \\
-$d_{\text{2D},g}, d_{\text{3D},g}$ & 2D horizontal and 3D Euclidean UAV--gateway dist. & m \\
-$d_0, P_0, n_{\text{pl}}$ & Reference distance, ref. RSSI, path-loss exponent & m, dBm, -- \\
-$L_{\text{NLoS}}, L_{\text{add},g}$ & Urban NLoS loss constant and per-link added loss & dB \\
-$X_g(t), \sigma_{\text{sh}}$ & Spatially correlated shadowing and its std. dev. & dB \\
-$d_{\text{corr}}, \rho_s$ & Shadowing correlation distance and corr. coeff. & m, -- \\
-$\sigma_{\text{meas}}, \delta_r$ & Measurement noise std. dev. and rounding step & dB \\
-$M_g(t), F_g(t)$ & Raw quantized RSSI and L3-filtered RSSI at $t$ & dBm \\
-$k_{\text{L3}}, \alpha_{\text{L3}}$ & 3GPP Layer-3 filter index and smoothing factor & -- \\
-$\Delta t, \Delta s$ & Decision/sampling period and step displacement & s, m \\
-$\tau_g(t)$ & Estimated geometric residence time in gateway $g$ & s \\
-$q_g, Q_{\max,g}, \ell_g$ & Queued commands, queue capacity, normalized load & pkt, pkt, -- \\
-$w_1, w_2, w_3$ & MCDM criterion weights ($\sum_j w_j = 1$) & -- \\
-$r_{g,j}, S_g, U_g$ & Normalized criterion $j$, SAW score, TOPSIS score & -- \\
-$\tau_{\text{eff},g}$ & Load-penalized effective residence time of $g$ & s \\
-$\beta_{\text{load}}, \alpha_{\text{skip}}$ & Skip load penalty weight and alt-RT ratio & -- \\
-$T_{\text{skip}}, T_{\text{alt}}$ & Min. candidate dwell and alt-target dwell thresholds & s \\
-$T_{\text{safe}}, \ell_{\max}$ & Safety-stay serving RT guard and max alt load & s, -- \\
-$H_{\text{RSSI}}, H_{\text{score}}$ & RSSI hysteresis (dB) and MCDM score hysteresis & dB, -- \\
-$\text{TTT}_{\text{base}}, \text{TTT}_{\text{eff}}$ & Base and RT-adaptive Time-To-Trigger & ms \\
-$\text{TTT}_{\min}, \text{TTT}_{\max}$ & Lower and upper clipping bounds of $\text{TTT}_{\text{eff}}$ & ms \\
-$\tau_{\text{ref}}, T_{\text{crit}}$ & Reference RT for $\text{TTT}$ scaling; ping-pong window & s, ms \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Distributed Multi-Gateway Testbed Architecture}
-Fig.~\ref{fig:arch} illustrates our distributed Software-in-the-Loop (SITL) testbed. PX4 SITL runs a quadrotor inside a Gazebo 3D urban map (\texttt{map\_PBL3.sdf}) populated with 12 building obstacles (heights $10$--$22\text{ m}$) and three ground gateways $\mathcal{G}=\{A, B, C\}$ arranged in an equilateral triangle of side $60\text{ m}$ with coverage radius $R_g = 40\text{ m}$ (yielding a $20\text{ m}$ pairwise overlap zone). A \texttt{UDP Proxy} bridges PX4 to the three independent C++ \texttt{Gateway} processes, computes per-gateway coverage, 3D NLoS RSSI, and geometric residence time at $\Delta t = 100\text{ ms}$ ($10\text{ Hz}$), and forwards \texttt{ProxyMetricsReport} envelopes to the \texttt{Central} controller. \texttt{Central} maintains single-controller access control, validates gateway sessions/epochs, executes the handover algorithm, and routes MAVLink v2 telemetry/commands while preserving MAVLink v2 13-byte signatures~\cite{vasconcelos2023drone}.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig1_topology.pdf}
-\caption{3D urban Gazebo topology (\texttt{map\_PBL3.sdf}) with 12 building obstacles ($10$--$22\text{ m}$), three ground gateways ($A, B, C$, $R=40\text{ m}$), and evaluation corridors K1--K4 and Safety Bridge.}
-\label{fig:arch}
-\end{figure}
-
-\subsection{Coordinate Transform and Coverage Model}
-From PX4 \texttt{LOCAL\_POSITION\_NED} packets containing $\mathbf{p}_{\text{NED}}=(N, E, D)$ and $\mathbf{v}_{\text{NED}}=(v_N, v_E, v_D)$, the \texttt{UDP Proxy} maps coordinates to the Gazebo World ENU frame using origin $\mathbf{O}=(O_x, O_y, O_z)$, yaw alignment $\psi$, and altitude offset $\Delta z_0$:
-\begin{equation}
-\begin{aligned}
-x &= O_x + \cos\psi\,N + \sin\psi\,E, & v_x &= \cos\psi\,v_N + \sin\psi\,v_E, \\
-y &= O_y + \sin\psi\,N - \cos\psi\,E, & v_y &= \sin\psi\,v_N - \cos\psi\,v_E, \\
-z &= O_z + \Delta z_0 - D, & v_z &= -v_D.
-\end{aligned}
-\label{eq:coord}
-\end{equation}
-For each gateway $g \in \mathcal{G}$ at $\mathbf{g}=(x_g, y_g, z_g)$, horizontal and 3D distances and coverage eligibility are given by~\cite{viana2021uav}:
-\begin{equation}
-d_{\text{2D},g} = \sqrt{(x-x_g)^2 + (y-y_g)^2}, \quad
-d_{\text{3D},g} = \sqrt{d_{\text{2D},g}^2 + (z-z_g)^2},
-\label{eq:dist}
-\end{equation}
-\begin{equation}
-\mathcal{I}_g(\mathbf{p}) = \mathbb{I}\!\left(d_{\text{2D},g} \le R_g\right).
-\label{eq:cov}
-\end{equation}
-
-\subsection{3D Urban NLoS Channel and 3GPP Layer-3 Filtering}
-To capture urban building blockage in real time, the proxy tests the 3D line segment $\overline{\mathbf{p}\mathbf{g}}$ against every building axis-aligned bounding box (AABB) $b = [b_{x,\min}, b_{x,\max}] \times [b_{y,\min}, b_{y,\max}] \times [b_{z,\min}, b_{z,\max}] \in \mathcal{B}$ parsed directly from \texttt{map\_PBL3.sdf} via the Slab Ray--AABB intersection test:
-\begin{equation}
-\begin{aligned}
-t_{\min}(b) &= \max_{u \in \{x,y,z\}} \min\!\left(\frac{b_{u,\min}-p_u}{g_u-p_u},\,\frac{b_{u,\max}-p_u}{g_u-p_u}\right), \\
-t_{\max}(b) &= \min_{u \in \{x,y,z\}} \max\!\left(\frac{b_{u,\min}-p_u}{g_u-p_u},\,\frac{b_{u,\max}-p_u}{g_u-p_u}\right),
-\end{aligned}
-\label{eq:slab}
-\end{equation}
-\begin{equation}
-L_{\text{add},g} =
-\begin{cases}
-L_{\text{NLoS}}, & \text{if } \exists\, b \in \mathcal{B}:\; \max(0, t_{\min}(b)) \le \min(1, t_{\max}(b)), \\
-0, & \text{otherwise (LoS)}.
-\end{cases}
-\label{eq:nlos}
-\end{equation}
-Combining log-distance path loss~\cite{rappaport2002wireless}, Gudmundson spatially correlated shadowing over step distance $\Delta s$, additive measurement noise $\eta_t \sim \mathcal{N}(0, \sigma_{\text{meas}}^2)$, quantization step $\delta_r$, and 3GPP TS 38.331 Layer-3 filtering~\cite{3gpp38331} at $\Delta t = 100\text{ ms}$ yields:
-\begin{equation}
-X_g(t) = \rho_s X_g(t-\Delta t) + \sqrt{1 - \rho_s^2}\,\sigma_{\text{sh}}\,\varepsilon_t, \quad \rho_s = \exp\!\left(-\frac{\Delta s}{d_{\text{corr}}}\right),
-\label{eq:shadow}
-\end{equation}
-\begin{equation}
-M_g(t) = \delta_r \left\lfloor \frac{P_0 - 10 n_{\text{pl}}\log_{10}\!\left(\frac{\max(d_0, d_{\text{3D},g})}{d_0}\right) - L_{\text{add},g} + X_g(t) + \eta_t}{\delta_r} + \frac{1}{2} \right\rfloor,
-\label{eq:rawrssi}
-\end{equation}
-\begin{equation}
-F_g(t) = (1 - \alpha_{\text{L3}})\,F_g(t-\Delta t) + \alpha_{\text{L3}}\,M_g(t), \quad \alpha_{\text{L3}} = 2^{-k_{\text{L3}}/4}.
-\label{eq:l3}
-\end{equation}
-
-\subsection{Waypoint-Free Geometric Residence Time and Queue Load}
-Unlike corridor schemes that require pre-loaded waypoints~\cite{saboor2025cash}, our proxy estimates the remaining residence time $\tau_g(t)$ solely from the instantaneous horizontal position $\mathbf{r}_g = (x-x_g, y-y_g)$ and velocity $\mathbf{v}_{\text{2D}}=(v_x, v_y)$ by solving $\|\mathbf{r}_g + \tau \mathbf{v}_{\text{2D}}\|_2^2 = R_g^2$:
-\begin{equation}
-a_v = \|\mathbf{v}_{\text{2D}}\|_2^2, \quad b_v = 2\,\mathbf{r}_g \cdot \mathbf{v}_{\text{2D}}, \quad c_v = \|\mathbf{r}_g\|_2^2 - R_g^2,
-\label{eq:rtcoeff}
-\end{equation}
-\begin{equation}
-\tau_g(t) =
-\begin{cases}
-\operatorname{clip}\!\left(\dfrac{-b_v + \sqrt{b_v^2 - 4 a_v c_v}}{2 a_v},\; 0,\; 60\right), & \text{if } c_v \le 0 \text{ and } a_v > \epsilon_v, \\
-10.0, & \text{if } c_v \le 0 \text{ and } a_v \le \epsilon_v, \\
-0, & \text{otherwise}.
-\end{cases}
-\label{eq:rt}
-\end{equation}
-Each gateway $g$ periodically reports its normalized command queue load $\ell_g \in [0, 1]$ (analogous to PRB utilization in~\cite{addali2019dynamic}):
-\begin{equation}
-\ell_g(t) = \frac{q_g(t)}{Q_{\max,g}}.
-\label{eq:load}
-\end{equation}
-
-% ============================================================================
-% SECTION IV: PROPOSED ARTS-SAW ALGORITHM
-% ============================================================================
-\section{Proposed ARTS-SAW Handover Algorithm}
-\label{sec:proposed}
-
-\subsection{Why Fixed-Bound SAW Over Relative TOPSIS for Small $m$?}
-Let $\mathcal{C}(t) = \{g \in \mathcal{G} : \mathcal{I}_g(\mathbf{p}) = 1\}$ denote the active set of in-range candidate gateways ($m = |\mathcal{C}(t)| \in \{1, 2, 3\}$). Both SAW and TOPSIS evaluate the same three normalized benefit criteria:
-\begin{equation}
-r_{g,1} = \operatorname{clip}\!\left(\frac{F_g + 90}{50},0,1\right),\;
-r_{g,2} = \operatorname{clip}\!\left(\frac{\tau_g}{10},0,1\right),\;
-r_{g,3} = 1 - \ell_g,
-\label{eq:norm}
-\end{equation}
-with identical weights $w_1 = w_2 = w_3 = 1/3$. While TOPSIS computes vector-normalized weighted distances to the dynamic positive and negative ideal solutions (PIS/NIS)~\cite{ciardiello2023comparison}:
-\begin{equation}
-U_g = \frac{D_g^-}{D_g^+ + D_g^-},
-\label{eq:topsis}
-\end{equation}
-when only two gateways overlap ($m = 2$), one gateway forms the PIS and the other forms the NIS on every criterion, enforcing $U_A + U_B = 1$. Consequently, minor RSSI shadowing perturbations near the cell midpoint stretch score differences sharply across $[0, 1]$, requiring much larger hysteresis thresholds ($H_{\text{score}} \approx 0.40$) and shrinking the safe $(H, \text{TTT})$ parameter region. Furthermore, relative PIS/NIS normalization changes scale when a third candidate enters ($m=2 \to 3$), introducing rank-reversal sensitivity.
-
-In contrast, \textbf{Layer 1 of ARTS-SAW} employs fixed-bound SAW:
-\begin{equation}
-S_g(t) = \sum_{j=1}^{3} w_j\,r_{g,j}(t), \qquad \sum_{j=1}^{3} w_j = 1.
-\label{eq:saw}
-\end{equation}
-Because every criterion is normalized against fixed physical bounds, $S_g(t)$ is strictly monotonic, $O(N)$ to evaluate, immune to $m$-dependent scale distortion, and insensitive to rank reversal.
-
-\subsection{Layer 2: Load-Aware Skip Handover with Safety Guard}
-To avoid wasteful handovers into briefly grazed or congested gateways (e.g., grazing gateway $C$ along an $A \to B$ urban corridor), Layer 2 computes a load-penalized effective residence time inspired by~\cite{arshad2016topology, addali2020mobility}:
-\begin{equation}
-\tau_{\text{eff},g}(t) = \tau_g(t)\,\max\!\left(0,\; 1 - \beta_{\text{load}}\,\ell_g(t)\right).
-\label{eq:rteff}
-\end{equation}
-Let $g_{\text{curr}}$ be the serving gateway and $g^* = \arg\max_{g \in \mathcal{C}} S_g(t)$ be the top-ranked candidate ($g^* \neq g_{\text{curr}}$). Define the set of stable alternative targets:
-\begin{equation}
-\mathcal{A} = \left\{g \in \mathcal{C} \setminus \{g_{\text{curr}}, g^*\} : \tau_g(t) \ge T_{\text{alt}} \;\land\; \ell_g(t) \le \ell_{\max}\right\},
-\label{eq:altset}
-\end{equation}
-and $g_{\text{alt}} = \arg\max_{g \in \mathcal{A}} S_g(t)$ if $\mathcal{A} \neq \emptyset$. A candidate $g^*$ is flagged as \textit{short-dwell / congested} if:
-\begin{equation}
-\tau_{\text{eff},g^*}(t) < T_{\text{skip}} \quad \lor \quad \left(\mathcal{A} \neq \emptyset \;\land\; \tau_{\text{eff},g^*}(t) < \alpha_{\text{skip}}\,\tau_{g_{\text{alt}}}(t)\right).
-\label{eq:skipcond}
-\end{equation}
-When~\eqref{eq:skipcond} holds, ARTS-SAW applies a three-branch safe skip rule:
-\begin{enumerate}
-  \item \textbf{Direct Skip (\texttt{skip\_to\_alt}):} If $\mathcal{A} \neq \emptyset$, exclude $g^*$ from $\mathcal{C}$ and evaluate handover directly toward $g_{\text{alt}}$ (jumping $A \to B$ directly, bypassing $C$).
-  \item \textbf{Hold-and-Skip (\texttt{hold\_and\_skip}):} If $\mathcal{A} = \emptyset$ but the serving link remains safe ($\tau_{g_{\text{curr}}}(t) \ge T_{\text{safe}}$), suppress handover temporarily and reset the $\text{TTT}$ timer while awaiting $g_{\text{alt}}$ to enter coverage.
-  \item \textbf{Safety Fallback (\texttt{safety\_fallback}):} If $\mathcal{A} = \emptyset$ and $\tau_{g_{\text{curr}}}(t) < T_{\text{safe}}$ (or $g_{\text{curr}} \notin \mathcal{C}$), allow immediate switching to $g^*$ to guarantee zero unsafe skips and prevent RLF.
-\end{enumerate}
-
-\subsection{Layer 3: Score Hysteresis and RT-Adaptive Time-To-Trigger}
-For the resulting target $\tilde{g} \neq g_{\text{curr}}$, the hysteresis condition requires:
-\begin{equation}
-S_{\tilde{g}}(t) - S_{g_{\text{curr}}}(t) \ge H_{\text{score}}
-\quad (\text{strictly } > 0 \text{ when } H_{\text{score}} = 0).
-\label{eq:hys}
-\end{equation}
-Rather than fixing $\text{TTT}$ across all speeds and boundary distances, Layer 3 scales $\text{TTT}$ dynamically according to the remaining residence time of the serving cell:
-\begin{equation}
-\text{TTT}_{\text{eff}}(t) = \operatorname{clip}\!\left(\text{TTT}_{\text{base}} \cdot \frac{\tau_{g_{\text{curr}}}(t)}{\tau_{\text{ref}}},\; \text{TTT}_{\min},\; \text{TTT}_{\max}\right).
-\label{eq:attt}
-\end{equation}
-When the UAV hovers or moves slowly deep inside the serving cell ($\tau_{g_{\text{curr}}} \ge \tau_{\text{ref}}$), $\text{TTT}_{\text{eff}}$ stays long to filter shadowing and eliminate ping-pong. Conversely, when approaching the cell boundary at high speed ($\tau_{g_{\text{curr}}} \to 0$), $\text{TTT}_{\text{eff}}$ shrinks rapidly toward $\text{TTT}_{\min} = 100\text{ ms}$, slashing handover latency and preventing RLF. The complete real-time decision logic is summarized in Algorithm~\ref{alg:artssaw}, which executes in $O(|\mathcal{G}|)$ time per $100\text{ ms}$ tick.
-
-\begin{algorithm}[!t]
-\caption{ARTS-SAW Three-Layer Handover Decision (per $100\text{ ms}$ tick)}
-\label{alg:artssaw}
-\begin{algorithmic}[1]
-\REQUIRE Active candidate set $\mathcal{C}(t)$, serving $g_{\text{curr}}$, metrics $\{F_g, \tau_g, \ell_g\}_{g \in \mathcal{C}}$, timer state $(c_{\text{id}}, t_{\text{start}})$
-\ENSURE Handover decision and updated $g_{\text{curr}}$
-\STATE Compute $S_g \leftarrow \sum_{j=1}^3 w_j r_{g,j}$ via~\eqref{eq:norm} and~\eqref{eq:saw} for all $g \in \mathcal{C}(t)$
-\IF{$g_{\text{curr}} \notin \mathcal{C}(t)$}
-  \STATE \textbf{if} $\mathcal{C}(t) \neq \emptyset$ \textbf{then} immediately switch to $\arg\max_{g\in\mathcal{C}} S_g$ (\texttt{failover})
-  \STATE Reset $(c_{\text{id}}, t_{\text{start}}) \leftarrow (\emptyset, \emptyset)$; \textbf{return}
-\ENDIF
-\STATE $g^* \leftarrow \arg\max_{g \in \mathcal{C}(t)} S_g$; $\mathcal{E} \leftarrow \mathcal{C}(t)$; $\text{hold} \leftarrow \text{false}$
-\IF{$g^* \neq g_{\text{curr}}$}
-  \STATE Compute $\tau_{\text{eff}, g^*}$ via~\eqref{eq:rteff} and alternative set $\mathcal{A}$ via~\eqref{eq:altset}
-  \IF{condition~\eqref{eq:skipcond} holds}
-    \IF{$\mathcal{A} \neq \emptyset$}
-      \STATE $\mathcal{E} \leftarrow \mathcal{C}(t) \setminus \{g^*\}$ \COMMENT{\texttt{skip\_to\_alt}}
-    \ELSIF{$\tau_{g_{\text{curr}}} \ge T_{\text{safe}}$}
-      \STATE $\text{hold} \leftarrow \text{true}$; reset $(c_{\text{id}}, t_{\text{start}})$ \COMMENT{\texttt{hold\_and\_skip}}
-    \ENDIF
-  \ENDIF
-\ENDIF
-\IF{\textbf{not} $\text{hold}$}
-  \STATE $\tilde{g} \leftarrow \arg\max_{g \in \mathcal{E}} S_g$
-  \IF{$\tilde{g} \neq g_{\text{curr}}$ \textbf{and}~\eqref{eq:hys} holds}
-    \STATE \textbf{if} $c_{\text{id}} \neq \tilde{g}$ \textbf{then} $(c_{\text{id}}, t_{\text{start}}) \leftarrow (\tilde{g}, t)$
-    \STATE Compute $\text{TTT}_{\text{eff}}(t)$ via~\eqref{eq:attt}
-    \IF{$t - t_{\text{start}} \ge \text{TTT}_{\text{eff}}(t)$}
-      \STATE Execute handover $g_{\text{curr}} \leftarrow \tilde{g}$; reset $(c_{\text{id}}, t_{\text{start}})$
-    \ENDIF
-  \ELSE
-    \STATE Reset $(c_{\text{id}}, t_{\text{start}}) \leftarrow (\emptyset, \emptyset)$
-  \ENDIF
-\ENDIF
-\end{algorithmic}
-\end{algorithm}
-
-% ============================================================================
-% SECTION V: PERFORMANCE EVALUATION
-% ============================================================================
-\section{Performance Evaluation}
-\label{sec:eval}
-
-\subsection{Simulation Setup and Parameter Settings}
-Following a rigorous two-tier hybrid validation methodology, we first fly seven real PX4 SITL missions inside Gazebo (\texttt{map\_PBL3.sdf}) to capture authentic 3D quadrotor trajectories and obstacle geometry across four scenarios:
-\begin{itemize}
-  \item \textbf{K1 (High-Speed A$\to$B Crossing):} Diagonal traversal $(5,10,10)\to(55,-8,10)\text{ m}$ at $v \in \{2, 5, 10\}\text{ m/s}$.
-  \item \textbf{K2 (Boundary Oscillation):} Repeated oscillation $[25,0,10]\leftrightarrow[35,0,10]\text{ m}$ across the A--B bisector ($x=30\text{ m}$) at $2\text{ m/s}$ to stress ping-pong resilience.
-  \item \textbf{K3 (Three-Gateway Grazing + 3D NLoS):} Horizontal corridor $(5,-15,10)\to(55,-15,10)\text{ m}$ at $v \in \{2, 5, 10\}\text{ m/s}$ grazing the upper coverage cap of gateway $C$ while passing the two central buildings ($22\text{ m}$ and $14\text{ m}$ height) with zero collisions.
-  \item \textbf{K4 (Gateway Overload + 3D NLoS):} Same corridor as K3 ($5\text{ m/s}$) with synthetic queue congestion injected at gateway $C$ ($\ell_C = 0.85$, $\ell_A = \ell_B = 0.05$).
-\end{itemize}
-Because quadrotor acceleration over a $50\text{ m}$ corridor limits raw average speed in PX4 SITL, recorded 3D trajectories for K1 and K3 undergo transparent \textit{arc-length speed-normalized resampling} at $\Delta t = 100\text{ ms}$ so all schemes are evaluated fairly at exact target speeds $v \in \{2, 5, 10\}\text{ m/s}$. Each configuration is evaluated across $N_{\text{seed}} = 200$ paired Monte Carlo seeds (Common Random Numbers) reporting Mean $\pm$ 95\% CI. Statistical significance is tested using two-sided \textbf{McNemar's test} for binary per-flight RLF and two-sided \textbf{Wilcoxon signed-rank test} for ping-pong rate, handover count, trigger delay, and overload residence. All system, channel, and algorithm parameters are summarized in Tables~\ref{tab:envparams} and~\ref{tab:algoparams}.
-
-\begin{table}[!t]
-\centering
-\caption{System, Environment, and Channel Simulation Parameters}
-\label{tab:envparams}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lcc@{}}
-\toprule
-\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
-\midrule
-Gateway $A$ antenna position & $\mathbf{g}_A$ & $(0.0,\; 0.0,\; 3.6)\text{ m}$ \\
-Gateway $B$ antenna position & $\mathbf{g}_B$ & $(60.0,\; 0.0,\; 3.6)\text{ m}$ \\
-Gateway $C$ antenna position & $\mathbf{g}_C$ & $(30.0,\; -51.96,\; 3.6)\text{ m}$ \\
-Gateway coverage radius & $R_g$ & $40.0\text{ m}$ \\
-Number of 3D building AABBs & $|\mathcal{B}|$ & $12$ (height $10$--$22\text{ m}$) \\
-UAV mission cruise altitude & $z$ & $10.0\text{ m}$ \\
-Evaluated flight speeds & $v$ & $2,\; 5,\; 10\text{ m/s}$ \\
-Reference distance / RSSI & $d_0,\; P_0$ & $1.0\text{ m},\; -40.0\text{ dBm}$ \\
-Path-loss exponent & $n_{\text{pl}}$ & $2.0$ \\
-Dynamic 3D NLoS attenuation & $L_{\text{NLoS}}$ & $15.0\text{ dB}$ \\
-Shadowing std. dev. / corr. dist. & $\sigma_{\text{sh}},\; d_{\text{corr}}$ & $3.0\text{ dB},\; 5.0\text{ m}$ \\
-Measurement noise / rounding & $\sigma_{\text{meas}},\; \delta_r$ & $1.5\text{ dB},\; 1.0\text{ dB}$ \\
-3GPP L3 filter index / factor & $k_{\text{L3}},\; \alpha_{\text{L3}}$ & $4,\; 0.5$ \\
-Metrics \& decision period & $\Delta t$ & $100\text{ ms}$ ($10\text{ Hz}$) \\
-Telemetry stream / packet size & -- & $50\text{ Hz},\; 72\text{ B/pkt}$ \\
-Handover ACK / outage model & -- & $\mathcal{U}(25,45)\text{ ms}$ / $45+t_{\text{ack}}$ \\
-Monte Carlo paired seeds & $N_{\text{seed}}$ & $200$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[!t]
-\centering
-\caption{Handover Benchmark and ARTS-SAW Algorithm Parameters}
-\label{tab:algoparams}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}lcc@{}}
-\toprule
-\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
-\midrule
-MCDM criteria weights (SAW \& TOPSIS) & $(w_1, w_2, w_3)$ & $(1/3,\; 1/3,\; 1/3)$ \\
-Uniform baseline gateway load & $\ell_g$ (K1--K3) & $0.0$ \\
-Synthetic congestion load (K4) & $(\ell_A, \ell_B, \ell_C)$ & $(0.05,\; 0.05,\; 0.85)$ \\
-Hysteresis sweep grid (native units) & $H$ & $\{0,1,2,3,4,5,6\}$ \\
-Native $H$ step (RSSI / SAW / TOPSIS) & -- & $1.0\text{ dB}$ / $0.02$ / $0.10$ \\
-$\text{TTT}$ sweep grid & $\text{TTT}$ & $\{0,100,200,300,400,500\}\text{ ms}$ \\
-Tuned RSSI baseline $(H, \text{TTT})$ & -- & $(2\text{ dB},\; 100\text{ ms})$ \\
-Tuned TOPSIS baseline $(H_{\text{score}}, \text{TTT})$ & -- & $(0.40,\; 400\text{ ms})$ \\
-Tuned SAW baseline $(H_{\text{score}}, \text{TTT})$ & -- & $(0.06,\; 300\text{ ms})$ \\
-Skip dwell / alt-target thresholds & $T_{\text{skip}},\; T_{\text{alt}}$ & $6.0\text{ s},\; 6.0\text{ s}$ \\
-Skip load weight / alt-RT ratio & $\beta_{\text{load}},\; \alpha_{\text{skip}}$ & $0.5,\; 0.6$ \\
-Safety-stay guard / max alt load & $T_{\text{safe}},\; \ell_{\max}$ & $0.8\text{ s},\; 0.85$ \\
-RT-Adaptive $\text{TTT}$ bounds & $[\text{TTT}_{\min}, \text{TTT}_{\max}]$ & $[100,\; 640]\text{ ms}$ \\
-Adaptive $\text{TTT}$ reference RT & $\tau_{\text{ref}}$ & $6.0\text{ s}$ \\
-Ping-pong critical window & $T_{\text{crit}}$ & $2000\text{ ms}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Safe Operating Region Analysis ($H \times \text{TTT}$ Sweep)}
-We sweep all $7 \times 6 = 42$ $(H, \text{TTT})$ pairs across K1 ($2, 5, 10\text{ m/s}$) and K2 ($2\text{ m/s}$) using native scales ($H_{\text{RSSI}} \in [0,6]\text{ dB}$, $H_{\text{SAW}} \in [0,0.12]$, and $H_{\text{TOPSIS}} \in [0,0.60]$ so that TOPSIS is tuned fairly without artificial range starvation). A cell is classified as \textit{safe} if worst-case K1 RLF $\le 20\%$ and K2 ping-pong rate $\le 3.0\text{ min}^{-1}$:
-\begin{itemize}
-  \item \textbf{RSSI:} only \textbf{$2 / 42$} safe cells (centroid $H=2\text{ dB}, \text{TTT}=100\text{ ms}$), confirming the severe speed-induced RLF vs. ping-pong conflict.
-  \item \textbf{TOPSIS (fair scale):} \textbf{$19 / 42$} safe cells (centroid $H_{\text{score}}=0.40, \text{TTT}=400\text{ ms}$).
-  \item \textbf{Fixed-Bound SAW:} \textbf{$39 / 42$} safe cells (centroid $H_{\text{score}}=0.06, \text{TTT}=300\text{ ms}$) --- over \textbf{$2\times$ broader} than TOPSIS and \textbf{$19.5\times$ broader} than RSSI, demonstrating superior parameter robustness.
-\end{itemize}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.92\linewidth]{figures/fig2_heatmap.pdf}
-\caption{Safe operating region heatmaps ($H \times \text{TTT}$, 42 grid cells, 200 paired seeds) showing worst-case K1 RLF $\le 20\%$ and K2 ping-pong $\le 3\text{ min}^{-1}$ for RSSI ($2/42$), fairly scaled TOPSIS ($19/42$), and fixed-bound SAW ($39/42$). Gold stars mark recommended operating centroids.}
-\label{fig:heatmap}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig1_architecture_and_map.pdf}
+  \caption{(a) Centralized Proxy--Gateway--Central architecture for multi-gateway PX4 MAVLink~v2 forwarding and failover. (b) Pre-surveyed \texttt{map\_PBL3} urban arena ($130\times 120\text{ m}$, 12 buildings of $6$--$22\text{ m}$ height) showing 3-GW 3D NLoS RSSI at $z=10\text{ m}$, the $Q_{\mathrm{out}}=-75\text{ dBm}$ contour (dashed orange), and the live SITL corridors for Tests~2--3 (\texttt{K3}) and Test~4 (mid-flight GW~A crash at $x=22\text{ m}$).}
+  \label{fig:arch}
 \end{figure*}
 
-\subsection{Ablation Study and Multi-Scenario Comparison (K1--K4)}
-To isolate the contribution of each architectural layer and compare fairly against both classical and enhanced baselines, Table~\ref{tab:ablation} evaluates six schemes over 200 paired seeds across K1 ($10\text{ m/s}$), K2 ($2\text{ m/s}$), K3 ($5$ and $10\text{ m/s}$, 3D NLoS), and K4 ($5\text{ m/s}$, $85\%$ congestion on $C$, 3D NLoS).
+\begin{table}[t]
+  \centering
+  \caption{Summary of Principal Notations}
+  \label{tab:notations}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabularx}{\columnwidth}{@{}lY@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Description} \\
+    \midrule
+    $\mathcal{G} = \{A, B, C\}$ & Set of ground gateways ($K=|\mathcal{G}|$, spacing $D$) \\
+    $\mathbf{p}(t), \mathbf{v}(t)$ & UAV 3D world position (m) and horizontal velocity (m/s) \\
+    $d_{g}(t)$ & 3D Euclidean distance from UAV to gateway $g$ antenna (m) \\
+    $L_{\mathrm{NLoS},g}(t)$ & Dynamic 3D ray--AABB obstruction loss ($0$ or $15\text{ dB}$) \\
+    $X_g(t), \varepsilon_g(t)$ & Correlated shadowing and measurement noise (dB) \\
+    $F_g(t)$ & Layer-3 filtered RSSI of gateway $g$ at 10~Hz (dBm) \\
+    $Q_{\mathrm{out}}, Q_{\mathrm{in}}$ & Assumed outage and recovery signal thresholds (dBm) \\
+    $N_{310}, N_{311}$ & Consecutive ticks for link outage ($3$) and recovery ($1$) \\
+    $\mathrm{RT}_g(t)$ & Estimated geometric residence time in radius $R_{\mathrm{est}}$ (s) \\
+    $\ell_g(t)$ & Normalized gateway command queue load in $[0, 1]$ \\
+    $H, \mathrm{TTT}$ & Native-scale handover hysteresis margin and time-to-trigger \\
+    $\tau_{\mathrm{stale}}$ & Central metrics staleness timeout for failover ($1500\text{ ms}$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\begin{table*}[!t]
-\centering
-\caption{Comprehensive Ablation Study and Baseline Comparison over 200 Paired Seeds (Mean $\pm$ 95\% CI, Real PX4 SITL Trajectories)}
-\label{tab:ablation}
-\renewcommand{\arraystretch}{1.18}
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
-\multirow{2}{*}{\textbf{Algorithm}} & \multicolumn{2}{c}{\textbf{K1 ($10\text{ m/s}$)}} & \textbf{K2 ($2\text{ m/s}$)} & \textbf{K3 ($5\text{ m/s}$, NLoS)} & \textbf{K3 ($10\text{ m/s}$, NLoS)} & \multicolumn{2}{c}{\textbf{K4 ($C=85\%$, NLoS)}} \\
-\cmidrule(lr){2-3} \cmidrule(lr){4-4} \cmidrule(lr){5-5} \cmidrule(lr){6-6} \cmidrule(lr){7-8}
- & \textbf{RLF (\%)} & \textbf{HO Delay (ms)} & \textbf{PP (/min)} & \textbf{HO (Skip C)} & \textbf{HO (Skip C / RLF)} & \textbf{RLF (\%)} & \textbf{Overload (\%)} \\
-\midrule
-RSSI ($2\text{ dB}, 100\text{ ms}$) & $20.00 \pm 5.56$ & $307.1 \pm 52.9$ & $1.97 \pm 0.35$ & $2.13 \pm 0.17$ ($43.0\%$) & $1.73 \pm 0.12$ ($52.0\%$ / $48.0\%$) & $27.50 \pm 6.20$ & $9.52 \pm 1.61$ \\
-TOPSIS ($0.40, 400\text{ ms}$) & $0.00 \pm 0.00$ & $433.7 \pm 0.8$ & $0.69 \pm 0.21$ & $1.46 \pm 0.07$ ($54.5\%$) & $1.17 \pm 0.05$ ($83.5\%$ / $0.0\%$) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ \\
-ARTS-TOPSIS & $0.00 \pm 0.00$ & $228.3 \pm 3.4$ & $0.17 \pm 0.11$ & $1.00 \pm 0.00$ ($100\%$) & $1.00 \pm 0.00$ ($100\%$ / $0.0\%$) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ \\
-SAW ($0.06, 300\text{ ms}$) & $0.00 \pm 0.00$ & $334.6 \pm 0.8$ & $0.00 \pm 0.00$ & $1.13 \pm 0.05$ ($87.0\%$) & $1.00 \pm 0.01$ ($99.5\%$ / $0.0\%$) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ \\
-SAW + Skip & $0.00 \pm 0.00$ & $334.6 \pm 0.8$ & $0.00 \pm 0.00$ & $1.00 \pm 0.00$ ($100\%$) & $1.00 \pm 0.00$ ($100\%$ / $0.0\%$) & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ \\
-\textbf{ARTS-SAW (Proposed)} & $\mathbf{0.00 \pm 0.00}^\dagger$ & $\mathbf{134.2 \pm 0.8}^\ddagger$ & $\mathbf{0.00 \pm 0.00}$ & $\mathbf{1.00 \pm 0.00}^\ddagger$ ($\mathbf{100\%}$) & $\mathbf{1.00 \pm 0.00}$ ($\mathbf{100\%}$ / $\mathbf{0.0\%}$) & $\mathbf{0.00 \pm 0.00}$ & $\mathbf{0.00 \pm 0.00}^\dagger$ \\
-\bottomrule
-\end{tabular}
-\vspace{3pt}
-\footnotesize{\\${}^\dagger$ Statistically significant improvement over RSSI ($p < 0.001$, McNemar for RLF; Wilcoxon signed-rank for Overload). ${}^\ddagger$ Statistically significant improvement over fixed-$\text{TTT}$ SAW ($p < 0.001$, Wilcoxon signed-rank).}
+\subsection{Centralized Multi-Gateway Forwarding Architecture}
+Fig.~\ref{fig:arch}(a) illustrates the end-to-end architecture, and Table~\ref{tab:notations} summarizes the main symbols. The system comprises three custom statically linked Win32 C++ executables (running natively on Windows, or via Wine when co-located with Linux PX4 SITL and Gazebo):
+
+\begin{itemize}
+  \item \textbf{UAV UDP Proxy (\texttt{udp\_proxy}):} Listens for raw MAVLink~v2 packets from PX4 on UDP~14600, transforms \texttt{LOCAL\_\allowbreak POSITION\_\allowbreak NED} into the Gazebo ENU frame, evaluates 3D ray--box obstructions against the 12 buildings in \texttt{map\_PBL3.sdf}, and samples per-gateway link metrics at $10\text{ Hz}$ ($\Delta t = 100\text{ ms}$). Data-plane telemetry and uplink commands pass strictly through the single \texttt{activePeer} gateway, while lightweight \texttt{Proxy\allowbreak Metrics\allowbreak Report} envelopes are transmitted every $100\text{ ms}$ over all gateway links so the ground controller maintains a global view without requiring extra radios on PX4.
+  \item \textbf{Ground Gateways (\texttt{gateway} A, B, C):} Three lightweight UDP relays positioned in an equilateral triangle of side $D = 60\text{ m}$ at $A(0, 0, 3.6)$, $B(60, 0, 3.6)$, and $C(30, -51.96, 3.6)\text{ m}$ (Fig.~\ref{fig:arch}(b)). Each gateway validates MAVLink~v2 frame CRCs, sends periodic heartbeats and queue-load reports to Central, and forwards envelopes bidirectionally between the proxy and Central.
+  \item \textbf{Central Controller (\texttt{central}):} Terminates all gateway UDP links (port 14700) and exposes a single standard TCP~5760 interface to GCS clients (QGroundControl, Node-RED dashboard, or autonomous mission scripts). Its \texttt{RouteTable} enforces \emph{single-active-route acceptance}: downlink telemetry frames are broadcast to TCP clients only if they arrive from the currently confirmed gateway for \texttt{sysid}, eliminating duplicate packet delivery during handover transitions.
+\end{itemize}
+
+\subsection{3D NLoS Channel and Signal-Only RLF Model}
+For each gateway $g \in \mathcal{G}$, the raw received signal power at sample step $k$ ($\Delta t = 100\text{ ms}$) is modeled by \eqref{eq:rssi} as log-distance path loss~\cite{rappaport2002wireless} augmented with dynamic 3D obstruction loss and spatially correlated shadowing~\cite{gudmundson1991correlation}:
+\begin{equation}
+\begin{aligned}
+  M_g(k) &= P_0 - 10 n \log_{10}\!\left(\frac{\max(d_0, d_g(k))}{d_0}\right) \\
+         &\quad - L_{\mathrm{NLoS},g}(k) + X_g(k) + \varepsilon_g(k),
+\end{aligned}
+  \label{eq:rssi}
+\end{equation}
+where $L_{\mathrm{NLoS},g}(k) = 15\text{ dB}$ whenever the 3D line segment between $\mathbf{p}(k)$ and gateway $g$'s antenna intersects any building axis-aligned bounding box (AABB) via the slab test, and $0\text{ dB}$ otherwise. Shadowing evolves according to Gudmundson's exponential correlation model $X_g(k) = \rho_k X_g(k-1) + \sqrt{1-\rho_k^2}\,\sigma_{\mathrm{sh}}\,\eta_k$ with $\rho_k = \exp(-\Delta s_k / d_{\mathrm{corr}})$ and $\eta_k \sim \mathcal{N}(0,1)$. After $1\text{ dB}$ quantization $\tilde{M}_g(k) = \mathrm{round}(M_g(k))$, a recursive Layer-3 filter \eqref{eq:l3} smooths fast measurement noise ($\sigma_{\mathrm{meas}}=1.5\text{ dB}$):
+\begin{equation}
+  F_g(k) = (1 - a)\,F_g(k-1) + a\,\tilde{M}_g(k), \quad a = 0.5.
+  \label{eq:l3}
+\end{equation}
+
+Unlike earlier geometric-disk evaluations where coverage terminated abruptly at $d_{\mathrm{2D}} > 40\text{ m}$, link availability in both the C++ proxy (\texttt{radio\_rlf.h}) and the offline evaluator is governed exclusively by a signal-only hysteresis--counter state machine (inspired by the N310/N311 counter pattern in~\cite{3gpp38331}). Because our simulation does not model receiver hardware noise figures or antenna gains, $Q_{\mathrm{out}} = -75.0\text{ dBm}$ is explicitly defined as an \emph{assumed channel outage threshold} (with sensitivity swept over $\{-73, -75, -78\}\text{ dBm}$ and $N_{310} \in \{2, 3, 5\}$). An active link drops (\texttt{linkUp = false}, triggering RLF if serving) after $N_{310} = 3$ consecutive ticks ($300\text{ ms}$) with $F_g(k) < Q_{\mathrm{out}}$, and recovers (\texttt{linkUp = true}) after $N_{311} = 1$ tick with $F_g(k) \ge Q_{\mathrm{in}} = Q_{\mathrm{out}} + 2\text{ dB} = -73.0\text{ dBm}$. Crucially, RSSI sampling continues for all gateways even while \texttt{linkUp = false} so links recover naturally when the UAV exits an urban shadow. Cross-language unit tests verify $0/1000$ tick mismatches across 13 drop and 13 recovery cycles between compiled C++ and JavaScript.
+
+\subsection{Handover Policies and Automatic Gateway Failover}
+Central evaluates candidate gateways with \texttt{linkUp = true} using a shared hysteresis and TTT gate. Under the default \textbf{RSSI~A3} policy, a switch from serving gateway $s$ to candidate $g$ is initiated if $F_g(k) - F_s(k) \ge H_{\mathrm{dB}}$ holds continuously for $\mathrm{TTT}$. For comparative evaluation, we also include:
+\begin{itemize}
+  \item \textbf{RSSI+RT:} Filters candidates by geometric residence time $\mathrm{RT}_g(k) \ge 6.0\text{ s}$ (computed from the 2D ray--circle intersection with nominal radius $R_{\mathrm{est}} = 40\text{ m}$, returning $0\text{ s}$ outside $R_{\mathrm{est}}$ and $10\text{ s}$ when stationary inside) before applying RSSI~A3, falling back to any available gateway when $\mathrm{RT}_s(k) < 0.8\text{ s}$.
+  \item \textbf{SAW}~\cite{ciardiello2023comparison}: Equal-weight linear utility $S_g = \frac{1}{3} r_1 + \frac{1}{3} r_2 + \frac{1}{3} r_3$, where $r_1 = \mathrm{clip}((F_g + 90)/50, 0, 1)$, $r_2 = \mathrm{clip}(\mathrm{RT}_g / 10, 0, 1)$, and $r_3 = 1 - \ell_g$.
+  \item \textbf{TOPSIS}~\cite{ciardiello2023comparison}: Euclidean relative closeness over the same normalized criteria vector $(r_1, r_2, r_3)$ with equal weights.
+  \item \textbf{Ablations (\texttt{A-TTT}, \texttt{Skip}):} A $2\times 2$ factorial matrix on SAW toggling residence-time-scaled TTT ($\mathrm{TTT}_{\mathrm{eff}} = \mathrm{clip}(\mathrm{TTT}_0 \cdot \mathrm{RT}_s / 6,\allowbreak 100,\allowbreak 640)\text{ ms}$) and short-dwell skipping ($\mathrm{RT}_{\mathrm{eff}} = \mathrm{RT}_g(1 - 0.5\ell_g) < 6\text{ s}$)~\cite{arshad2016topology, addali2019dynamic} to test whether added complexity improves blind performance.
+\end{itemize}
+
+\textbf{Automatic Failover:} During normal operation, Central locks its decision reference to fresh \texttt{Proxy\allowbreak Metrics\allowbreak Report} frames arriving from the active gateway $s$. If gateway $s$ crashes or stops forwarding for longer than $\tau_{\mathrm{stale}} = 1500\text{ ms}$, \texttt{Gate::\allowbreak select\allowbreak Reference()} automatically falls back to the freshest report received from any alive backup gateway ($g \neq s$), marks the serving link unavailable (bypassing hysteresis and TTT), and dispatches a \texttt{Handover\allowbreak Request} through the backup gateway. Upon receiving \texttt{Handover\allowbreak Ack} from the proxy via the backup gateway, Central atomically updates \texttt{RouteTable}, restoring bidirectional telemetry and uplink commands. Importantly, during the brief post-switch transition when a newly confirmed gateway is alive and fresh, \texttt{select\allowbreak Reference()} waits for the proxy's first fresh report confirming \texttt{active\allowbreak Gateway}~$= s$ rather than triggering spurious failover bounces.
+
+% =========================================================================
+\section{Experimental Methodology}
+\label{sec:setup}
+% =========================================================================
+
+Table~\ref{tab:params} lists all model and testbed parameters. To separate model-computed analysis from live software-in-the-loop measurements, we structure the evaluation around five system questions:
+
+\begin{table}[t]
+  \centering
+  \caption{Channel, Outage, and Testbed Configuration Parameters}
+  \label{tab:params}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\columnwidth}{@{}lY@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Arena \& Deployment}} \\
+    World / Buildings & \texttt{map\_PBL3.sdf} (12 AABBs, $6$--$22\text{ m}$) \\
+    Baseline 3-GW Layout & $D = 60\text{ m}$ equilateral, $z_{\mathrm{GW}} = 3.6\text{ m}$ \\
+    UAV Cruise Altitude & $z_{\mathrm{UAV}} = 10.0\text{ m}$ \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{3D NLoS Radio Channel}} \\
+    Ref.\ RSSI / Exponent & $P_0 = -40\text{ dBm}$ ($d_0=1\text{ m}$), $n=2.0$ \\
+    Shadowing (Gudmundson) & $\sigma_{\mathrm{sh}} = 3.0\text{ dB}$, $d_{\mathrm{corr}} = 5.0\text{ m}$ \\
+    Meas.\ Noise / L3 Filter & $\sigma_{\mathrm{meas}} = 1.5\text{ dB}$, $1\text{ dB}$ step, $a=0.5$ \\
+    Dynamic 3D NLoS Loss & $L_{\mathrm{NLoS}} = 15.0\text{ dB}$ (10~Hz cadence) \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Signal-Only RLF \& Positioning Noise}} \\
+    Primary Thresholds & $Q_{\mathrm{out}} = -75\text{ dBm}$, $Q_{\mathrm{in}} = -73\text{ dBm}$ \\
+    Counters / Sensitivity & $N_{310}=3, N_{311}=1$; $Q_{\mathrm{out}}\!\in\!\{-73,-75,-78\}$ \\
+    RT Sensor Noise & $\sigma_{\mathrm{pos}} = 1.5\text{ m}$, $\sigma_{\mathrm{vel}} = 0.5\text{ m/s}$ \\
+    Nominal Radius Sweep & $R_{\mathrm{est}} \in \{35, 40, 45\}\text{ m}$ \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Live PX4 SITL Testbed}} \\
+    Autopilot / Simulator & PX4 SITL (\texttt{gz\_x500}) + Gazebo Harmonic \\
+    Uplink Control Probe & $2\text{ Hz}$ \texttt{MAV\_\allowbreak CMD\_\allowbreak DO\_\allowbreak CHANGE\_\allowbreak SPEED} \\
+    Failover Timeouts & $\tau_{\mathrm{stale}} = 1500\text{ ms}$, GW timeout $3000\text{ ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{Test~1 (Coverage Expansion \& Fair Policy Benchmark --- Model-Computed):} Compares 1~GW (\texttt{NO\_\allowbreak HANDOVER}) against 3~GWs on 2D coverage and on a disjoint blind benchmark (\texttt{T4\_\allowbreak mapPBL3}, $n = 500$ unseen random corridors across all 6 directed gateway pairs and speeds $\{2, 5, 10\}\text{ m/s}$, seeds $1001$--$1500$, avoiding tall buildings by $\ge 2.5\text{ m}$). Every policy receives an identical 42-cell tuning budget (7 quantile-matched native $H$ levels $\times$ 6 $\mathrm{TTT} \in \{0..500\}\text{ ms}$) strictly on tuning seeds $1$--$100$ over recorded \texttt{K1/K2} flights before freezing parameters for blind testing. Separate PRNG streams isolate channel noise, ACK delay, and positioning noise to enforce strict Common Random Numbers (CRN). Proportions are reported with Wilson 95\% confidence intervals~\cite{wilson1927probable}; paired comparisons use McNemar's test, Agresti--Min paired difference CIs (non-inferiority margin $\Delta_{\mathrm{NI}} = +2.0\text{ pp}$), Wilcoxon signed-rank tests, and Holm--Bonferroni correction~\cite{holm1979simple}.
+  \item \textbf{Test~2 (Telemetry Continuity \& Packet Duplication --- Live PX4 SITL):} Five paired flights each (seeds $1001$--$1005$, $5\text{ m/s}$) for default \texttt{RSSI A3} ($H=2.31\text{ dB}, \mathrm{TTT}=0\text{ ms}$) and comparison \texttt{SAW} ($H=0.2065, \mathrm{TTT}=100\text{ ms}$) along the 3D NLoS \texttt{K3} corridor $(5,-15,10)\!\to\!(55,-15,10)\text{ m}$. A raw MAVLink~v2 header parser inspects every wire frame before dialect decoding so messages unknown to \texttt{pymavlink.\allowbreak common} (e.g., \texttt{ESC\_INFO}) are not miscounted as network loss, yielding true packet loss rate (PLR), exact byte-identical duplicates, and inter-arrival gap distributions.
+  \item \textbf{Test~3 (Uplink Control Delivery --- Live PX4 SITL):} Concurrent with Test~2, the mission client injects real $2\text{ Hz}$ \texttt{MAV\_\allowbreak CMD\_\allowbreak DO\_\allowbreak CHANGE\_\allowbreak SPEED} uplink commands through Central and measures \texttt{COMMAND\_ACK} delivery rate and round-trip latency (RTT) across handovers.
+  \item \textbf{Test~4 (Mid-Flight Gateway Crash Failover --- Live PX4 SITL):} Three flights (seeds $1001$--$1003$) fly $(5,5,10)\!\to\!(50,5,10)\text{ m}$ at $5\text{ m/s}$ starting on GW~A. When the UAV crosses $x = 22\text{ m}$ (actively served by GW~A inside the A--B overlap), \texttt{gateway\_a} is terminated with \texttt{SIGKILL}. We measure telemetry blackout duration, Central switch time, uplink ACK loss/recovery, and mission completion.
+  \item \textbf{Test~5 (Network Scalability \& Spacing --- Model-Computed):} Sweeps gateway count $K \in \{1, 2, 3, 4, 6\}$ over the $130\times 120\text{ m}$ \texttt{map\_PBL3} arena and inter-gateway spacing $D \in [40, 140]\text{ m}$ for a 3-GW equilateral triangle over a $220\times 210\text{ m}$ wide domain, excluding unflyable building interiors at $z=10\text{ m}$.
+\end{enumerate}
+
+% =========================================================================
+\section{Experimental Results}
+\label{sec:results}
+% =========================================================================
+
+\subsection{Network Scalability and Spacing (Test~5)}
+Fig.~\ref{fig:scale} and Table~\ref{tab:test5} quantify 3D NLoS coverage at $z = 10\text{ m}$ ($Q_{\mathrm{out}} = -75\text{ dBm}$). Moving from 1~GW to the 3-GW baseline expands usable arena coverage by $1.96\times$ (from $40.86\%$ to $79.97\%$, or $6{,}072$ to $11{,}884\text{ m}^2$) while lifting mean best RSSI by $+9.07\text{ dB}$ ($-78.96$ to $-69.89\text{ dBm}$) and creating a $30.79\%$ multi-gateway overlap zone for seamless handover. Adding a fourth north-central gateway barely alters outer coverage ($80.00\%$) because it lies within existing A--B reach, but boosts $\ge 2$-GW redundancy from $30.79\%$ to $50.55\%$; six gateways reach $93.97\%$ coverage and cut blind spots to $6.03\%$.
+
+Sweeping equilateral spacing $D$ from $40$ to $140\text{ m}$ reveals a clear coverage--overlap trade-off (Fig.~\ref{fig:scale}(b)). While total covered area over the $220\times 210\text{ m}$ domain increases from $13{,}712\text{ m}^2$ ($D=40\text{ m}$) to $24{,}044\text{ m}^2$ ($D=120\text{ m}$), the $\ge 2$-GW handover overlap along inter-gateway corridors drops sharply from $100\%$ ($40\text{ m}$) to $70.30\%$ ($60\text{ m}$), $23.05\%$ ($70\text{ m}$), and $0\%$ at $D \ge 120\text{ m}$, where corridor blind spots emerge ($93.0\%$ coverage at $120\text{ m}$; $62.4\%$ at $140\text{ m}$). Thus $D = 60\text{ m}$ sits at a practical planning knee preserving $100\%$ flyable corridor coverage with ample handover margin ($\min\text{RSSI} = -69.74\text{ dBm}$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig2_scalability_coverage.pdf}
+  \caption{Test~5 (model-computed 3D NLoS at $z=10\text{ m}$): (a) usable coverage and $\ge 2$-GW overlap vs.\ gateway count $K$ in \texttt{map\_PBL3}; (b) wide-area covered footprint ($220\times 210\text{ m}$) vs.\ inter-gateway corridor coverage and handover overlap across spacing $D \in [40, 140]\text{ m}$.}
+  \label{fig:scale}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Test~5: 3D NLoS Coverage Scaling in \texttt{map\_PBL3} ($Q_{\mathrm{out}}=-75\text{ dBm}$)}
+  \label{tab:test5}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule
+    \thead[bl]{Deployment} & \thead[br]{Cov.\\(\%)} & \thead[br]{$\ge$2 GW\\(\%)} & \thead[br]{Blind\\(\%)} & \thead[br]{Mean RSSI\\(dBm)} \\
+    \midrule
+    1 GW ($A$) & 40.86 &  0.00 & 59.14 & $-78.96$ \\
+    2 GW ($A,B$) & 61.75 & 17.17 & 38.25 & $-74.01$ \\
+    \textbf{3 GW ($A,B,C$)$^*$} & \textbf{79.97} & \textbf{30.79} & \textbf{20.03} & \textbf{$-$69.89} \\
+    4 GW ($A$--$D$) & 80.00 & 50.55 & 20.00 & $-69.37$ \\
+    6 GW ($A$--$F$) & 93.97 & 57.74 &  6.03 & $-67.53$ \\
+    \bottomrule
+  \end{tabular*}
+
+  \vspace{3pt}
+  \parbox{\columnwidth}{\footnotesize $^*$Baseline equilateral deployment with inter-gateway spacing $D = 60\text{ m}$.}
+\end{table}
+
+\subsection{1~GW vs.\ 3~GW and Handover Policy Comparison (Test~1)}
+Table~\ref{tab:t4} and Fig.~\ref{fig:t4} report the frozen blind evaluation on \texttt{T4\_mapPBL3} ($n = 500$ unseen corridors) with signal-only RLF and positioning noise ($\sigma_{\mathrm{pos}}=1.5\text{ m}$, $\sigma_{\mathrm{vel}}=0.5\text{ m/s}$). Without handover (\texttt{1 GW}), $92.8\%$ of flights ($464/500$) suffer RLF and mean connected uptime falls to $77.95\%$. Enabling 3-GW handover slashes RLF by $79.8$--$89.4$ percentage points ($p_{\mathrm{Holm}} < 10^{-4}$) and raises connected uptime to $98.24\%$--$98.96\%$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig3_policy_pareto_t4.pdf}
+  \caption{Test~1 blind evaluation on \texttt{T4\_mapPBL3} ($n=500$ unseen corridors, signal-only RLF, $\sigma_{\mathrm{pos}}=1.5\text{ m}$): (a) Radio RLF with Wilson 95\% CIs and connected uptime; (b) Pareto trade-off between Radio RLF and handover count among 3-GW policies.}
+  \label{fig:t4}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Test~1: Primary Blind Evaluation on \texttt{T4\_mapPBL3} ($n=500$ Unseen Corridors, Seeds $1001$--$1500$, Signal-Only RLF + RT Noise)}
+  \label{tab:t4}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccccl@{}}
+    \toprule
+    \thead[bl]{Policy} & \thead[bl]{Tuned\\$(H^*, \mathrm{TTT}^*)$} & \thead[bc]{RLF (\%)\\\relax [Wilson 95\% CI]} & \thead[bc]{Uptime\\(\%)} & \thead[bc]{HO/\\flt} & \thead[bc]{PP/\\min} & \thead[bc]{Margin\\(dB)} & \thead[bc]{K2 PP\\(/min)$^\dagger$} & \thead[bl]{vs.\ RSSI A3\\($\Delta$RLF, $p_{\mathrm{Holm}}$)} \\
+    \midrule
+    \texttt{NO\_HANDOVER} (1 GW) & --- & 92.8 [90.2, 94.8] & 77.95 & 0.00 & 0.00 & --- & 0.00 & $+89.4\text{ pp}$, $p<10^{-4}$ \\
+    \textbf{\texttt{RSSI A3} (Default)} & $2.31\text{ dB}, 0\text{ ms}$ & \textbf{3.4 [2.1, 5.4]} & 98.24 & 2.41 & 2.93 & 3.27 & 3.94 & Reference \\
+    \texttt{RSSI+RT} & $1.12\text{ dB}, 0\text{ ms}$ & 6.2 [4.4, 8.7] & 98.76 & 1.83 & 1.10 & 3.70 & 9.30 & $+2.8\text{ pp}$ (fewer HO) \\
+    \texttt{TOPSIS} (Tuned) & $0.6583, 0\text{ ms}$ & 11.4 [8.9, 14.5] & 98.34 & 2.38 & 3.62 & 5.54 & 11.48 & $+8.0\text{ pp}$ (high PP) \\
+    \texttt{SAW} (Tuned/\texttt{T100}) & $0.2065, 100\text{ ms}$ & 12.8 [10.2, 16.0] & \textbf{98.96} & \textbf{1.25} & \textbf{0.43} & 4.01 & \textbf{0.19} & $+9.4\text{ pp}$, $p<10^{-4}$ \\
+    \texttt{SAW\_ATTT} (Ablation) & $0.2065, \text{A-TTT}$ & 12.8 [10.2, 16.0] & 98.96 & 1.25 & 0.43 & 4.01 & 0.19 & Tie \texttt{SAW} ($p_{\mathrm{Holm}}=1.0$) \\
+    \texttt{ARTS\_SAW} (Ablation) & $0.2065, \text{A-TTT+Skip}$ & 13.0 [10.3, 16.2] & 98.96 & 1.25 & 0.43 & 4.01 & 0.19 & $+9.6\text{ pp}$, $p<10^{-4}$; tie \texttt{SAW} \\
+    \bottomrule
+  \end{tabular*}
+
+  \vspace{3pt}
+  \parbox{\textwidth}{\footnotesize $^\dagger$Diagnostic ping-pong rate on \texttt{K2\_2ms} ($n=200$, seeds $1001$--$1200$). On tuning seeds, \texttt{RSSI\_\allowbreak 3GPP\_\allowbreak SpeedTTT} also selected $\mathrm{TTT}^*=0\text{ ms}$ and matched \texttt{RSSI A3}.}
 \end{table*}
 
-Key observations from Table~\ref{tab:ablation} are as follows:
+Comparing the 3-GW policies exposes three key findings that would be hidden under geometric-disk RLF:
 \begin{enumerate}
-  \item \textit{RSSI Failure at High Speed and Congestion:} Even at its optimal safe point $(2\text{ dB}, 100\text{ ms})$, RSSI suffers $20.0\%$ RLF in K1 ($10\text{ m/s}$), $48.0\%$ RLF in K3 ($10\text{ m/s}$), $1.97\text{ PP/min}$ in K2, and spends $9.52\%$ of K4 flight time on overloaded gateway $C$.
-  \item \textit{SAW vs. TOPSIS (Both Base and ARTS-Enhanced):} Incorporating residence time and load eliminates RLF for both MCDM families. However, fixed-bound SAW eliminates K2 ping-pong completely ($0.00$ vs. $0.69\text{ PP/min}$ for TOPSIS) and achieves $23\%$ lower handover delay. Even when both receive identical Skip and Adaptive-TTT layers, \textbf{ARTS-SAW} strictly outperforms \textbf{ARTS-TOPSIS} on both K2 ping-pong ($0.00$ vs. $0.17\text{ PP/min}$) and K1 trigger delay ($134.2\text{ ms}$ vs. $228.3\text{ ms}$, $-41\%$).
-  \item \textit{Layer-by-Layer Ablation Gain:} Adding Load-Aware Skip (\texttt{SAW + Skip}) removes all residual unnecessary $C$-handovers in K3 at $5\text{ m/s}$ ($1.13 \to 1.00$ HO, $87\% \to 100\%$ skip rate, Wilcoxon $p < 0.001$). Adding RT-Adaptive $\text{TTT}$ (\textbf{ARTS-SAW}) cuts high-speed trigger delay by \textbf{$60\%$} ($334.6 \to 134.2\text{ ms}$, Wilcoxon $p < 0.001$) while preserving $0.00\text{ PP/min}$ in K2 and $0.00\%$ RLF everywhere.
-  \item \textit{Speed Sensitivity and Physical Dwell Limit ($2\text{ m/s}$):} On slow-speed K3 ($2\text{ m/s}$), ARTS-SAW still doubles the $C$-skip rate over plain SAW ($59.0\%$ vs. $29.5\%$; $1.41$ vs. $1.71$ HO). The remaining $41\%$ visits to $C$ occur because at $2\text{ m/s}$ the geometric dwell time $\tau_C \approx 13\text{ s}$ exceeds $T_{\text{skip}} = 6\text{ s}$ before gateway $B$ enters coverage, an inherent physical trade-off of waypoint-free local estimation.
+  \item \textbf{Clear Pareto Trade-Off (Fig.~\ref{fig:t4}(b)):} \texttt{RSSI A3} achieves the lowest Radio RLF ($3.4\%$, $17/500$), outperforming equal-weight \texttt{SAW} by $-9.4\text{ pp}$ ($95\%$ CI $[-11.94, -6.78]$, $47$--$0$ discordant corridors) and \texttt{ARTS-SAW} by $-9.6\text{ pp}$ ($95\%$ CI $[-12.16, -6.96]$, $48$--$0$ discordant corridors, $p_{\mathrm{Holm}} < 10^{-4}$), but incurs the highest switching activity ($2.41\text{ HO/flight}$, $2.93\text{ PP/min}$), which lowers net connected uptime slightly to $98.24\%$ due to per-handover switching interruptions. Conversely, \texttt{SAW} achieves the highest uptime ($98.96\%$), fewest handovers ($1.25$/flight), and lowest ping-pong ($0.43$/min on \texttt{T4}; $0.19$/min on \texttt{K2}), while \texttt{RSSI+RT} forms the balanced knee ($6.2\%$ RLF, $98.76\%$ uptime, $1.83$ HO/flight). \texttt{TOPSIS} is dominated by \texttt{RSSI+RT} on both RLF and ping-pong.
+  \item \textbf{Why Equal-Weight SAW Suffers Higher Signal RLF:} Because $r_1 = (F_g+90)/50$ compresses a $10\text{ dB}$ RSSI drop into only $-0.067$ utility while entering a neighbor's nominal $40\text{ m}$ circle jumps $r_2$ by up to $+0.333$, equal-weight SAW either hands over prematurely to a cliff-edge target near $-75\text{ dBm}$ or clings to a shadowed serving link whose geometric RT remains high. Under our pre-registered $2\times 2$ ablation, neither adaptive TTT nor skipping improves upon fixed \texttt{SAW\_T100} (\texttt{ARTS-SAW} vs.\ \texttt{SAW\_T100}: $+0.2\text{ pp}$ $[-0.35, +0.75]$, $p_{\mathrm{Holm}} = 1.0$; statistically indistinguishable $1.25$ HO/flight and $0.43$ PP/min). We therefore drop adaptive TTT and skipping from the system's core recommendation.
+  \item \textbf{Sensitivity and Positioning Noise Robustness (Fig.~\ref{fig:sens}):} To test threshold and sensor robustness independently of tuning, we evaluate nominal pre-tuning baselines (\texttt{RSSI}/\texttt{RSSI+RT}: $H=2\text{ dB}, \mathrm{TTT}=100\text{ ms}$; \texttt{SAW}: $H=0.06, \mathrm{TTT}=300\text{ ms}$) across $n=200$ \texttt{T4\_mapPBL3} corridors. Across the assumed threshold grid $Q_{\mathrm{out}} \in \{-73, -75, -78\}\text{ dBm} \times N_{310} \in \{2, 3, 5\}$, 1~GW stays at $69.0\%$--$99.5\%$ RLF while \texttt{RSSI} consistently maintains lower RLF than equal-weight \texttt{SAW} under tighter thresholds (e.g., $24.5\%$ vs.\ $43.5\%$ at $-73\text{ dBm}, N_{310}=3$). Introducing positioning/velocity noise and nominal-radius mismatch ($R_{\mathrm{est}} \in \{35, 40, 45\}\text{ m}$, Fig.~\ref{fig:sens}(b)) leaves \texttt{RSSI} strictly invariant ($6.0\%$) and \texttt{RSSI+RT} stable ($7.5\%$--$10.0\%$), whereas overestimating $R_{\mathrm{est}}=45\text{ m}$ degrades equal-weight \texttt{SAW} from $17.5\%$ to $22.5\%$ via premature handovers. In a diagnostic southern-arc load sweep (\texttt{K4}, $C=70\%$--$95\%$, tuned policies), equal-weight \texttt{SAW} cuts overloaded-gateway ticks from $34.9\%$ to $4.2\%$--$4.9\%$, but pushes RLF to $53.0\%$ because linear load weighting lacks a radio-survival floor when the overloaded gateway provides the sole strong link.
 \end{enumerate}
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\linewidth]{figures/fig3_k3_trace.pdf}
-\caption{Gateway serving sequence and 3D NLoS RSSI trace on corridor K3 ($5\text{ m/s}$, seed 1), illustrating direct skip ($A \to B$) achieved by ARTS-SAW compared to RSSI, TOPSIS, and fixed SAW.}
-\label{fig:k3trace}
-\end{figure}
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.86\linewidth]{figures/fig4_speed_ablation.pdf}
-\caption{Speed sensitivity on corridor K3 ($v \in \{2, 5, 10\}\text{ m/s}$, 200 seeds, 95\% CI): (a) handover count per flight and (b) gateway-$C$ skip rate.}
-\label{fig:speed}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig4_sensitivity_and_noise.pdf}
+  \caption{Model-computed robustness checks on \texttt{T4\_mapPBL3} ($n=200$, nominal pre-tuning baselines: \texttt{RSSI}/\texttt{RSSI+RT} $H=2\text{ dB}, \mathrm{TTT}=100\text{ ms}$; \texttt{SAW} $H=0.06, \mathrm{TTT}=300\text{ ms}$): (a) RLF sensitivity across assumed $Q_{\mathrm{out}} \in \{-73,-75,-78\}\text{ dBm}$ (solid lines: $N_{310}=3$; shaded bands: $N_{310} \in [2,5]$); (b) impact of positioning/velocity noise ($\sigma_{\mathrm{pos}}=1.5\text{ m}, \sigma_{\mathrm{vel}}=0.5\text{ m/s}$) and nominal radius mismatch $R_{\mathrm{est}} \in \{35, 40, 45\}\text{ m}$.}
+  \label{fig:sens}
 \end{figure*}
 
-\subsection{End-to-End PX4 SITL C++ Testbed Verification}
-To cross-validate the 200-seed Monte Carlo model against live MAVLink v2 UDP/TCP networking, we executed five end-to-end flights through the full C++ stack (\texttt{PX4 SITL} $\leftrightarrow$ \texttt{udp\_proxy.exe} at $10\text{ Hz}$ with Gudmundson shadowing, L3 filtering, and 3D Ray--AABB NLoS $\leftrightarrow$ three \texttt{gateway.exe} instances $\leftrightarrow$ \texttt{central.exe}, fixed seed $11$), including a mandatory-bridge safety corridor ($(22,-15,10)\to(30,-42,10)\to(38,-15,10)\to(52,-12,10)\text{ m}$) where gateway $C$ is the sole reachable link at $(30,-42,10)\text{ m}$ ($d_A=d_B=51.6\text{ m}>40\text{ m}$, $d_C=10.0\text{ m}$).
+\subsection{Live Closed-Loop PX4 SITL System Validation (Tests~2, 3, and~4)}
+All 13 live PX4 SITL flights executed end-to-end through the compiled C++ proxy, three gateways, and central controller completed cleanly with zero failsafes (Table~\ref{tab:sitl}, Fig.~\ref{fig:sitl}).
 
-\begin{table}[!t]
-\centering
-\caption{End-to-End PX4 SITL C++ Testbed Verification (Live MAVLink v2 Flights, Seed 11)}
-\label{tab:sitl}
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-\textbf{Live Test Case} & \textbf{Route Chain} & \textbf{HO} & \textbf{PLR (\%)} & \textbf{Max Gap (ms)} & \textbf{Unsafe Skip} \\
-\midrule
-K3 ($5\text{ m/s}$) $\cdot$ SAW & A $\to$ B & 1 & $5.00\%$ & $96.5$ & $0.0\%$ \\
-K3 ($5\text{ m/s}$) $\cdot$ ARTS-SAW & A $\to$ B & 1 & $4.84\%$ & $100.2$ & $0.0\%$ \\
-K4 ($C=85\%$) $\cdot$ SAW & A $\to$ B & 1 & $4.88\%$ & $100.5$ & $0.0\%$ \\
-K4 ($C=85\%$) $\cdot$ ARTS-SAW & A $\to$ B & 1 & $4.86\%$ & $96.7$ & $0.0\%$ \\
-Safety Bridge ($C$ req.) & A $\to$ C $\to$ B & 2 & $4.86\%$ & $96.5$ & $\mathbf{0.0\%}$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-As reported in Table~\ref{tab:sitl} and visualized from the live proxy telemetry traces in Fig.~\ref{fig:live}, every end-to-end flight maintained continuous MAVLink v2 connectivity with maximum inter-packet telemetry gaps of $96.5$--$100.5\text{ ms}$ (well below the $500\text{ ms}$ probe timeout) and stable PLR of $4.84\%$--$5.00\%$. On K3 and K4, ARTS-SAW cleanly bypassed transient/congested gateway $C$ in a single handover ($A\to B$), closely matching the 200-seed replay predictions. Critically, on the \textit{Safety Bridge} flight, the safety-stay guard ($T_{\text{safe}}=0.8\text{ s}$) prevented any unsafe skip and executed a seamless two-hop transition ($A \to C \to B$, $96.5\text{ ms}$ max gap, $0.0\%$ unsafe skip).
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.88\linewidth]{figures/fig5_live_sitl.pdf}
-\caption{Live end-to-end PX4 SITL C++ trajectory traces recorded by \texttt{udp\_proxy.exe} ($10\text{ Hz}$, 3D NLoS) under ARTS-SAW: (a) corridor K3 bypassing transient gateway $C$ ($A \to B$, $\text{HO}=1$) and (b) Safety Bridge safely engaging mandatory gateway $C$ ($A \to C \to B$, $\text{Unsafe Skip}=0\%$).}
-\label{fig:live}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/fig5_live_sitl_tests234.pdf}
+  \caption{Live closed-loop PX4 SITL measurements (13 flights, signal-only RLF, 3D NLoS): (a) per-suite uplink \texttt{COMMAND\_ACK} delivery, raw MAVLink~v2 PLR, mean RTT, handover count, and duplicate count; (b) live RSSI and automatic failover trace for flight \texttt{T4\_\allowbreak FAILOVER\_\allowbreak RSSI\_\allowbreak s1002} when GW~A is terminated via \texttt{SIGKILL} at $x=22\text{ m}$.}
+  \label{fig:sitl}
 \end{figure*}
 
-% ============================================================================
-% SECTION VI: CONCLUSION AND FUTURE WORK
-% ============================================================================
-\section{Conclusion and Future Work}
+\begin{table*}[t]
+  \centering
+  \caption{Tests~2, 3, and~4: Live Closed-Loop PX4 SITL Measurements (13/13 Flights Completed, Mean $\pm$ SD)}
+  \label{tab:sitl}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+    \toprule
+    \thead[bl]{Test Suite} & \thead[bc]{Flts} & \thead[bc]{HO} & \thead[bc]{True PLR\\(\%)} & \thead[bc]{Dup.} & \thead[bc]{Max Gap\\(ms)} & \thead[bc]{Uplink ACK\\(\%, $n/N$)} & \thead[bc]{Uplink RTT\\(ms)} & \thead[bc]{Failover (ms)\\Switch / Gap} & \thead[bc]{RLF} \\
+    \midrule
+    \texttt{T23\_RSSI\_A3} (Default) & 5/5 & $3.20 \pm 1.79$ & $0.01 \pm 0.03$ & 0 & $97.0 \pm 1.6$ & \makecell{$100.0 \pm 0.0$\\(274/274)} & $56.1 \pm 3.8$ & --- & 0/5 \\
+    \addlinespace[3pt]
+    \texttt{T23\_SAW} (Comparison)   & 5/5 & $1.00 \pm 0.00$ & $0.00 \pm 0.00$ & 0 & $97.1 \pm 1.4$ & \makecell{$100.0 \pm 0.0$\\(275/275)} & $54.1 \pm 2.8$ & --- & 0/5 \\
+    \addlinespace[3pt]
+    \texttt{T4\_FAILOVER\_RSSI}      & 3/3 & $1.33 \pm 0.58$ & $5.90 \pm 0.56$ & 0 & $1498.7 \pm 74.6$ & \makecell{$93.6 \pm 0.2$\\(131/140)} & $52.0 \pm 2.8$ & \makecell{$1607 \pm 69$ /\\$1499 \pm 75$} & 0/3 \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{itemize}
+  \item \textbf{Telemetry Continuity and Zero Duplication (Test~2):} Across the 10 normal handover flights ($16{,}868$ raw MAVLink~v2 telemetry frames), \texttt{T23\_SAW} delivered $100\%$ of frames ($0/8{,}477$ lost) with exactly $1.0 \pm 0.0$ clean $A\!\to\!B$ handover per flight, while \texttt{T23\_RSSI\_A3} lost only $1/8{,}391$ frames ($0.01\%$) across $3.20 \pm 1.79$ handovers per flight (including $C$ detours and $A\!\leftrightarrow\!B$ switches, mirroring the Monte Carlo trade-off). Both policies maintained $0$ duplicate frames ($0.00\%$), zero telemetry gaps above $200\text{ ms}$ (max gap $97.0$--$97.1\text{ ms}$), and $0/10$ proxy RLF events.
+  \item \textbf{Bidirectional Control Integrity (Test~3):} All $549/549$ active $2\text{ Hz}$ uplink commands ($274/274$ on \texttt{RSSI A3}; $275/275$ on \texttt{SAW}) received valid PX4 \texttt{COMMAND\_ACK} replies across live handovers with mean RTTs of $56.1 \pm 3.8\text{ ms}$ and $54.1 \pm 2.8\text{ ms}$ ($p_{95} \approx 92$--$117\text{ ms}$).
+  \item \textbf{Gateway Crash Failover (Test~4):} In all $3/3$ flights where \texttt{gateway\_a} was hard-killed at $x = 22\text{ m}$ while actively serving the UAV, Central detected stale metrics after $\tau_{\mathrm{stale}} = 1500\text{ ms}$, switched automatically to GW~B (or $A\!\to\!C\!\to\!B$ on seed 1003), and completed the mission and RTL safely (Fig.~\ref{fig:sitl}(b)). Measured telemetry blackout was $1498.7 \pm 74.6\text{ ms}$ ($1419.9$--$1568.2\text{ ms}$), with Central switch logged on the proxy's next $100\text{ ms}$ CSV tick at $1607 \pm 69\text{ ms}$. Packet loss rose to $5.90 \pm 0.56\%$ ($75$--$90$ frames lost at $\approx 59\text{ pkt/s}$, consistent with a $1.5\text{ s}$ blackout in a $25\text{ s}$ flight), duplicates remained $0$, and uplink ACK rate was $93.6 \pm 0.2\%$ ($131/140$---only the $3$ probes sent during the $1.5\text{ s}$ crash window were lost, followed by immediate $100\%$ command recovery at $52.0 \pm 2.8\text{ ms}$ RTT).
+\end{itemize}
+
+% =========================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+% =========================================================================
+
+\textbf{Architectural Positioning:} Compared with cellular VPN telemetry~\cite{menon2025mobile}, our private multi-gateway architecture operates independently of public mobile networks and provides full operator control over handover policies and failover timers. Compared with UAV-centric multi-AP systems~\cite{shaikh2018robust}, centralizing handover decisions eliminates multi-dongle hardware overhead on the UAV while achieving zero-duplicate telemetry and $100\%$ normal-handover uplink ACK delivery.
+
+\textbf{Policy Selection Guideline:} For safety-critical urban flights where avoiding radio outage is paramount, standard \texttt{RSSI A3} ($3.4\%$ RLF, no position dependency) is the most reliable default. When minimizing control-plane switching and ping-pong matters, \texttt{RSSI+RT} offers a strong middle ground ($6.2\%$ RLF, $98.76\%$ uptime), whereas equal-weight \texttt{SAW} should only be used with a radio-survival guard to prevent premature switching or load-induced RLF.
+
+\textbf{Limitations:} Four scope boundaries must be noted. First, all live tests ran in PX4 SITL over loopback UDP/TCP rather than outdoor RF hardware, so physical MAC contention and antenna radiation patterns are not captured. Second, $Q_{\mathrm{out}} = -75\text{ dBm}$ is an assumed channel threshold rather than a hardware receiver sensitivity link budget, though sensitivity sweeps over $\{-73, -75, -78\}\text{ dBm}$ confirm consistent policy rankings. Third, evaluation is scoped to a pre-surveyed urban arena (\texttt{map\_PBL3}); generalization to arbitrary unmapped cities requires online obstruction estimation. Fourth, reducing $\tau_{\mathrm{stale}}$ below $1500\text{ ms}$ could shorten failover outage further at the risk of false failovers under real backhaul jitter, which warrants field testing on embedded hardware.
+
+% =========================================================================
+\section{Conclusion}
 \label{sec:conclusion}
+% =========================================================================
 
-This paper presented \textbf{ARTS-SAW}, a lightweight $O(N)$ three-layer handover algorithm combining fixed-bound SAW scoring, waypoint-free load-aware handover skipping with a safety-stay guard, and residence-time-adaptive $\text{TTT}$ scaling for multi-gateway UAV telemetry in 3D urban environments. Under fair, identical 3-criteria weighting and 200-seed paired evaluation over real PX4 SITL trajectories, fixed-bound SAW doubles the safe $(H, \text{TTT})$ operating region relative to TOPSIS ($39/42$ vs. $19/42$), while ARTS-SAW eliminates high-speed RLF ($0.00\%$), suppresses boundary ping-pong ($0.00\text{ PP/min}$), achieves $100\%$ transient-cell skipping at $5$--$10\text{ m/s}$, avoids congested gateways ($0.00\%$ overload residence), and cuts high-speed handover delay by $60\%$ ($p < 0.001$).
+This paper presented and evaluated a centralized multi-gateway handover architecture for extending urban UAV connectivity on PX4 and MAVLink~v2. Across five system tests spanning 3D NLoS coverage scaling, 500 blind Monte Carlo corridors, and 13 live closed-loop PX4 SITL flights, deploying three gateways expanded usable coverage by $1.96\times$ ($40.86\%$ to $79.97\%$), cut blind-test RLF from $92.8\%$ to $3.4\%$ under default RSSI~A3, and raised uptime from $77.95\%$ to $98.24\%$--$98.96\%$. Live SITL flights confirmed $0.00\%$--$0.01\%$ normal handover packet loss, zero duplicates, $100\%$ uplink command acknowledgment ($54$--$56\text{ ms}$ RTT), and automatic recovery in $\approx 1.5\text{ s}$ after a mid-flight gateway crash. Future work will port the C++ proxy and gateway daemons to Raspberry~Pi companion computers for outdoor multi-gateway flight trials and investigate radio-guarded load balancing.
 
-\textit{Limitations and Future Work:} While our testbed faithfully captures 3D quadrotor kinematics, building occlusion, and MAVLink v2 networking, radio fading remains software-emulated and single-UAV operation is assumed. Future work will incorporate short-horizon trajectory prediction to improve skipping at very low speeds ($2\text{ m/s}$), extend the framework to multi-UAV fleet load coupling, integrate lightweight cryptographic handover authentication~\cite{vasconcelos2023drone, gerenli2025lightweight}, and conduct outdoor field trials with physical RF gateways.
-
-% ============================================================================
-% REFERENCES
-% ============================================================================
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 

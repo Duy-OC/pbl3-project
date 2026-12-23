@@ -1,0 +1,3524 @@
+Gateway metrics CSV: /home/trung-dinh/pbl3-project/config/gateways\../../out/gateway_metrics\gateway_metrics_C_1798018893415_48.csv
+=== PBL3 GATEWAY: HEADER MODULES ===
+Gateway ID: C
+UDP: 0.0.0.0:14562
+Central UDP: 127.0.0.1:14700
+Dialect: development
+Heartbeat timeout: 5 giay
+
+
+=== STATS ===
+UAV online=0 | UAV da hoc=0 | Clients=0
+UDP RX datagrams=0 | UDP RX bytes=0
+MAVLink UAV RX=0 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=0
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=0 B/s | MAVLink UAV RX rate=0 frames/s
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=38 | UDP RX bytes=2546
+MAVLink UAV RX=0 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=4
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=498.157 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=0
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=78 | UDP RX bytes=5226
+MAVLink UAV RX=0 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=8
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.568 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=0
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=120 | UDP RX bytes=8040
+MAVLink UAV RX=0 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=12
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=550.062 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=0
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=161 | UDP RX bytes=10787
+MAVLink UAV RX=0 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=17
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=534.976 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=0
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=204 | UDP RX bytes=13624
+MAVLink UAV RX=0 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=22
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=555.216 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=0
+=============
+
+UAV 1 OFFLINE (Timeout)
+ACK UAV 1 | command=178 | result=0
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=362 | UDP RX bytes=22050
+MAVLink UAV RX=34 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=29
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1663.27 B/s | MAVLink UAV RX rate=6.71151 frames/s
+  UAV 1: ONLINE | RX frames=34
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=423 | UDP RX bytes=25741
+MAVLink UAV RX=34 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=33
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=729.182 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=34
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=475 | UDP RX bytes=29005
+MAVLink UAV RX=34 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=38
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=651.314 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=34
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=581 | UDP RX bytes=34699
+MAVLink UAV RX=34 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=43
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1128.26 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=34
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=656 | UDP RX bytes=39020
+MAVLink UAV RX=34 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=48
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=849.053 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=34
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=887 | UDP RX bytes=52056
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=55
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=2566.06 B/s | MAVLink UAV RX rate=27.755 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=928 | UDP RX bytes=54803
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=60
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.469 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=971 | UDP RX bytes=57684
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=65
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=566.368 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1013 | UDP RX bytes=60498
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=70
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=561.929 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1054 | UDP RX bytes=63245
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=73
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.747 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1096 | UDP RX bytes=66059
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=78
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=554.656 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1138 | UDP RX bytes=68873
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=83
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=552.66 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1164 | UDP RX bytes=70615
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=88
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=338.633 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1186 | UDP RX bytes=72089
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=92
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=293.857 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1229 | UDP RX bytes=74970
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=97
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=562.263 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1272 | UDP RX bytes=77851
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=102
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=565.504 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1312 | UDP RX bytes=80531
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=107
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.458 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1353 | UDP RX bytes=83278
+MAVLink UAV RX=175 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=112
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=541.24 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=175
+=============
+
+UAV 1 OFFLINE (Timeout)
+ACK UAV 1 | command=178 | result=0
+ACK UAV 1 | command=178 | result=0
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1475 | UDP RX bytes=90283
+MAVLink UAV RX=229 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=119
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1393.09 B/s | MAVLink UAV RX rate=10.739 frames/s
+  UAV 1: ONLINE | RX frames=229
+=============
+
+ACK UAV 1 | command=178 | result=0
+ACK UAV 1 | command=178 | result=0
+ACK UAV 1 | command=178 | result=0
+ACK UAV 1 | command=178 | result=0
+ACK UAV 1 | command=178 | result=0
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1698 | UDP RX bytes=102203
+MAVLink UAV RX=339 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=131
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=2344.54 B/s | MAVLink UAV RX rate=21.6359 frames/s
+  UAV 1: ONLINE | RX frames=339
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1738 | UDP RX bytes=104883
+MAVLink UAV RX=339 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=136
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=529.378 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=339
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1778 | UDP RX bytes=107563
+MAVLink UAV RX=339 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=141
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.484 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=339
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=1899 | UDP RX bytes=114102
+MAVLink UAV RX=347 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=146
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1303.53 B/s | MAVLink UAV RX rate=1.59477 frames/s
+  UAV 1: ONLINE | RX frames=347
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2064 | UDP RX bytes=122803
+MAVLink UAV RX=396 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=152
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1738.86 B/s | MAVLink UAV RX rate=9.79248 frames/s
+  UAV 1: ONLINE | RX frames=396
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2128 | UDP RX bytes=126616
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=157
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=755.31 B/s | MAVLink UAV RX rate=1.58471 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2169 | UDP RX bytes=129363
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=161
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=542.53 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2210 | UDP RX bytes=132110
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=166
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.632 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2251 | UDP RX bytes=134857
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=171
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.688 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2292 | UDP RX bytes=137604
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=175
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.972 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2333 | UDP RX bytes=140351
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=180
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=537.914 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2373 | UDP RX bytes=143031
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=184
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.871 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2380 | UDP RX bytes=143500
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=185
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=91.34 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2422 | UDP RX bytes=146314
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=190
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=549.162 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2463 | UDP RX bytes=149061
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=194
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.391 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2504 | UDP RX bytes=151808
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=199
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=537.369 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2547 | UDP RX bytes=154689
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=204
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=566.246 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2592 | UDP RX bytes=157660
+MAVLink UAV RX=404 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=209
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=584.388 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=404
+=============
+
+ACK UAV 1 | command=178 | result=0
+ACK UAV 1 | command=178 | result=0
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2726 | UDP RX bytes=165128
+MAVLink UAV RX=453 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=216
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1453.17 B/s | MAVLink UAV RX rate=9.53472 frames/s
+  UAV 1: ONLINE | RX frames=453
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2773 | UDP RX bytes=168145
+MAVLink UAV RX=453 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=221
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=597.58 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=453
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2844 | UDP RX bytes=172286
+MAVLink UAV RX=453 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=226
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=815.834 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=453
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=2970 | UDP RX bytes=178880
+MAVLink UAV RX=453 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=231
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1313.57 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=453
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3093 | UDP RX bytes=185317
+MAVLink UAV RX=453 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=235
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1273.1 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=453
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3217 | UDP RX bytes=192381
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=241
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1397.12 B/s | MAVLink UAV RX rate=10.8779 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3258 | UDP RX bytes=195128
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=245
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=546.793 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3299 | UDP RX bytes=197875
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=250
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=534.999 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3340 | UDP RX bytes=200622
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=255
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.302 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3381 | UDP RX bytes=203369
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=260
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.768 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3422 | UDP RX bytes=206116
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=264
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=541.165 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3464 | UDP RX bytes=208930
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=269
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=560.57 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3470 | UDP RX bytes=209332
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=270
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=80.0819 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3512 | UDP RX bytes=212146
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=275
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=551.063 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3554 | UDP RX bytes=214960
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=279
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=559.199 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3594 | UDP RX bytes=217640
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=283
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=531.65 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3635 | UDP RX bytes=220387
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=288
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=549.387 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3677 | UDP RX bytes=223201
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=292
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=552.795 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3774 | UDP RX bytes=228468
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=296
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1035.98 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3837 | UDP RX bytes=232205
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=301
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=738.911 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3879 | UDP RX bytes=235019
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=306
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=555.414 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=3921 | UDP RX bytes=237833
+MAVLink UAV RX=508 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=310
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.351 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=508
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4008 | UDP RX bytes=242966
+MAVLink UAV RX=523 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=314
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1025.85 B/s | MAVLink UAV RX rate=2.9978 frames/s
+  UAV 1: ONLINE | RX frames=523
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4302 | UDP RX bytes=259302
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=322
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=3251.51 B/s | MAVLink UAV RX rate=38.4147 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4343 | UDP RX bytes=262049
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=327
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.23 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4386 | UDP RX bytes=264930
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=332
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=570.561 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4428 | UDP RX bytes=267744
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=336
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=555.702 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4470 | UDP RX bytes=270558
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=341
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.499 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4513 | UDP RX bytes=273439
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=346
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=569.936 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4556 | UDP RX bytes=276320
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=351
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=563.478 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4579 | UDP RX bytes=277861
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=354
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=301.022 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=716
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4605 | UDP RX bytes=279603
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=357
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=342.067 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4648 | UDP RX bytes=282484
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=362
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=568.025 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4690 | UDP RX bytes=285298
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=367
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=556.998 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4732 | UDP RX bytes=288112
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=371
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.835 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4775 | UDP RX bytes=290993
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=376
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=572.036 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4866 | UDP RX bytes=296034
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=381
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=990.31 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=4957 | UDP RX bytes=301031
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=386
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=982.843 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5000 | UDP RX bytes=303912
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=390
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=569.06 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5040 | UDP RX bytes=306592
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=395
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=535.02 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5087 | UDP RX bytes=309609
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=399
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=601.984 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5148 | UDP RX bytes=313300
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=403
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=725.384 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5189 | UDP RX bytes=316047
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=408
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.348 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5230 | UDP RX bytes=318794
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=413
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=541.144 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5271 | UDP RX bytes=321541
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=417
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=539.512 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5312 | UDP RX bytes=324288
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=422
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.31 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5353 | UDP RX bytes=327035
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=427
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=541.624 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5394 | UDP RX bytes=329782
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=431
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=539.481 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5430 | UDP RX bytes=332194
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=436
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=464.491 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5443 | UDP RX bytes=333065
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=439
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=172.624 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5486 | UDP RX bytes=335946
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=444
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=568.762 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5527 | UDP RX bytes=338693
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=448
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.477 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5568 | UDP RX bytes=341440
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=453
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=542.011 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5610 | UDP RX bytes=344254
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=458
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=559.694 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5659 | UDP RX bytes=347361
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=463
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=619.429 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5782 | UDP RX bytes=353798
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=467
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1266.11 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5835 | UDP RX bytes=357085
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=472
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=649.278 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5896 | UDP RX bytes=360732
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=477
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=720.542 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=5938 | UDP RX bytes=363546
+MAVLink UAV RX=716 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=481
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=551.06 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=716
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6000 | UDP RX bytes=367435
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=486
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=777.529 B/s | MAVLink UAV RX rate=1.39951 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6041 | UDP RX bytes=370182
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=491
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.364 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6084 | UDP RX bytes=373063
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=496
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=566.685 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6125 | UDP RX bytes=375810
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=500
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.341 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6166 | UDP RX bytes=378557
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=505
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.318 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6208 | UDP RX bytes=381371
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=510
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=560.518 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6248 | UDP RX bytes=384051
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=514
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=532.221 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6289 | UDP RX bytes=386798
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=519
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=536.104 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6300 | UDP RX bytes=387535
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=521
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=147.225 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=723
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6337 | UDP RX bytes=390014
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=525
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=485.898 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6379 | UDP RX bytes=392828
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=530
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=555.124 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6420 | UDP RX bytes=395575
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=535
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=549.193 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6461 | UDP RX bytes=398322
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=539
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=547.974 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6501 | UDP RX bytes=401002
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=543
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=531.475 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6607 | UDP RX bytes=406696
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=548
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1119.86 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6689 | UDP RX bytes=411310
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=553
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=920.678 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6736 | UDP RX bytes=414371
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=558
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=600.687 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6859 | UDP RX bytes=420808
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=562
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1258.91 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=6960 | UDP RX bytes=426255
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=567
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1074.2 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7044 | UDP RX bytes=430959
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=572
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=928.127 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7086 | UDP RX bytes=433773
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=576
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=550.371 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7126 | UDP RX bytes=436453
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=580
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=531.485 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7168 | UDP RX bytes=439267
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=585
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=559.054 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7209 | UDP RX bytes=442014
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=589
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=543.342 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7250 | UDP RX bytes=444761
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=593
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.43 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7292 | UDP RX bytes=447575
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=598
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=552.239 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7325 | UDP RX bytes=449786
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=603
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=425.909 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7340 | UDP RX bytes=450791
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=605
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=199.371 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7382 | UDP RX bytes=453605
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=609
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.956 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7423 | UDP RX bytes=456352
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=614
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=538.807 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7464 | UDP RX bytes=459099
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=619
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.284 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7506 | UDP RX bytes=461913
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=623
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=554.927 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7564 | UDP RX bytes=465447
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=627
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=693.863 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7679 | UDP RX bytes=471524
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=632
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1204.27 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7726 | UDP RX bytes=474541
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=637
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=602.732 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7768 | UDP RX bytes=477355
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=641
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=559.235 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7811 | UDP RX bytes=480236
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=645
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=566.26 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7879 | UDP RX bytes=484220
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=650
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=784.258 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=7966 | UDP RX bytes=489037
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=655
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=938.065 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8009 | UDP RX bytes=491918
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=660
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=572.398 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8049 | UDP RX bytes=494598
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=663
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=531.758 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8090 | UDP RX bytes=497345
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=668
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.492 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8132 | UDP RX bytes=500159
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=673
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=558.488 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8174 | UDP RX bytes=502973
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=678
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=552.031 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8216 | UDP RX bytes=505787
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=682
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=554.422 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8240 | UDP RX bytes=507395
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=685
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=319.643 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=723
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8264 | UDP RX bytes=509003
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=688
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=318.769 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8306 | UDP RX bytes=511817
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=693
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=558.767 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8349 | UDP RX bytes=514698
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=697
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=569.571 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8391 | UDP RX bytes=517512
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=702
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=561.634 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8434 | UDP RX bytes=520393
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=707
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=570.58 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8517 | UDP RX bytes=525074
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=712
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=923.771 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8619 | UDP RX bytes=530588
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=717
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1091.54 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8660 | UDP RX bytes=533335
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=721
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.007 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8702 | UDP RX bytes=536149
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=726
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=561.013 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8746 | UDP RX bytes=539053
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=731
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=572.707 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8863 | UDP RX bytes=545220
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=735
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1219.47 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8913 | UDP RX bytes=548394
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=740
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=624.787 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8955 | UDP RX bytes=551208
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=745
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=560.108 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=8997 | UDP RX bytes=554022
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=749
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=551.776 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9037 | UDP RX bytes=556702
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=754
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=531.855 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9079 | UDP RX bytes=559516
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=759
+UDP queued=0 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.653 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9120 | UDP RX bytes=562263
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=763
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=543.441 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9143 | UDP RX bytes=563804
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=768
+UDP queued=1 | UDP dropped/cancelled=0
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=298.662 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9168 | UDP RX bytes=565479
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=772
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=333.334 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9210 | UDP RX bytes=568293
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=777
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=557.878 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9251 | UDP RX bytes=571040
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=782
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=544.742 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9293 | UDP RX bytes=573854
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=785
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=556.875 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9335 | UDP RX bytes=576668
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=790
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=550.175 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9431 | UDP RX bytes=581912
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=795
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1022.4 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9521 | UDP RX bytes=586886
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=800
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=983.963 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9564 | UDP RX bytes=589767
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=804
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=567.915 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9664 | UDP RX bytes=595235
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=809
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1081.53 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9758 | UDP RX bytes=600389
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=814
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1004.5 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9838 | UDP RX bytes=604913
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=819
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=884.331 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9889 | UDP RX bytes=608154
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=824
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=641.503 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9931 | UDP RX bytes=610968
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=827
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.451 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=9972 | UDP RX bytes=613715
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=832
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=542.823 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10016 | UDP RX bytes=616663
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=837
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=583.074 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10058 | UDP RX bytes=619477
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=842
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.667 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10101 | UDP RX bytes=622358
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=847
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=571.731 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10140 | UDP RX bytes=624971
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=851
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=519.927 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10151 | UDP RX bytes=625708
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=854
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=146.246 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10193 | UDP RX bytes=628522
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=859
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=557.392 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10234 | UDP RX bytes=631269
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=864
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.449 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10276 | UDP RX bytes=634083
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=869
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=548.952 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10318 | UDP RX bytes=636897
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=873
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=561.922 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10378 | UDP RX bytes=640521
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=878
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=713.932 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10419 | UDP RX bytes=643268
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=883
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=544.605 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10461 | UDP RX bytes=646082
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=888
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=551.492 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10527 | UDP RX bytes=649976
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=892
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=760.368 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10569 | UDP RX bytes=652790
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=897
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=547.911 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10610 | UDP RX bytes=655537
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=901
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=545.88 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10653 | UDP RX bytes=658418
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=906
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=564.012 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10695 | UDP RX bytes=661232
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=910
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=550.225 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10736 | UDP RX bytes=663979
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=915
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=544.448 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10778 | UDP RX bytes=666793
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=919
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=556.161 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10820 | UDP RX bytes=669607
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=924
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=554.053 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=0 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10839 | UDP RX bytes=670880
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=927
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=245.275 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: OFFLINE | RX frames=723
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10870 | UDP RX bytes=672957
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=931
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=414.48 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10912 | UDP RX bytes=675771
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=935
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=559.232 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10953 | UDP RX bytes=678518
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=940
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.336 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=10995 | UDP RX bytes=681332
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=945
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.497 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11066 | UDP RX bytes=685429
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=950
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=805.878 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11121 | UDP RX bytes=688806
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=954
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=665.436 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11174 | UDP RX bytes=692093
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=959
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=648.063 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11216 | UDP RX bytes=694907
+MAVLink UAV RX=723 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=964
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=549.075 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=723
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11435 | UDP RX bytes=706924
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=971
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=2363.67 B/s | MAVLink UAV RX rate=23.7999 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11550 | UDP RX bytes=713045
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=975
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1204.04 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11608 | UDP RX bytes=716579
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=980
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=696.381 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11651 | UDP RX bytes=719460
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=984
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=570.234 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11694 | UDP RX bytes=722341
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=989
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=569.703 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11734 | UDP RX bytes=725021
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=993
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=534.454 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11778 | UDP RX bytes=727969
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=998
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=580.616 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11821 | UDP RX bytes=730850
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1003
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=571.627 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11862 | UDP RX bytes=733597
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1008
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=539.008 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11870 | UDP RX bytes=734133
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1013
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=104.859 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11911 | UDP RX bytes=736880
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1017
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=543.758 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11953 | UDP RX bytes=739694
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1022
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=559.663 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=11995 | UDP RX bytes=742508
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1027
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=561.894 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12038 | UDP RX bytes=745389
+MAVLink UAV RX=844 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1032
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=561.127 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=844
+=============
+
+ACK UAV 1 | command=178 | result=0
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12187 | UDP RX bytes=753365
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1038
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1568.81 B/s | MAVLink UAV RX rate=7.47426 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12230 | UDP RX bytes=756246
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1043
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=562.675 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12345 | UDP RX bytes=762323
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1048
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1199.14 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12474 | UDP RX bytes=769074
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1053
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1319.26 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12593 | UDP RX bytes=775331
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1057
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=1228.8 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12635 | UDP RX bytes=778145
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1062
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=554.376 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12676 | UDP RX bytes=780892
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1067
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=540.318 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12717 | UDP RX bytes=783639
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1071
+UDP queued=1 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=534.863 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12759 | UDP RX bytes=786453
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1076
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=551.776 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12801 | UDP RX bytes=789267
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1081
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=553.733 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12842 | UDP RX bytes=792014
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1086
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=536.451 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+
+UAV 1 OFFLINE (Timeout)
+
+=== STATS ===
+UAV online=1 | UAV da hoc=1 | Clients=0
+UDP RX datagrams=12883 | UDP RX bytes=794761
+MAVLink UAV RX=882 | Client RX=0
+CRC errors=0 (UDP=0, TCP=0) | Signature errors=0
+TCP TX bytes=0 | UDP TX frames=1090
+UDP queued=0 | UDP dropped/cancelled=1
+UDP commands queued=0/512
+Client MAVLink bi chan=0 (chinh sach dieu khien=0, khong co duong den UAV=0, thieu metadata=0) | Slow clients=0
+UDP RX rate=546.643 B/s | MAVLink UAV RX rate=0 frames/s
+  UAV 1: ONLINE | RX frames=882
+=============
+

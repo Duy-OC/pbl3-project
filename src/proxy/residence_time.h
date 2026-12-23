@@ -21,8 +21,12 @@ public:
     {
         const double a = velocity.x * velocity.x + velocity.y * velocity.y;
         const double distance = zone.horizontalDistance(position);
-        if (!(a > 0) || !std::isfinite(a) || !(distance <= zone.radius))
+        if (!std::isfinite(distance) || !std::isfinite(a))
             return std::nullopt;
+        if (distance > zone.radius)
+            return Estimate{0.0, 0.0};
+        if (!(a > 1e-6))
+            return Estimate{10.0, 1.0};
 
         const double dx = position.x - zone.x;
         const double dy = position.y - zone.y;

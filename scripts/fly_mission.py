@@ -64,10 +64,24 @@ class CentralMavClient:
         self.reached_seq = -1
 
         self.rx_packets = 0
+        self.unique_packets = 0
+        self.duplicate_packets = 0
         self.missed_packets = 0
-        self.last_seq: int | None = None
+        self.last_seq_by_comp: dict[int, int] = {}
+        self.recent_sigs: deque[tuple[int, int, int, bytes]] = deque(maxlen=64)
+        self.raw_rx_buf = bytearray()
         self.last_rx_mono: float | None = None
+        self.gaps_ms: list[float] = []
         self.max_gap_ms = 0.0
+        self.gaps_over_200ms = 0
+        self.gaps_over_500ms = 0
+        self.failover_trigger_mono: float | None = None
+        self.failover_max_gap_ms = 0.0
+        self.uplink_pending: deque[float] = deque()
+        self.uplink_sent = 0
+        self.uplink_acked = 0
+        self.uplink_rtts_ms: list[float] = []
+        self.next_uplink_mono = 0.0
         self.next_hb_mono = 0.0
 
     def connect(self):
@@ -97,6 +111,48 @@ class CentralMavClient:
             )
         )
 
+    def _extract_raw_frames(self, chunk: bytes) -> list[tuple[int, int, int, int, bytes]]:
+        """Extract raw MAVLink v2/v1 frames (sysid, compid, seq, msgid, raw_frame) without dialect drops."""
+        self.raw_rx_buf.extend(chunk)
+        frames: list[tuple[int, int, int, int, bytes]] = []
+        buf = self.raw_rx_buf
+        i = 0
+        n = len(buf)
+        while i < n:
+            magic = buf[i]
+            if magic == 0xFD:
+                if i + 10 > n:
+                    break
+                plen = buf[i + 1]
+                incompat = buf[i + 2]
+                flen = 12 + plen + (13 if (incompat & 0x01) else 0)
+                if i + flen > n:
+                    break
+                seq = buf[i + 4]
+                sysid = buf[i + 5]
+                compid = buf[i + 6]
+                msgid = buf[i + 7] | (buf[i + 8] << 8) | (buf[i + 9] << 16)
+                frames.append((sysid, compid, seq, msgid, bytes(buf[i : i + flen])))
+                i += flen
+            elif magic == 0xFE:
+                if i + 6 > n:
+                    break
+                plen = buf[i + 1]
+                flen = 8 + plen
+                if i + flen > n:
+                    break
+                seq = buf[i + 2]
+                sysid = buf[i + 3]
+                compid = buf[i + 4]
+                msgid = buf[i + 5]
+                frames.append((sysid, compid, seq, msgid, bytes(buf[i : i + flen])))
+                i += flen
+            else:
+                i += 1
+        if i > 0:
+            del buf[:i]
+        return frames
+
     def poll(self, record_metrics: bool = False):
         assert self.sock is not None
         now = time.monotonic()
@@ -112,6 +168,47 @@ class CentralMavClient:
             raise RuntimeError("Central closed TCP connection")
 
         rx_mono = time.monotonic()
+        raw_frames = self._extract_raw_frames(chunk)
+        dup_cmd_ack_seqs: set[int] = set()
+        if record_metrics:
+            for sysid_f, comp, seq, msgid_m, raw_bytes in raw_frames:
+                if sysid_f != self.sysid:
+                    continue
+                sig = (comp, seq, msgid_m, raw_bytes)
+                gap = (rx_mono - self.last_rx_mono) * 1000.0 if self.last_rx_mono is not None else 0.0
+                if sig in self.recent_sigs:
+                    self.duplicate_packets += 1
+                    if msgid_m == mavlink2.MAVLINK_MSG_ID_COMMAND_ACK:
+                        dup_cmd_ack_seqs.add(seq)
+                else:
+                    self.recent_sigs.append(sig)
+                    if comp in self.last_seq_by_comp:
+                        delta = (seq - self.last_seq_by_comp[comp]) % 256
+                        if gap > 300.0:
+                            if delta > 1:
+                                self.missed_packets += delta - 1
+                            self.last_seq_by_comp[comp] = seq
+                        elif 0 < delta < 128:
+                            if delta > 1:
+                                self.missed_packets += delta - 1
+                            self.last_seq_by_comp[comp] = seq
+                    else:
+                        self.last_seq_by_comp[comp] = seq
+                    self.unique_packets += 1
+                if self.last_rx_mono is not None:
+                    self.gaps_ms.append(gap)
+                    if gap > self.max_gap_ms:
+                        self.max_gap_ms = gap
+                    if gap > 200.0:
+                        self.gaps_over_200ms += 1
+                    if gap > 500.0:
+                        self.gaps_over_500ms += 1
+                    if self.failover_trigger_mono is not None and rx_mono >= self.failover_trigger_mono:
+                        if gap > self.failover_max_gap_ms:
+                            self.failover_max_gap_ms = gap
+                self.last_rx_mono = rx_mono
+                self.rx_packets += 1
+
         for b in chunk:
             msg = self.mav.parse_char(bytes([b]))
             if msg is None:
@@ -119,21 +216,8 @@ class CentralMavClient:
             if msg.get_srcSystem() != self.sysid:
                 continue
 
-            if record_metrics:
-                seq = msg.get_seq()
-                if self.last_seq is not None:
-                    delta = (seq - self.last_seq) % 256
-                    if delta > 1:
-                        self.missed_packets += delta - 1
-                self.last_seq = seq
-                if self.last_rx_mono is not None:
-                    gap = (rx_mono - self.last_rx_mono) * 1000.0
-                    if gap > self.max_gap_ms:
-                        self.max_gap_ms = gap
-                self.last_rx_mono = rx_mono
-                self.rx_packets += 1
-
             msgid = msg.get_msgId()
+            is_dup = (msgid == mavlink2.MAVLINK_MSG_ID_COMMAND_ACK and msg.get_seq() in dup_cmd_ack_seqs)
             if msgid == mavlink2.MAVLINK_MSG_ID_HEARTBEAT:
                 self.seen_heartbeat = True
                 self.armed = bool(msg.base_mode & mavlink2.MAV_MODE_FLAG_SAFETY_ARMED)
@@ -155,7 +239,19 @@ class CentralMavClient:
             elif msgid == mavlink2.MAVLINK_MSG_ID_MISSION_ACK:
                 self.mission_ack = int(msg.type)
             elif msgid == mavlink2.MAVLINK_MSG_ID_COMMAND_ACK:
-                self.command_acks.append((int(msg.command), int(msg.result)))
+                cmd_id = int(msg.command)
+                res_code = int(msg.result)
+                self.command_acks.append((cmd_id, res_code))
+                if (record_metrics and not is_dup and
+                        cmd_id == mavlink2.MAV_CMD_DO_CHANGE_SPEED and
+                        res_code != mavlink2.MAV_RESULT_IN_PROGRESS and
+                        self.uplink_pending):
+                    while self.uplink_pending and (rx_mono - self.uplink_pending[0]) > 0.45:
+                        self.uplink_pending.popleft()
+                    if self.uplink_pending:
+                        tx_t = self.uplink_pending.popleft()
+                        self.uplink_acked += 1
+                        self.uplink_rtts_ms.append((rx_mono - tx_t) * 1000.0)
             elif msgid == mavlink2.MAVLINK_MSG_ID_MISSION_ITEM_REACHED:
                 self.reached_seq = max(self.reached_seq, int(msg.seq))
             elif msgid == mavlink2.MAVLINK_MSG_ID_EXTENDED_SYS_STATE:
@@ -275,7 +371,11 @@ class CentralMavClient:
                     return result
         return None
 
-    def fly(self, waypoints: list[list[float]], speed: float, timeout_s: float):
+    def fly(self, waypoints: list[list[float]], speed: float, timeout_s: float,
+            probe_uplink_hz: float = 0.0, failover_trigger_x: float | None = None):
+        # Prevent simulated battery drain during multi-flight benchmark suites
+        self.send_msg(self.mav.param_set_encode(self.sysid, self.compid, b"SIM_BAT_DRAIN", 999999.0, mavlink2.MAV_PARAM_TYPE_REAL32))
+        time.sleep(0.1)
         in_air = self.armed and self.landed_state != mavlink2.MAV_LANDED_STATE_ON_GROUND
         items = self.build_mission_items(waypoints, include_takeoff=not in_air, speed=speed)
         self.upload_mission(items)
@@ -319,10 +419,25 @@ class CentralMavClient:
 
         self.reached_seq = -1
         self.rx_packets = 0
+        self.unique_packets = 0
+        self.duplicate_packets = 0
         self.missed_packets = 0
-        self.last_seq = None
+        self.last_seq_by_comp.clear()
+        self.recent_sigs.clear()
+        self.raw_rx_buf.clear()
         self.last_rx_mono = None
+        self.gaps_ms = []
         self.max_gap_ms = 0.0
+        self.gaps_over_200ms = 0
+        self.gaps_over_500ms = 0
+        self.failover_trigger_mono = None
+        self.failover_max_gap_ms = 0.0
+        self.uplink_pending.clear()
+        self.uplink_sent = 0
+        self.uplink_acked = 0
+        self.uplink_rtts_ms = []
+        self.command_acks.clear()
+        self.next_uplink_mono = time.monotonic() + (1.0 / probe_uplink_hz if probe_uplink_hz > 0 else 1e9)
 
         target = waypoints[-1]
         print("EVENT:MISSION_START", flush=True)
@@ -331,6 +446,21 @@ class CentralMavClient:
         deadline = mission_start_mono + timeout_s
         while time.monotonic() < deadline:
             self.poll(record_metrics=True)
+            now_m = time.monotonic()
+            if probe_uplink_hz > 0 and now_m >= self.next_uplink_mono:
+                self.next_uplink_mono = now_m + (1.0 / probe_uplink_hz)
+                # Expire any prior un-acked probe before issuing next slot (prevents FIFO drift after blackout)
+                self.uplink_pending.clear()
+                self.uplink_sent += 1
+                self.uplink_pending.append(now_m)
+                self.send_msg(self.mav.command_long_encode(
+                    self.sysid, self.compid, mavlink2.MAV_CMD_DO_CHANGE_SPEED, 0,
+                    1.0, float(speed), -1.0, 0.0, 0.0, 0.0, 0.0
+                ))
+            if (failover_trigger_x is not None and self.failover_trigger_mono is None and
+                    self.world_pos is not None and self.world_pos[0] >= failover_trigger_x and self.world_pos[2] >= 7.0):
+                self.failover_trigger_mono = now_m
+                print(f"EVENT:FAILOVER_TRIGGER x={self.world_pos[0]:.2f} y={self.world_pos[1]:.2f}", flush=True)
             if self.reached_seq >= len(items) - 1:
                 break
             if self.world_pos is not None and self.reached_seq >= len(items) - 2:
@@ -359,15 +489,46 @@ class CentralMavClient:
                 f"armed={self.armed}, reached={self.reached_seq}/{len(items)-1}, status='{self.last_status}'"
             )
 
+        # Brief drain (300 ms) so the final uplink COMMAND_ACK can arrive before closing metrics
+        drain_until = time.monotonic() + 0.3
+        while time.monotonic() < drain_until and self.uplink_pending:
+            self.poll(record_metrics=True)
+
         print("EVENT:MISSION_END", flush=True)
 
-        total = self.rx_packets + self.missed_packets
+        def pct_val(vals, p):
+            if not vals:
+                return 0.0
+            s = sorted(vals)
+            idx = min(len(s) - 1, max(0, int(math.floor(p * (len(s) - 1)))))
+            return round(s[idx], 2)
+
+        total = self.unique_packets + self.missed_packets
         plr = round((self.missed_packets / total) * 100.0, 2) if total > 0 else 0.0
+        dup_pct = round((self.duplicate_packets / self.rx_packets) * 100.0, 3) if self.rx_packets > 0 else 0.0
+        uplink_ack_pct = round((self.uplink_acked / self.uplink_sent) * 100.0, 2) if self.uplink_sent > 0 else None
         stats = {
             "packetsIn": total,
-            "packetsUnique": self.rx_packets,
+            "packetsUnique": self.unique_packets,
+            "packetsRxTotal": self.rx_packets,
+            "duplicatePackets": self.duplicate_packets,
+            "duplicatePct": dup_pct,
             "plrPct": plr,
+            "meanGapMs": round(sum(self.gaps_ms) / len(self.gaps_ms), 2) if self.gaps_ms else 0.0,
+            "p95GapMs": pct_val(self.gaps_ms, 0.95),
+            "p99GapMs": pct_val(self.gaps_ms, 0.99),
             "maxGapMs": round(self.max_gap_ms, 1),
+            "gapsOver200ms": self.gaps_over_200ms,
+            "gapsOver500ms": self.gaps_over_500ms,
+            "failoverTriggered": self.failover_trigger_mono is not None,
+            "failoverMaxGapMs": round(self.failover_max_gap_ms, 1) if self.failover_trigger_mono is not None else None,
+            "uplinkCmdsSent": self.uplink_sent,
+            "uplinkAcksReceived": self.uplink_acked,
+            "uplinkAckRatePct": uplink_ack_pct,
+            "uplinkRttMeanMs": round(sum(self.uplink_rtts_ms) / len(self.uplink_rtts_ms), 2) if self.uplink_rtts_ms else None,
+            "uplinkRttMedianMs": pct_val(self.uplink_rtts_ms, 0.50) if self.uplink_rtts_ms else None,
+            "uplinkRttP95Ms": pct_val(self.uplink_rtts_ms, 0.95) if self.uplink_rtts_ms else None,
+            "uplinkRttMaxMs": round(max(self.uplink_rtts_ms), 2) if self.uplink_rtts_ms else None,
         }
 
         # Return to launch & land so UAV is back inside Gateway A and disarmed for the next run
@@ -390,6 +551,8 @@ def main():
     ap.add_argument("--waypoints", required=True, help="JSON array of [x,y,z]")
     ap.add_argument("--proxy-config", type=Path, required=True)
     ap.add_argument("--timeout", type=float, default=90.0)
+    ap.add_argument("--probe-uplink-hz", type=float, default=0.0)
+    ap.add_argument("--failover-trigger-x", type=float, default=None)
     args = ap.parse_args()
 
     proxy_cfg = json.loads(args.proxy_config.read_text(encoding="utf-8"))
@@ -400,7 +563,13 @@ def main():
     try:
         client.connect()
         client.wait_ready(15.0)
-        stats = client.fly(waypoints, args.speed, args.timeout)
+        stats = client.fly(
+            waypoints,
+            args.speed,
+            args.timeout,
+            probe_uplink_hz=args.probe_uplink_hz,
+            failover_trigger_x=args.failover_trigger_x,
+        )
         print(json.dumps(stats))
     finally:
         client.close()

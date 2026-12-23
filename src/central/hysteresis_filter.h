@@ -68,6 +68,35 @@ namespace Hysteresis
                    wallMs - link->report.unixTimeMs <= static_cast<std::uint64_t>(config_.freshnessMs);
         }
 
+        const GatewayManager::ProxyMetrics *selectReference(const GatewayManager &gateways,
+                                                            std::uint8_t sysid,
+                                                            const std::string &current,
+                                                            GatewayManager::Clock::time_point now,
+                                                            std::uint64_t wallMs) const
+        {
+            if (gateways.isAlive(current, now))
+            {
+                const auto *cur = gateways.proxyMetricsFor(current, sysid);
+                if (isFresh(cur, now, wallMs))
+                {
+                    return (cur->activeGateway == current) ? cur : nullptr;
+                }
+            }
+            const GatewayManager::ProxyMetrics *best = nullptr;
+            for (const auto &[id, gw] : gateways.gateways())
+            {
+                if (id == current || !gateways.isAlive(id, now)) continue;
+                const auto *link = gateways.proxyMetricsFor(id, sysid);
+                if (!isFresh(link, now, wallMs) || link->activeGateway != current) continue;
+                if (!best || link->report.sourceEpoch > best->report.sourceEpoch ||
+                    (link->report.sourceEpoch == best->report.sourceEpoch && link->sequence > best->sequence))
+                {
+                    best = link;
+                }
+            }
+            return best;
+        }
+
         bool beginSample(std::uint8_t sysid,
                          const GatewayManager::ProxyMetrics *reference,
                          const std::string &current,
@@ -106,7 +135,10 @@ namespace Hysteresis
                                          GatewayManager::Clock::time_point switchedAt)
         {
             auto &state = states_[sysid];
-            const bool servingAvailable = *reference->report.inRange && gateways.isAlive(current, now);
+            const auto *curLink = gateways.isAlive(current, now) ? gateways.proxyMetricsFor(current, sysid) : nullptr;
+            const bool servingAvailable = curLink && curLink->report.inRange.value_or(false) &&
+                                          curLink->sequence == reference->sequence &&
+                                          (now - curLink->receivedAt <= std::chrono::milliseconds(config_.freshnessMs));
             if (servingAvailable && now - switchedAt < std::chrono::milliseconds(config_.minimumHoldMs))
             {
                 state.candidate.clear();

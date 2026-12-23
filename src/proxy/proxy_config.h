@@ -5,6 +5,7 @@
 #include "coverage_model.h"
 #include "link_monitor.h"
 #include "obstacle_model.h"
+#include "radio_rlf.h"
 #include "rssi_model.h"
 #include "../common/config_json.h"
 #include <optional>
@@ -41,6 +42,7 @@ struct Settings {
     std::vector<GatewayEndpoint> gateways;
     std::vector<GatewayZone> zones;
     CoverageGate::Policy coveragePolicy{};
+    RadioRlfConfig radioRlfConfig{};
     RssiModel::Config rssiConfig{};
     ObstacleModel::Config dynamicNlosConfig{};
     LinkMonitor::Config probeConfig{};
@@ -93,6 +95,17 @@ struct Settings {
             coveragePolicy.enabled = setting(coverage, "enabled", false);
             coveragePolicy.blockBothDirections = setting(coverage, "block_both_directions", true);
             coveragePolicy.applyToProbes = setting(coverage, "apply_to_probes", true);
+            const auto rlfMode = setting(coverage, "rlf_mode", std::string("signal"));
+            if (rlfMode != "signal" && rlfMode != "geometric")
+                throw std::runtime_error("Invalid coverage.rlf_mode: " + rlfMode);
+            radioRlfConfig.signalOnly = (rlfMode == "signal");
+            radioRlfConfig.qOutDbm = setting(coverage, "q_out_dbm", -75.0);
+            radioRlfConfig.qInDbm = setting(coverage, "q_in_dbm", -73.0);
+            if (!std::isfinite(radioRlfConfig.qOutDbm) || !std::isfinite(radioRlfConfig.qInDbm) ||
+                radioRlfConfig.qInDbm < radioRlfConfig.qOutDbm)
+                throw std::runtime_error("Invalid coverage RLF thresholds: require finite q_in_dbm >= q_out_dbm");
+            radioRlfConfig.n310 = integer(coverage, "n310", 3, 1, 50);
+            radioRlfConfig.n311 = integer(coverage, "n311", 1, 1, 50);
         }
         if (coveragePolicy.enabled) {
             if (!found) throw std::runtime_error("Missing configured endpoint for gateway " + gatewayId);

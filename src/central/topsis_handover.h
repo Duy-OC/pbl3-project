@@ -180,7 +180,7 @@ namespace Topsis
                                               const std::string &current, GatewayManager::Clock::time_point now,
                                               std::uint64_t wallMs, GatewayManager::Clock::time_point switchedAt = {})
         {
-            const auto *reference = gateways.proxyMetricsFor(current, sysid);
+            const auto *reference = gate_.selectReference(gateways, sysid, current, now, wallMs);
             if (!gate_.beginSample(sysid, reference, current, now, wallMs))
                 return std::nullopt;
 

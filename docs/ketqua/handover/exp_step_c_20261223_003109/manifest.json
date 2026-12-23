@@ -1,0 +1,30 @@
+{
+  "step": "c",
+  "createdAt": "2026-12-22T17:32:51.173Z",
+  "git": {
+    "commit": "5bdb6c8",
+    "dirty": true
+  },
+  "command": "node scripts/run_step_experiments.js --step c",
+  "seeds": {
+    "tuning": "1..100 (n=100)",
+    "blindT4": "1001..1500 (n=500)",
+    "diagnostic": "1001..1200 (n=200)"
+  },
+  "baseParams": {
+    "rlfMode": "signal",
+    "qOutDbm": -75,
+    "qInDbm": -73,
+    "n310": 3,
+    "n311": 1,
+    "posNoiseStd": 1.5,
+    "velNoiseStd": 0.5,
+    "estRadiusM": 40
+  },
+  "files": [
+    "manifest.json",
+    "summary.json",
+    "raw_seeds.csv",
+    "report.md"
+  ]
+}

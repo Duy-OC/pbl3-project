@@ -54,6 +54,7 @@ struct GatewayPeer {
     bool dynamicNlos = false;
     double lastRssiDbm = -120.0;
     bool hasRssi = false;
+    RadioRlfMonitor radioRlf;
     bool wasInRange = false;
     bool hadRangeState = false;
 
@@ -187,6 +188,7 @@ int main(int argc, char** argv) {
         for (const auto& cfgGw : settings.gateways) {
             GatewayPeer peer;
             peer.id = cfgGw.id;
+            peer.radioRlf = RadioRlfMonitor(settings.radioRlfConfig);
             peer.ip = cfgGw.ip;
             peer.port = static_cast<unsigned short>(cfgGw.port);
             peer.syntheticNlos = cfgGw.syntheticNlos;
@@ -266,7 +268,11 @@ int main(int argc, char** argv) {
                 st.inRange = true;
                 return st;
             }
-            return CoverageModel::evaluateOne(*peer.zone, world);
+            auto st = CoverageModel::evaluateOne(*peer.zone, world);
+            if (settings.radioRlfConfig.signalOnly && rssiModel.enabled()) {
+                st.inRange = world.has_value() && peer.radioRlf.initialized() && peer.radioRlf.linkUp();
+            }
+            return st;
         };
 
         auto nextLog = Clock::time_point::min();
@@ -411,19 +417,23 @@ int main(int argc, char** argv) {
             std::vector<HandoverExecutor::Candidate> handoverCandidates;
             handoverCandidates.reserve(peers.size());
             for (auto& peer : peers) {
-                const auto st = peerStatus(peer, world);
+                const auto geoSt = peer.zone ? CoverageModel::evaluateOne(*peer.zone, world)
+                                             : CoverageModel::GatewayStatus{peer.id, 0.0, 0.0, true};
                 if (rssiModel.enabled() && world && peer.zone) {
                     const WorldPosition antenna{peer.zone->x, peer.zone->y, peer.zone->z};
                     peer.dynamicNlos = obstacleModel.isObstructed(*world, antenna);
                     if (sampleRssiNow || !peer.hasRssi) {
                         peer.lastRssiDbm = rssiModel.sampleGatewayDbm(
-                            peer.id, st.distance3dM, stepDistM, peer.additionalLossDb(nlosLossDb));
+                            peer.id, geoSt.distance3dM, stepDistM, peer.additionalLossDb(nlosLossDb));
                         peer.hasRssi = true;
+                        peer.radioRlf.update(peer.lastRssiDbm);
                     }
                 } else {
                     peer.dynamicNlos = false;
                     peer.hasRssi = false;
+                    peer.radioRlf = RadioRlfMonitor(settings.radioRlfConfig);
                 }
+                const auto st = peerStatus(peer, world);
                 if (coverageGate.policy().enabled && peer.zone && world) {
                     if (!peer.hadRangeState || peer.wasInRange != st.inRange) {
                         peer.hadRangeState = true;
@@ -556,7 +566,7 @@ int main(int argc, char** argv) {
                             report.position = EnvelopeCodec::PositionStatus::Uncalibrated;
                         if (status) report.inRange = status->inRange;
                         if (peer.hasRssi) report.rssiDbm = static_cast<float>(peer.lastRssiDbm);
-                        if (residence) report.residenceSeconds = static_cast<float>(residence->seconds);
+                        if (residence && status && status->inRange) report.residenceSeconds = static_cast<float>(residence->seconds);
                         if (probe.meanRttMs) report.meanRttMs = static_cast<float>(*probe.meanRttMs);
                         report.resolvedProbes = static_cast<std::uint32_t>(probe.resolvedProbes);
                         report.validReplies = static_cast<std::uint32_t>(probe.validReplies);

@@ -46,7 +46,12 @@
     "zones_file": "zones.json",
     "distance_mode": "horizontal",
     "block_both_directions": true,
-    "apply_to_probes": true
+    "apply_to_probes": true,
+    "rlf_mode": "signal",
+    "q_out_dbm": -75.0,
+    "q_in_dbm": -73.0,
+    "n310": 3,
+    "n311": 1
   },
   "rssi": {
     "enabled": true,

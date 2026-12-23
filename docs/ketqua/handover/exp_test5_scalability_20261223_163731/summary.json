@@ -1,0 +1,731 @@
+{
+  "test": "test5_scalability",
+  "type": "model-computed (3D Ray-AABB NLoS on map_PBL3.sdf, z=10 m)",
+  "git": {
+    "commit": "5bdb6c8",
+    "dirty": true
+  },
+  "command": "node scripts/run_test5_scalability.js",
+  "byCount": [
+    {
+      "k": 1,
+      "name": "1 GW (A)",
+      "gws": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 3.6
+        }
+      ],
+      "metricsByQOut": {
+        "-73": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 4812,
+          "coveragePct_3dNlos": 32.38,
+          "overlapPct_2PlusGW": 0,
+          "blindSpotPct": 67.62,
+          "coveragePct_LoS": 34.97,
+          "meanBestRssiDbm": -78.96
+        },
+        "-75": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 6072,
+          "coveragePct_3dNlos": 40.86,
+          "overlapPct_2PlusGW": 0,
+          "blindSpotPct": 59.14,
+          "coveragePct_LoS": 46.22,
+          "meanBestRssiDbm": -78.96
+        },
+        "-78": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 8624,
+          "coveragePct_3dNlos": 58.03,
+          "overlapPct_2PlusGW": 0,
+          "blindSpotPct": 41.97,
+          "coveragePct_LoS": 72.6,
+          "meanBestRssiDbm": -78.96
+        }
+      }
+    },
+    {
+      "k": 2,
+      "name": "2 GW (A, B)",
+      "gws": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 60,
+          "y": 0,
+          "z": 3.6
+        }
+      ],
+      "metricsByQOut": {
+        "-73": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 7836,
+          "coveragePct_3dNlos": 52.73,
+          "overlapPct_2PlusGW": 8.61,
+          "blindSpotPct": 47.27,
+          "coveragePct_LoS": 59.46,
+          "meanBestRssiDbm": -74.01
+        },
+        "-75": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 9176,
+          "coveragePct_3dNlos": 61.75,
+          "overlapPct_2PlusGW": 17.17,
+          "blindSpotPct": 38.25,
+          "coveragePct_LoS": 71.41,
+          "meanBestRssiDbm": -74.01
+        },
+        "-78": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 11560,
+          "coveragePct_3dNlos": 77.79,
+          "overlapPct_2PlusGW": 34.89,
+          "blindSpotPct": 22.21,
+          "coveragePct_LoS": 91.87,
+          "meanBestRssiDbm": -74.01
+        }
+      }
+    },
+    {
+      "k": 3,
+      "name": "3 GW (A, B, C — PBL3 baseline)",
+      "gws": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 60,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -51.96,
+          "z": 3.6
+        }
+      ],
+      "metricsByQOut": {
+        "-73": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 11140,
+          "coveragePct_3dNlos": 74.97,
+          "overlapPct_2PlusGW": 12.81,
+          "blindSpotPct": 25.03,
+          "coveragePct_LoS": 82.4,
+          "meanBestRssiDbm": -69.89
+        },
+        "-75": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 11884,
+          "coveragePct_3dNlos": 79.97,
+          "overlapPct_2PlusGW": 30.79,
+          "blindSpotPct": 20.03,
+          "coveragePct_LoS": 92.95,
+          "meanBestRssiDbm": -69.89
+        },
+        "-78": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 13852,
+          "coveragePct_3dNlos": 93.22,
+          "overlapPct_2PlusGW": 58.12,
+          "blindSpotPct": 6.78,
+          "coveragePct_LoS": 100,
+          "meanBestRssiDbm": -69.89
+        }
+      }
+    },
+    {
+      "k": 4,
+      "name": "4 GW (A, B, C, D)",
+      "gws": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 60,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -51.96,
+          "z": 3.6
+        },
+        {
+          "id": "D",
+          "x": 30,
+          "y": 12,
+          "z": 3.6
+        }
+      ],
+      "metricsByQOut": {
+        "-73": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 11224,
+          "coveragePct_3dNlos": 75.53,
+          "overlapPct_2PlusGW": 31.22,
+          "blindSpotPct": 24.47,
+          "coveragePct_LoS": 82.45,
+          "meanBestRssiDbm": -69.37
+        },
+        "-75": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 11888,
+          "coveragePct_3dNlos": 80,
+          "overlapPct_2PlusGW": 50.55,
+          "blindSpotPct": 20,
+          "coveragePct_LoS": 92.95,
+          "meanBestRssiDbm": -69.37
+        },
+        "-78": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 13876,
+          "coveragePct_3dNlos": 93.38,
+          "overlapPct_2PlusGW": 73.46,
+          "blindSpotPct": 6.62,
+          "coveragePct_LoS": 100,
+          "meanBestRssiDbm": -69.37
+        }
+      }
+    },
+    {
+      "k": 6,
+      "name": "6 GW (A..F)",
+      "gws": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 60,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -51.96,
+          "z": 3.6
+        },
+        {
+          "id": "D",
+          "x": 30,
+          "y": 12,
+          "z": 3.6
+        },
+        {
+          "id": "E",
+          "x": -10,
+          "y": -51.96,
+          "z": 3.6
+        },
+        {
+          "id": "F",
+          "x": 70,
+          "y": -51.96,
+          "z": 3.6
+        }
+      ],
+      "metricsByQOut": {
+        "-73": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 13552,
+          "coveragePct_3dNlos": 91.2,
+          "overlapPct_2PlusGW": 39.14,
+          "blindSpotPct": 8.8,
+          "coveragePct_LoS": 99.46,
+          "meanBestRssiDbm": -67.53
+        },
+        "-75": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 13964,
+          "coveragePct_3dNlos": 93.97,
+          "overlapPct_2PlusGW": 57.74,
+          "blindSpotPct": 6.03,
+          "coveragePct_LoS": 100,
+          "meanBestRssiDbm": -67.53
+        },
+        "-78": {
+          "validPoints": 3715,
+          "arenaArea_m2": 14860,
+          "coveredArea_m2": 14508,
+          "coveragePct_3dNlos": 97.63,
+          "overlapPct_2PlusGW": 83.1,
+          "blindSpotPct": 2.37,
+          "coveragePct_LoS": 100,
+          "meanBestRssiDbm": -67.53
+        }
+      }
+    }
+  ],
+  "bySpacing": [
+    {
+      "spacingM": 40,
+      "gws": [
+        {
+          "id": "A",
+          "x": 10,
+          "y": -5.77,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 50,
+          "y": -5.77,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -40.41,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 12048,
+        "coveragePct_3dNlos": 81.08,
+        "overlapPct_2PlusGW": 37.42,
+        "blindSpotPct": 18.92,
+        "coveragePct_LoS": 89.39,
+        "meanBestRssiDbm": -70.82
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 13712,
+        "coveragePct_3dNlos": 29.87,
+        "overlapPct_2PlusGW": 12.31,
+        "blindSpotPct": 70.13,
+        "coveragePct_LoS": 34.62,
+        "meanBestRssiDbm": -78.51
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 100,
+        "corridorMinRssiDbm": -66.44
+      }
+    },
+    {
+      "spacingM": 50,
+      "gws": [
+        {
+          "id": "A",
+          "x": 5,
+          "y": -2.89,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 55,
+          "y": -2.89,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -46.19,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 12036,
+        "coveragePct_3dNlos": 81,
+        "overlapPct_2PlusGW": 34.75,
+        "blindSpotPct": 19,
+        "coveragePct_LoS": 91.82,
+        "meanBestRssiDbm": -70.14
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 14960,
+        "coveragePct_3dNlos": 32.58,
+        "overlapPct_2PlusGW": 11.6,
+        "blindSpotPct": 67.42,
+        "coveragePct_LoS": 38.87,
+        "meanBestRssiDbm": -77.64
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 94.01,
+        "corridorMinRssiDbm": -68.4
+      }
+    },
+    {
+      "spacingM": 60,
+      "gws": [
+        {
+          "id": "A",
+          "x": 0,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 60,
+          "y": 0,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -51.96,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 11884,
+        "coveragePct_3dNlos": 79.97,
+        "overlapPct_2PlusGW": 30.79,
+        "blindSpotPct": 20.03,
+        "coveragePct_LoS": 92.95,
+        "meanBestRssiDbm": -69.89
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 15912,
+        "coveragePct_3dNlos": 34.66,
+        "overlapPct_2PlusGW": 9.95,
+        "blindSpotPct": 65.34,
+        "coveragePct_LoS": 43.01,
+        "meanBestRssiDbm": -77.37
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 70.3,
+        "corridorMinRssiDbm": -69.74
+      }
+    },
+    {
+      "spacingM": 70,
+      "gws": [
+        {
+          "id": "A",
+          "x": -5,
+          "y": 2.89,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 65,
+          "y": 2.89,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -57.74,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 11704,
+        "coveragePct_3dNlos": 78.76,
+        "overlapPct_2PlusGW": 24.71,
+        "blindSpotPct": 21.24,
+        "coveragePct_LoS": 93.7,
+        "meanBestRssiDbm": -69.92
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 17232,
+        "coveragePct_3dNlos": 37.53,
+        "overlapPct_2PlusGW": 8.13,
+        "blindSpotPct": 62.47,
+        "coveragePct_LoS": 47.29,
+        "meanBestRssiDbm": -77.5
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 23.05,
+        "corridorMinRssiDbm": -71.02
+      }
+    },
+    {
+      "spacingM": 80,
+      "gws": [
+        {
+          "id": "A",
+          "x": -10,
+          "y": 5.77,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 70,
+          "y": 5.77,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -63.51,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 11576,
+        "coveragePct_3dNlos": 77.9,
+        "overlapPct_2PlusGW": 17.79,
+        "blindSpotPct": 22.1,
+        "coveragePct_LoS": 94.02,
+        "meanBestRssiDbm": -70.63
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 18620,
+        "coveragePct_3dNlos": 40.56,
+        "overlapPct_2PlusGW": 5.72,
+        "blindSpotPct": 59.44,
+        "coveragePct_LoS": 51.3,
+        "meanBestRssiDbm": -77.27
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 14.89,
+        "corridorMinRssiDbm": -72.15
+      }
+    },
+    {
+      "spacingM": 90,
+      "gws": [
+        {
+          "id": "A",
+          "x": -15,
+          "y": 8.66,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 75,
+          "y": 8.66,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -69.28,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 11608,
+        "coveragePct_3dNlos": 78.12,
+        "overlapPct_2PlusGW": 11.12,
+        "blindSpotPct": 21.88,
+        "coveragePct_LoS": 93.76,
+        "meanBestRssiDbm": -71.28
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 20052,
+        "coveragePct_3dNlos": 43.67,
+        "overlapPct_2PlusGW": 3.68,
+        "blindSpotPct": 56.33,
+        "coveragePct_LoS": 55.37,
+        "meanBestRssiDbm": -76.53
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 8.93,
+        "corridorMinRssiDbm": -73.15
+      }
+    },
+    {
+      "spacingM": 100,
+      "gws": [
+        {
+          "id": "A",
+          "x": -20,
+          "y": 11.55,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 80,
+          "y": 11.55,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -75.06,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 11424,
+        "coveragePct_3dNlos": 76.88,
+        "overlapPct_2PlusGW": 4.36,
+        "blindSpotPct": 23.12,
+        "coveragePct_LoS": 92.73,
+        "meanBestRssiDbm": -72.06
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 21388,
+        "coveragePct_3dNlos": 46.58,
+        "overlapPct_2PlusGW": 1.38,
+        "blindSpotPct": 53.42,
+        "coveragePct_LoS": 58.87,
+        "meanBestRssiDbm": -76.09
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 100,
+        "corridorOverlapPct": 3.74,
+        "corridorMinRssiDbm": -74.05
+      }
+    },
+    {
+      "spacingM": 120,
+      "gws": [
+        {
+          "id": "A",
+          "x": -30,
+          "y": 17.32,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 90,
+          "y": 17.32,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -86.6,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 10156,
+        "coveragePct_3dNlos": 68.34,
+        "overlapPct_2PlusGW": 0,
+        "blindSpotPct": 31.66,
+        "coveragePct_LoS": 79.33,
+        "meanBestRssiDbm": -73.42
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 24044,
+        "coveragePct_3dNlos": 52.37,
+        "overlapPct_2PlusGW": 0,
+        "blindSpotPct": 47.63,
+        "coveragePct_LoS": 60.22,
+        "meanBestRssiDbm": -75.13
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 93,
+        "corridorOverlapPct": 0,
+        "corridorMinRssiDbm": -75.61
+      }
+    },
+    {
+      "spacingM": 140,
+      "gws": [
+        {
+          "id": "A",
+          "x": -40,
+          "y": 23.09,
+          "z": 3.6
+        },
+        {
+          "id": "B",
+          "x": 100,
+          "y": 23.09,
+          "z": 3.6
+        },
+        {
+          "id": "C",
+          "x": 30,
+          "y": -98.15,
+          "z": 3.6
+        }
+      ],
+      "mapPbl3_q75": {
+        "validPoints": 3715,
+        "arenaArea_m2": 14860,
+        "coveredArea_m2": 7588,
+        "coveragePct_3dNlos": 51.06,
+        "overlapPct_2PlusGW": 0,
+        "blindSpotPct": 48.94,
+        "coveragePct_LoS": 57.6,
+        "meanBestRssiDbm": -75.19
+      },
+      "wideArena_q75": {
+        "validPoints": 11478,
+        "arenaArea_m2": 45912,
+        "coveredArea_m2": 23884,
+        "coveragePct_3dNlos": 52.02,
+        "overlapPct_2PlusGW": 0,
+        "blindSpotPct": 47.98,
+        "coveragePct_LoS": 55.74,
+        "meanBestRssiDbm": -74.57
+      },
+      "interGwCorridor_q75": {
+        "corridorCoveragePct": 62.4,
+        "corridorOverlapPct": 0,
+        "corridorMinRssiDbm": -91.94
+      }
+    }
+  ]
+}

@@ -229,6 +229,8 @@ function parseRecordingCsv(csvPath, keyHint = '') {
     const iX = idx('world_x_m');
     const iY = idx('world_y_m');
     const iZ = idx('world_z_m');
+    const iVx = idx('world_vx_m_s');
+    const iVy = idx('world_vy_m_s');
     const iRtt = idx('rtt_mean_ms');
     const iLoss = idx('probe_loss_ratio');
 
@@ -242,9 +244,16 @@ function parseRecordingCsv(csvPath, keyHint = '') {
         const y = Number(cols[iY]);
         const z = Number(cols[iZ]);
         if (!Number.isFinite(t) || !Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
+        const vxCol = iVx >= 0 ? Number(cols[iVx]) : NaN;
+        const vyCol = iVy >= 0 ? Number(cols[iVy]) : NaN;
         const gw = iGw >= 0 ? cols[iGw].replace(/^"|"$/g, '').trim() : 'A';
         if (!byTime.has(t)) {
-            byTime.set(t, { elapsedMs: t, x, y, z, rtt: {}, loss: {} });
+            byTime.set(t, {
+                elapsedMs: t, x, y, z,
+                vx: Number.isFinite(vxCol) ? vxCol : null,
+                vy: Number.isFinite(vyCol) ? vyCol : null,
+                rtt: {}, loss: {}
+            });
         }
         const row = byTime.get(t);
         if (iRtt >= 0 && Number.isFinite(Number(cols[iRtt]))) row.rtt[gw] = Number(cols[iRtt]);
@@ -342,18 +351,72 @@ function parseRecordingCsv(csvPath, keyHint = '') {
             const x = a.x + (b.x - a.x) * alpha;
             const y = a.y + (b.y - a.y) * alpha;
             const z = a.z + (b.z - a.z) * alpha;
+            const hasVel = (a.vx !== null && b.vx !== null && a.vy !== null && b.vy !== null);
+            const vx = hasVel ? (a.vx + (b.vx - a.vx) * alpha) : ((b.x - a.x) / (span / 1000.0));
+            const vy = hasVel ? (a.vy + (b.vy - a.vy) * alpha) : ((b.y - a.y) / (span / 1000.0));
             resampled.push({
                 elapsedMs: k * dtMs,
                 tSec: k * dtSec,
                 x, y, z,
-                vx: (b.x - a.x) / (span / 1000.0),
-                vy: (b.y - a.y) / (span / 1000.0),
+                vx,
+                vy,
                 rtt: a.rtt,
                 loss: a.loss
             });
         }
     }
     return resampled;
+}
+
+function createRadioRlfMonitor({
+    qOutDbm = -75.0,
+    qInDbm = -73.0,
+    n310 = 3,
+    n311 = 1
+} = {}) {
+    const reqOut = Math.max(1, Math.floor(n310));
+    const reqIn = Math.max(1, Math.floor(n311));
+    let initialized = false;
+    let linkUp = true;
+    let outCount = 0;
+    let inCount = 0;
+    return {
+        update(l3RssiDbm) {
+            if (!initialized) {
+                initialized = true;
+                linkUp = l3RssiDbm >= qOutDbm;
+                outCount = 0;
+                inCount = 0;
+                return linkUp;
+            }
+            if (linkUp) {
+                if (l3RssiDbm < qOutDbm) {
+                    if (++outCount >= reqOut) {
+                        linkUp = false;
+                        outCount = 0;
+                        inCount = 0;
+                    }
+                } else {
+                    outCount = 0;
+                }
+            } else {
+                if (l3RssiDbm >= qInDbm) {
+                    if (++inCount >= reqIn) {
+                        linkUp = true;
+                        inCount = 0;
+                        outCount = 0;
+                    }
+                } else {
+                    inCount = 0;
+                }
+            }
+            return linkUp;
+        },
+        isInitialized: () => initialized,
+        isLinkUp: () => linkUp,
+        getOutCount: () => outCount,
+        getInCount: () => inCount
+    };
 }
 
 // Exact 3-criteria SAW matching src/central/saw_handover.h: equal weights (1/3, 1/3, 1/3)
@@ -399,15 +462,33 @@ function simulateRun({
     zones,
     proxyCfg,
     method,
-    hysteresisDb,
-    tttMs,
-    seed,
+    hysteresisDb = 0,
+    hNative = null,
+    tttMs = 0,
+    seed = 1,
     collectTrace = false,
     skipHandover = false,
     adaptiveTtt = false,
     syntheticLoad = null,
     buildings = null,
-    useDynamicNlos = false
+    useDynamicNlos = false,
+    // Step (a): signal-only RLF matching src/proxy/radio_rlf.h
+    rlfMode = 'signal',
+    qOutDbm = -75.0,
+    qInDbm = -73.0,
+    n310 = 3,
+    n311 = 1,
+    // Step (b): positioning/velocity noise & nominal radius mismatch for RT estimator
+    posNoiseStd = 0.0,
+    velNoiseStd = 0.0,
+    estRadiusM = null,
+    // Step (c): extra algorithm / stress-test controls
+    skipLoadWeight = 0.5,
+    tSkipSec = 6.0,
+    tosSec = 6.0,
+    outageCheck = null,
+    initialGateway = 'A',
+    allowedGateways = null
 }) {
     const rssiCfg = proxyCfg.rssi || {};
     const n = rssiCfg.path_loss_exponent ?? 2.0;
@@ -420,27 +501,41 @@ function simulateRun({
     const l3Alpha = rssiCfg.l3_filter_a ?? 0.5;
     const nlosLossDb = rssiCfg.dynamic_nlos?.nlos_loss_db ?? 15.0;
 
-    const gwList = zones.gateways.map(g => ({
-        id: g.id,
-        x: g.antenna_position_m.x,
-        y: g.antenna_position_m.y,
-        z: g.antenna_position_m.z,
-        R: g.coverage_radius_m,
-        shadow: 0,
-        l3Rssi: null,
-        prevL3: null
-    }));
+    const allowedSet = Array.isArray(allowedGateways) && allowedGateways.length
+        ? new Set(allowedGateways)
+        : null;
+    const gwList = zones.gateways
+        .filter(g => !allowedSet || allowedSet.has(g.id))
+        .map(g => ({
+            id: g.id,
+            x: g.antenna_position_m.x,
+            y: g.antenna_position_m.y,
+            z: g.antenna_position_m.z,
+            R: g.coverage_radius_m,
+            shadow: 0,
+            l3Rssi: null,
+            prevL3: null,
+            rlfMon: createRadioRlfMonitor({ qOutDbm, qInDbm, n310, n311 })
+        }));
 
-    const rng = mulberry32(seed * 7919 + 17);
+    // Separate independent RNG streams (strict Common Random Numbers across algorithms)
+    const channelRng = mulberry32(seed * 7919 + 17);
+    const ackRng = mulberry32(seed * 104729 + 31);
+    const posRng = mulberry32(seed * 3571 + 97);
+
     let prevPos = null;
-    let serving = 'A';
+    let serving = gwList.some(g => g.id === initialGateway) ? initialGateway : gwList[0].id;
     let candidateId = null;
     let candidateSinceMs = null;
     let firstHoX = null;
     let firstHoDelayMs = null;
+    let firstHoCompleteMs = null;
     let firstTriggerMs = null;
+    let gtCrossMs = null;
+    let minRlfMarginAtHoDb = null;
+    let firstRlfMarginAtHoDb = null;
     const ackTimes = [];
-    const routeChain = ['A'];
+    const routeChain = [serving];
     const trace = collectTrace ? [] : null;
 
     let packetsIn = 0;
@@ -452,10 +547,14 @@ function simulateRun({
     let outageRemainingMs = 0;
     let outageTicks = 0;
     let rlfOccurred = false;
+    let rlfTickCount = 0;
     let servingRssiSum = 0;
     let servingRssiCount = 0;
     let overloadTicks = 0;
     let visitedC = false;
+    let skipCount = 0;
+    let pendingSkipAtMs = null;
+    let unsafeSkipOccurred = false;
 
     const totalDurMs = Math.max(100, samples[samples.length - 1].elapsedMs - samples[0].elapsedMs);
     const baseMs = samples[0].elapsedMs;
@@ -469,28 +568,49 @@ function simulateRun({
         prevPos = s;
         const rho = corrDist > 0 ? Math.exp(-stepDist / corrDist) : 0;
 
+        // Positioning & velocity observation used ONLY by RT estimator (Step b)
+        const estX = posNoiseStd > 0 ? s.x + posNoiseStd * gaussian(posRng) : s.x;
+        const estY = posNoiseStd > 0 ? s.y + posNoiseStd * gaussian(posRng) : s.y;
+        const estVx = velNoiseStd > 0 ? (s.vx || 0) + velNoiseStd * gaussian(posRng) : (s.vx || 0);
+        const estVy = velNoiseStd > 0 ? (s.vy || 0) + velNoiseStd * gaussian(posRng) : (s.vy || 0);
+
         const candList = [];
         const gwState = {};
+        const meanRssiByGw = {};
         for (const g of gwList) {
-            g.shadow = rho * g.shadow + Math.sqrt(Math.max(0, 1 - rho * rho)) * shadowStd * gaussian(rng);
+            g.shadow = rho * g.shadow + Math.sqrt(Math.max(0, 1 - rho * rho)) * shadowStd * gaussian(channelRng);
+            const measNoise = noiseStd * gaussian(channelRng);
             const d2d = Math.hypot(s.x - g.x, s.y - g.y);
-            const inRange = d2d <= g.R;
             const d3d = Math.hypot(d2d, s.z - g.z);
             const nlosPenalty = (useDynamicNlos && buildings && isLinkObstructed3D(s.x, s.y, s.z, g.x, g.y, g.z, buildings))
                 ? nlosLossDb
                 : 0;
-            const rawRssi = refRssi - 10 * n * Math.log10(Math.max(refDist, d3d) / refDist) - nlosPenalty + g.shadow + noiseStd * gaussian(rng);
+            const meanRssi = refRssi - 10 * n * Math.log10(Math.max(refDist, d3d) / refDist) - nlosPenalty;
+            meanRssiByGw[g.id] = meanRssi;
+            const rawRssi = meanRssi + g.shadow + measNoise;
             const rounded = roundStep > 0 ? Math.round(rawRssi / roundStep) * roundStep : rawRssi;
             g.prevL3 = g.l3Rssi;
             g.l3Rssi = g.l3Rssi === null ? rounded : (1 - l3Alpha) * g.l3Rssi + l3Alpha * rounded;
             const slope = g.prevL3 !== null ? (g.l3Rssi - g.prevL3) / dtSec : 0;
-            const rt = inRange ? estimateResidenceTime(s.x, s.y, s.vx, s.vy, g.x, g.y, g.R) : 0;
+
+            const signalLinkUp = g.rlfMon.update(g.l3Rssi);
+            const forcedDown = typeof outageCheck === 'function' ? Boolean(outageCheck(s, g.id, elapsedMs)) : false;
+            const inRange = !forcedDown && (rlfMode === 'geometric' ? (d2d <= g.R) : signalLinkUp);
+
+            const rtRadius = estRadiusM !== null ? estRadiusM : g.R;
+            const rt = estimateResidenceTime(estX, estY, estVx, estVy, g.x, g.y, rtRadius);
             const rtt = s.rtt[g.id] ?? (8 + d3d * 0.25);
-            // Uniform baseline load (0.0 matching C++ commandQueued=0/512) unless syntheticLoad is injected (K4)
-            const load = (syntheticLoad && typeof syntheticLoad[g.id] === 'number')
-                ? clamp(syntheticLoad[g.id], 0.0, 0.99)
-                : 0.0;
-            gwState[g.id] = { inRange, rssi: g.l3Rssi, rt, load, slope, rtt };
+
+            let rawLoad = 0.0;
+            if (typeof syntheticLoad === 'function') {
+                const val = syntheticLoad(g.id, elapsedMs, s);
+                rawLoad = Number.isFinite(val) ? val : 0.0;
+            } else if (syntheticLoad && typeof syntheticLoad[g.id] === 'number') {
+                rawLoad = syntheticLoad[g.id];
+            }
+            const load = clamp(rawLoad, 0.0, 0.99);
+
+            gwState[g.id] = { inRange, rssi: g.l3Rssi, meanRssi, rt, load, slope, rtt };
             if (inRange) {
                 candList.push({
                     id: g.id,
@@ -506,19 +626,49 @@ function simulateRun({
             }
         }
 
+        // Ground-truth RSSI crossover detection (noiseless channel)
+        if (gtCrossMs === null && meanRssiByGw[initialGateway] !== undefined) {
+            const initMean = meanRssiByGw[initialGateway];
+            for (const g of gwList) {
+                if (g.id !== initialGateway && meanRssiByGw[g.id] > initMean + 1e-9) {
+                    gtCrossMs = elapsedMs;
+                    break;
+                }
+            }
+        }
+
+        const isRssiLike = (method === 'rssi' || method === 'rssi_3gpp_speed' || method === 'rssi_rt');
         const topsisScores = method === 'topsis' ? scoreTopsis(candList) : {};
         const scoreOf = (c) => {
-            if (method === 'rssi') return c.rssi;
+            if (isRssiLike) return c.rssi;
             if (method === 'saw') return scoreSaw(c.rssi, c.rt, c.load);
             return topsisScores[c.id] ?? 0;
         };
+        const hThreshold = (hNative !== null && Number.isFinite(hNative))
+            ? hNative
+            : (isRssiLike ? hysteresisDb : (method === 'saw' ? hysteresisDb * 0.02 : hysteresisDb * 0.10));
 
         const servingCand = candList.find(c => c.id === serving) || null;
         let evalList = candList;
         let skipHeld = false;
+        let skippedNow = false;
 
-        // PBL3-Skip: Load- & Residence-Time-Aware Skip Handover (mirrors src/central/hysteresis_filter.h)
-        if (skipHandover && candList.length) {
+        if (pendingSkipAtMs !== null && elapsedMs - pendingSkipAtMs > 3000) {
+            pendingSkipAtMs = null;
+        }
+
+        if (method === 'no_handover') {
+            evalList = servingCand ? [servingCand] : [];
+        } else if (method === 'rssi_rt' && candList.length) {
+            // Non-MCDM Time-of-Stay + RSSI baseline (uses same RT info as ARTS-SAW)
+            const longStay = candList.filter(c => c.id === serving || c.rt >= tosSec);
+            if (longStay.some(c => c.id !== serving)) {
+                evalList = longStay;
+            } else if (servingCand && servingCand.rt >= 0.8) {
+                evalList = [servingCand];
+            }
+        } else if (skipHandover && candList.length) {
+            // Load- & Residence-Time-Aware Skip Handover (mirrors src/central/hysteresis_filter.h)
             let rawBest = null;
             let rawBestScore = -Infinity;
             for (const c of candList) {
@@ -529,29 +679,40 @@ function simulateRun({
                 }
             }
             if (rawBest && rawBest.id !== serving) {
-                const rtEffCand = rawBest.rt * Math.max(0, 1 - 0.5 * rawBest.load);
+                const rawDelta = servingCand
+                    ? (isRssiLike ? (rawBest.rssi - servingCand.rssi) : (rawBestScore - scoreOf(servingCand)))
+                    : Infinity;
+                const wouldTrigger = !servingCand || (hThreshold > 0 ? (rawDelta >= hThreshold) : (rawDelta > 1e-12));
+                const rtEffCand = rawBest.rt * Math.max(0, 1 - skipLoadWeight * rawBest.load);
                 let bestAlt = null;
                 let bestAltScore = -Infinity;
                 for (const c of candList) {
                     if (c.id === serving || c.id === rawBest.id) continue;
-                    if (c.rt < 6.0 || c.load > 0.85) continue;
+                    if (c.rt < tSkipSec || c.load > 0.85) continue;
                     const sc = scoreOf(c);
                     if (sc > bestAltScore) {
                         bestAltScore = sc;
                         bestAlt = c;
                     }
                 }
-                const shortDwell = (rtEffCand < 6.0) || (bestAlt && rtEffCand < 0.6 * bestAlt.rt);
+                const shortDwell = (rtEffCand < tSkipSec) || (bestAlt && rtEffCand < 0.6 * bestAlt.rt);
                 if (shortDwell) {
                     if (bestAlt) {
                         evalList = candList.filter(c => c.id !== rawBest.id);
+                        if (wouldTrigger) skippedNow = true;
                     } else if (servingCand && servingCand.rt >= 0.8) {
                         skipHeld = true;
                         candidateId = null;
                         candidateSinceMs = null;
+                        if (wouldTrigger) skippedNow = true;
                     }
                 }
             }
+        }
+
+        if (skippedNow) {
+            if (pendingSkipAtMs === null) skipCount++;
+            pendingSkipAtMs = elapsedMs;
         }
 
         let bestCand = null;
@@ -573,17 +734,26 @@ function simulateRun({
         let switchedThisTick = false;
         if (!servingCand) {
             rlfOccurred = true;
-            if (bestCand) {
+            rlfTickCount++;
+            if (pendingSkipAtMs !== null && elapsedMs - pendingSkipAtMs <= 3000) {
+                unsafeSkipOccurred = true;
+                pendingSkipAtMs = null;
+            }
+            if (method !== 'no_handover' && bestCand) {
                 const oldGw = serving;
+                const marginDb = (gwState[oldGw]?.rssi ?? -120) - qOutDbm;
+                if (firstRlfMarginAtHoDb === null) firstRlfMarginAtHoDb = marginDb;
+                minRlfMarginAtHoDb = minRlfMarginAtHoDb === null ? marginDb : Math.min(minRlfMarginAtHoDb, marginDb);
                 serving = bestCand.id;
                 if (serving === 'C') visitedC = true;
                 routeChain.push(serving);
-                const ackDelay = 35 + Math.round(rng() * 25);
+                const ackDelay = 35 + Math.round(ackRng() * 25);
                 outageRemainingMs = Math.max(outageRemainingMs, 50 + ackDelay);
                 ackTimes.push({ elapsedMs, from: oldGw, to: serving });
                 if (firstHoX === null) {
                     firstHoX = s.x;
                     firstHoDelayMs = firstTriggerMs !== null ? Math.max(ackDelay, elapsedMs - firstTriggerMs + ackDelay) : ackDelay;
+                    firstHoCompleteMs = elapsedMs + ackDelay;
                 }
                 switchedThisTick = true;
             } else {
@@ -591,40 +761,41 @@ function simulateRun({
             }
             candidateId = null;
             candidateSinceMs = null;
-        } else if (bestCand && bestCand.id !== serving) {
+        } else if (method !== 'no_handover' && bestCand && bestCand.id !== serving) {
             const servingScore = scoreOf(servingCand);
-            // Native-scale fair hysteresis & strict tie-break matching C++ hysteresis_filter.h
-            const delta = method === 'rssi'
+            const delta = isRssiLike
                 ? (bestCand.rssi - servingCand.rssi)
                 : (bestScore - servingScore);
-            const hThreshold = method === 'rssi'
-                ? hysteresisDb
-                : method === 'saw'
-                    ? (hysteresisDb * 0.02)
-                    : (hysteresisDb * 0.10);
             const marginOk = hThreshold > 0 ? (delta >= hThreshold) : (delta > 1e-12);
             if (marginOk) {
                 if (candidateId !== bestCand.id) {
                     candidateId = bestCand.id;
                     candidateSinceMs = elapsedMs;
                 }
-                // RT-Adaptive TTT: TTT_eff = clip(TTT_base * RT_curr / 6.0, 100, 640)
                 let effectiveTttMs = tttMs;
-                if (adaptiveTtt && servingCand && Number.isFinite(servingCand.rt)) {
+                if (method === 'rssi_3gpp_speed' && tttMs > 0) {
+                    const spd = Math.hypot(s.vx || 0, s.vy || 0);
+                    const sf = spd >= 8.0 ? 0.25 : (spd >= 4.0 ? 0.5 : 1.0);
+                    effectiveTttMs = Math.round(clamp(tttMs * sf, 100, 640));
+                } else if (adaptiveTtt && servingCand && Number.isFinite(servingCand.rt)) {
                     const baseTtt = tttMs > 0 ? tttMs : 400;
                     effectiveTttMs = Math.round(clamp(baseTtt * (servingCand.rt / 6.0), 100, 640));
                 }
                 if (elapsedMs - candidateSinceMs >= effectiveTttMs) {
                     const oldGw = serving;
+                    const marginDb = servingCand.rssi - qOutDbm;
+                    if (firstRlfMarginAtHoDb === null) firstRlfMarginAtHoDb = marginDb;
+                    minRlfMarginAtHoDb = minRlfMarginAtHoDb === null ? marginDb : Math.min(minRlfMarginAtHoDb, marginDb);
                     serving = bestCand.id;
                     if (serving === 'C') visitedC = true;
                     routeChain.push(serving);
-                    const ackDelay = 25 + Math.round(rng() * 20);
+                    const ackDelay = 25 + Math.round(ackRng() * 20);
                     outageRemainingMs = Math.max(outageRemainingMs, 45 + ackDelay);
                     ackTimes.push({ elapsedMs, from: oldGw, to: serving });
                     if (firstHoX === null) {
                         firstHoX = s.x;
                         firstHoDelayMs = (elapsedMs - candidateSinceMs) + ackDelay;
+                        firstHoCompleteMs = elapsedMs + ackDelay;
                     }
                     switchedThisTick = true;
                     candidateId = null;
@@ -673,6 +844,7 @@ function simulateRun({
                 rssiB: Number((gwState.B?.rssi ?? -95).toFixed(2)),
                 rssiC: Number((gwState.C?.rssi ?? -95).toFixed(2)),
                 serving,
+                inRange: Boolean(gwState[serving]?.inRange),
                 switched: switchedThisTick
             });
         }
@@ -692,12 +864,21 @@ function simulateRun({
     const plrPct = packetsIn > 0 ? (packetsLost / packetsIn) * 100.0 : 0;
     const throughputKbps = (((packetsIn - packetsLost) * 72 * 8) / durSec) / 1000.0;
     const outagePct = packetsIn > 0 ? (outageTicks / packetsIn) * 100.0 : 0;
+    const connectedUptimePct = 100.0 - outagePct;
     const avgRssiDbm = servingRssiCount > 0 ? servingRssiSum / servingRssiCount : -90;
     const overloadPct = samples.length > 0 ? (overloadTicks / samples.length) * 100.0 : 0;
 
+    const groundTruthHoDelayMs = (firstHoCompleteMs !== null && gtCrossMs !== null)
+        ? (firstHoCompleteMs - gtCrossMs)
+        : null;
+
     return {
         rlfPct: rlfOccurred ? 100 : 0,
-        hoDelayMs: firstHoDelayMs ?? 0,
+        rlfTickCount,
+        hoDelayMs: firstHoDelayMs,
+        groundTruthHoDelayMs,
+        rlfMarginAtHoDb: firstRlfMarginAtHoDb,
+        minRlfMarginAtHoDb,
         hoX: firstHoX,
         handovers: ackTimes.length,
         throughputKbps,
@@ -708,8 +889,11 @@ function simulateRun({
         maxGapMs,
         gapsOver500ms,
         outagePct,
+        connectedUptimePct,
         avgRssiDbm,
         overloadPct,
+        skipCount,
+        unsafeSkipPct: unsafeSkipOccurred ? 100 : 0,
         skippedCPct: visitedC ? 0 : 100,
         routeChain: routeChain.join(' → '),
         trace
@@ -833,6 +1017,84 @@ function wilcoxonPValue(a, b) {
     return Math.min(1.0, erfcApprox(z / Math.SQRT2));
 }
 
+function wilsonCI(k, n, z = 1.959963984540054) {
+    if (!n || n <= 0) return { pct: 0, lo: 0, hi: 0, k: 0, n: 0 };
+    const p = k / n;
+    const z2 = z * z;
+    const denom = 1 + z2 / n;
+    const center = (p + z2 / (2 * n)) / denom;
+    const half = (z * Math.sqrt((p * (1 - p) + z2 / (4 * n)) / n)) / denom;
+    return {
+        pct: Number((p * 100).toFixed(2)),
+        lo: Number((Math.max(0, center - half) * 100).toFixed(2)),
+        hi: Number((Math.min(1, center + half) * 100).toFixed(2)),
+        k,
+        n
+    };
+}
+
+// Paired difference 95% CI for binary outcomes (a - b in percentage points, Agresti-Min / Wald)
+function pairedBinaryDiffCI(a, b, z = 1.959963984540054) {
+    const n = Math.min(a.length, b.length);
+    if (!n) return { diffPct: 0, loPct: 0, hiPct: 0, n: 0, n10: 0, n01: 0 };
+    let n10 = 0; // a=1, b=0
+    let n01 = 0; // a=0, b=1
+    for (let i = 0; i < n; i++) {
+        const va = a[i] > 0 ? 1 : 0;
+        const vb = b[i] > 0 ? 1 : 0;
+        if (va === 1 && vb === 0) n10++;
+        else if (va === 0 && vb === 1) n01++;
+    }
+    // Agresti-Min (+2 pseudo-counts split +0.5 each cell) avoids zero-width CI at boundary
+    const nAdj = n + 2;
+    const p10 = (n10 + 0.5) / nAdj;
+    const p01 = (n01 + 0.5) / nAdj;
+    const diffAdj = p10 - p01;
+    const se = Math.sqrt(Math.max(0, ((p10 + p01) - Math.pow(p10 - p01, 2)) / nAdj));
+    const rawDiff = (n10 - n01) / n;
+    return {
+        diffPct: Number((rawDiff * 100).toFixed(2)),
+        loPct: Number(((diffAdj - z * se) * 100).toFixed(2)),
+        hiPct: Number(((diffAdj + z * se) * 100).toFixed(2)),
+        n,
+        n10,
+        n01
+    };
+}
+
+function pairedMeanDiffCI(a, b, z = 1.959963984540054) {
+    const diffs = [];
+    const n = Math.min(a.length, b.length);
+    for (let i = 0; i < n; i++) {
+        if (Number.isFinite(a[i]) && Number.isFinite(b[i])) diffs.push(a[i] - b[i]);
+    }
+    if (!diffs.length) return { diff: 0, lo: 0, hi: 0, n: 0 };
+    const m = diffs.length;
+    const mean = diffs.reduce((s, d) => s + d, 0) / m;
+    const variance = m > 1 ? diffs.reduce((s, d) => s + (d - mean) * (d - mean), 0) / (m - 1) : 0;
+    const half = z * Math.sqrt(variance / m);
+    return {
+        diff: Number(mean.toFixed(3)),
+        lo: Number((mean - half).toFixed(3)),
+        hi: Number((mean + half).toFixed(3)),
+        n: m
+    };
+}
+
+function holmBonferroni(pValues) {
+    const m = pValues.length;
+    const indexed = pValues.map((p, i) => ({ i, p: Number.isFinite(p) ? p : 1.0 }));
+    indexed.sort((x, y) => x.p - y.p);
+    const adj = new Array(m).fill(1.0);
+    let runningMax = 0;
+    for (let k = 0; k < m; k++) {
+        const val = Math.min(1.0, indexed[k].p * (m - k));
+        runningMax = Math.max(runningMax, val);
+        adj[indexed[k].i] = Number(runningMax.toFixed(6));
+    }
+    return adj;
+}
+
 function formatPValue(p) {
     if (p === null || p === undefined || !Number.isFinite(p)) return '—';
     if (p < 0.001) return '< 0.001';
@@ -844,52 +1106,98 @@ function runBatch({
     zones,
     proxyCfg,
     method,
-    hysteresisDb,
-    tttMs,
+    hysteresisDb = 0,
+    hNative = null,
+    tttMs = 0,
     seeds = DEFAULT_SEEDS,
+    seedStart = 1,
     includeDetails = false,
     includeRaw = false,
     skipHandover = false,
     adaptiveTtt = false,
     syntheticLoad = null,
     buildings = null,
-    useDynamicNlos = false
+    useDynamicNlos = false,
+    rlfMode = 'signal',
+    qOutDbm = -75.0,
+    qInDbm = -73.0,
+    n310 = 3,
+    n311 = 1,
+    posNoiseStd = 0.0,
+    velNoiseStd = 0.0,
+    estRadiusM = null,
+    skipLoadWeight = 0.5,
+    tSkipSec = 6.0,
+    tosSec = 6.0,
+    outageCheck = null,
+    initialGateway = 'A',
+    allowedGateways = null
 }) {
     const runs = [];
     let sampleTrace = null;
     let sampleRouteChain = null;
-    for (let s = 1; s <= seeds; s++) {
+    for (let i = 0; i < seeds; i++) {
+        const s = seedStart + i;
         const res = simulateRun({
             samples,
             zones,
             proxyCfg,
             method,
             hysteresisDb,
+            hNative,
             tttMs,
             seed: s,
-            collectTrace: includeDetails && s === 1,
+            collectTrace: includeDetails && i === 0,
             skipHandover,
             adaptiveTtt,
             syntheticLoad,
             buildings,
-            useDynamicNlos
+            useDynamicNlos,
+            rlfMode,
+            qOutDbm,
+            qInDbm,
+            n310,
+            n311,
+            posNoiseStd,
+            velNoiseStd,
+            estRadiusM,
+            skipLoadWeight,
+            tSkipSec,
+            tosSec,
+            outageCheck,
+            initialGateway,
+            allowedGateways
         });
-        if (s === 1) {
+        if (i === 0) {
             if (res.trace) sampleTrace = res.trace;
             sampleRouteChain = res.routeChain;
         }
         runs.push(res);
     }
 
+    const rlfCount = runs.filter(r => r.rlfPct > 0).length;
+    const unsafeCount = runs.filter(r => r.unsafeSkipPct > 0).length;
+
     const summary = {
         method,
         hysteresisDb,
+        hNative,
         tttMs,
         skipHandover: Boolean(skipHandover),
         adaptiveTtt: Boolean(adaptiveTtt),
+        rlfMode,
+        qOutDbm,
+        qInDbm,
+        n310,
+        n311,
         seeds,
+        seedStart,
         rlfPct: statsOf(runs.map(r => r.rlfPct)),
+        rlfWilson: wilsonCI(rlfCount, runs.length),
+        unsafeSkipWilson: wilsonCI(unsafeCount, runs.length),
         hoDelayMs: statsOf(runs.map(r => r.hoDelayMs)),
+        groundTruthHoDelayMs: statsOf(runs.map(r => r.groundTruthHoDelayMs)),
+        rlfMarginAtHoDb: statsOf(runs.map(r => r.rlfMarginAtHoDb)),
         hoX: statsOf(runs.map(r => r.hoX)),
         handovers: statsOf(runs.map(r => r.handovers)),
         throughputKbps: statsOf(runs.map(r => r.throughputKbps)),
@@ -899,8 +1207,11 @@ function runBatch({
         maxGapMs: statsOf(runs.map(r => r.maxGapMs)),
         gapsOver500ms: statsOf(runs.map(r => r.gapsOver500ms)),
         outagePct: statsOf(runs.map(r => r.outagePct)),
+        connectedUptimePct: statsOf(runs.map(r => r.connectedUptimePct)),
         avgRssiDbm: statsOf(runs.map(r => r.avgRssiDbm)),
         overloadPct: statsOf(runs.map(r => r.overloadPct)),
+        skipCount: statsOf(runs.map(r => r.skipCount)),
+        unsafeSkipPct: statsOf(runs.map(r => r.unsafeSkipPct)),
         skippedCPct: statsOf(runs.map(r => r.skippedCPct)),
         sampleRouteChain
     };
@@ -914,9 +1225,14 @@ function runBatch({
         summary._raw = {
             rlfPct: runs.map(r => r.rlfPct),
             hoDelayMs: runs.map(r => r.hoDelayMs),
+            groundTruthHoDelayMs: runs.map(r => r.groundTruthHoDelayMs),
+            rlfMarginAtHoDb: runs.map(r => r.rlfMarginAtHoDb),
             pingPongPerMin: runs.map(r => r.pingPongPerMin),
             handovers: runs.map(r => r.handovers),
-            overloadPct: runs.map(r => r.overloadPct)
+            overloadPct: runs.map(r => r.overloadPct),
+            outagePct: runs.map(r => r.outagePct),
+            connectedUptimePct: runs.map(r => r.connectedUptimePct),
+            unsafeSkipPct: runs.map(r => r.unsafeSkipPct)
         };
     }
     return summary;
@@ -929,11 +1245,23 @@ module.exports = {
     H_SWEEP_VALS,
     TTT_SWEEP_VALS,
     DEFAULT_SEEDS,
+    mulberry32,
+    gaussian,
     loadBuildingsFromSdf,
+    isLinkObstructed3D,
+    estimateResidenceTime,
+    createRadioRlfMonitor,
+    scoreSaw,
+    scoreTopsis,
     buildSyntheticWaypointsSamples,
     parseRecordingCsv,
+    wilsonCI,
+    pairedBinaryDiffCI,
+    pairedMeanDiffCI,
+    holmBonferroni,
     mcnemarPValue,
     wilcoxonPValue,
     formatPValue,
+    simulateRun,
     runBatch
 };

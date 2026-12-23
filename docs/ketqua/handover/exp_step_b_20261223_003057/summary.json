@@ -1,0 +1,5050 @@
+{
+  "step": "b",
+  "git": {
+    "commit": "5bdb6c8",
+    "dirty": true
+  },
+  "command": "node scripts/run_step_experiments.js --step b",
+  "seeds": {
+    "start": 1001,
+    "count": 200
+  },
+  "rlfConfig": {
+    "qOutDbm": -75,
+    "qInDbm": -73,
+    "n310": 3,
+    "n311": 1
+  },
+  "noiseModes": [
+    {
+      "id": "clean_R40",
+      "label": "Before: pos=0, vel=0, R_est=40m",
+      "posNoiseStd": 0,
+      "velNoiseStd": 0,
+      "estRadiusM": 40
+    },
+    {
+      "id": "noisy_R40",
+      "label": "After (b1): pos=1.5m, vel=0.5m/s, R_est=40m",
+      "posNoiseStd": 1.5,
+      "velNoiseStd": 0.5,
+      "estRadiusM": 40
+    },
+    {
+      "id": "noisy_R35",
+      "label": "After (b2): pos=1.5m, vel=0.5m/s, R_est=35m",
+      "posNoiseStd": 1.5,
+      "velNoiseStd": 0.5,
+      "estRadiusM": 35
+    },
+    {
+      "id": "noisy_R45",
+      "label": "After (b3): pos=1.5m, vel=0.5m/s, R_est=45m",
+      "posNoiseStd": 1.5,
+      "velNoiseStd": 0.5,
+      "estRadiusM": 45
+    }
+  ],
+  "results": {
+    "clean_R40": {
+      "T4_mapPBL3": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 93.5,
+            "lo": 89.2,
+            "hi": 96.16,
+            "k": 187,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 77.82,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 22.18,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 3633.5,
+            "ci95": 559.52,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 6,
+            "lo": 3.47,
+            "hi": 10.19,
+            "k": 12,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.54,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.46,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 145.5,
+            "ci95": 28.88,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.92,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.81,
+            "ci95": 0.7,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -181.69,
+            "ci95": 311.35,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.59,
+            "ci95": 0.48,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 8,
+            "lo": 4.98,
+            "hi": 12.6,
+            "k": 16,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.97,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.03,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 144.1,
+            "ci95": 28.91,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.21,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.16,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 212.94,
+            "ci95": 242.35,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.35,
+            "ci95": 0.49,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 17.5,
+            "lo": 12.86,
+            "hi": 23.36,
+            "k": 35,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.72,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.28,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 146.5,
+            "ci95": 28.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.44,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.25,
+            "ci95": 0.54,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1436.81,
+            "ci95": 178.76,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.27,
+            "ci95": 0.43,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 17,
+            "lo": 12.43,
+            "hi": 22.82,
+            "k": 34,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 1,
+            "lo": 0.27,
+            "hi": 3.57,
+            "k": 2,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.73,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.27,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 146.4,
+            "ci95": 28.87,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.43,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.27,
+            "ci95": 0.55,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1477.44,
+            "ci95": 168.34,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.28,
+            "ci95": 0.44,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.08,
+            "ci95": 0.04,
+            "n": 200
+          }
+        }
+      },
+      "K3_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 80,
+            "lo": 73.91,
+            "hi": 84.95,
+            "k": 160,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 87.67,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 12.33,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 1173,
+            "ci95": 140.54,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.78,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.22,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 116.8,
+            "ci95": 3.26,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.55,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.87,
+            "ci95": 0.69,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -556.8,
+            "ci95": 217.71,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.11,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 12,
+            "lo": 8.2,
+            "hi": 17.23,
+            "k": 24,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.94,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.06,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 113.7,
+            "ci95": 3.45,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.18,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.32,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 374.19,
+            "ci95": 170.1,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.51,
+            "ci95": 0.32,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 21,
+            "lo": 15.93,
+            "hi": 27.16,
+            "k": 42,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.58,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.42,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 117.4,
+            "ci95": 3.97,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.57,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.22,
+            "ci95": 0.44,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1051.26,
+            "ci95": 85.22,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.11,
+            "ci95": 0.41,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 20,
+            "lo": 15.05,
+            "hi": 26.09,
+            "k": 40,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 7,
+            "lo": 4.22,
+            "hi": 11.41,
+            "k": 14,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.7,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.3,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 115.8,
+            "ci95": 3.72,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.43,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.11,
+            "ci95": 0.4,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -980.32,
+            "ci95": 63.17,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.46,
+            "ci95": 0.4,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.39,
+            "ci95": 0.07,
+            "n": 200
+          }
+        }
+      },
+      "K3_10ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 65.5,
+            "lo": 58.68,
+            "hi": 71.74,
+            "k": 131,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 90.58,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 9.42,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 497.5,
+            "ci95": 72.46,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 2,
+            "lo": 0.78,
+            "hi": 5.03,
+            "k": 4,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 96.95,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 3.05,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.9,
+            "ci95": 1.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.79,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.52,
+            "ci95": 0.98,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 131,
+            "ci95": 108.28,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.84,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 3.5,
+            "lo": 1.71,
+            "hi": 7.05,
+            "k": 7,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.1,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.9,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 111.1,
+            "ci95": 1.96,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.11,
+            "ci95": 0.05,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.23,
+            "ci95": 0.28,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 456.71,
+            "ci95": 84.05,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.44,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 7.5,
+            "lo": 4.6,
+            "hi": 12,
+            "k": 15,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.08,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.92,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 111.6,
+            "ci95": 1.99,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.11,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.87,
+            "ci95": 0.53,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -249.37,
+            "ci95": 40.47,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.34,
+            "ci95": 0.41,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 10,
+            "lo": 6.57,
+            "hi": 14.94,
+            "k": 20,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.92,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.08,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.7,
+            "ci95": 2.36,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.2,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.73,
+            "ci95": 0.8,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -470.06,
+            "ci95": 38.54,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.08,
+            "ci95": 0.4,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.03,
+            "ci95": 0.02,
+            "n": 200
+          }
+        }
+      },
+      "BRIDGE_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 100,
+            "lo": 98.12,
+            "hi": 100,
+            "k": 200,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 58.84,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 41.16,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 6623.5,
+            "ci95": 217.66,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.47,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.53,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 124.6,
+            "ci95": 8.74,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 3.92,
+            "ci95": 0.24,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 2.27,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -111.99,
+            "ci95": 202.49,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.17,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 10,
+            "lo": 6.57,
+            "hi": 14.94,
+            "k": 20,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 99.15,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 0.85,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 122.1,
+            "ci95": 8.83,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.13,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.13,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 201.28,
+            "ci95": 185.63,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.82,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 37,
+            "lo": 30.61,
+            "hi": 43.88,
+            "k": 74,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.86,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.14,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 126.1,
+            "ci95": 8.85,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.82,
+            "ci95": 0.16,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.54,
+            "ci95": 0.33,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -2320.57,
+            "ci95": 69.63,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.72,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 37,
+            "lo": 30.61,
+            "hi": 43.88,
+            "k": 74,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.86,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.14,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 126,
+            "ci95": 8.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.83,
+            "ci95": 0.16,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.6,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -2324.57,
+            "ci95": 66.75,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.71,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        }
+      }
+    },
+    "noisy_R40": {
+      "T4_mapPBL3": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 93.5,
+            "lo": 89.2,
+            "hi": 96.16,
+            "k": 187,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 77.82,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 22.18,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 3633.5,
+            "ci95": 559.52,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 6,
+            "lo": 3.47,
+            "hi": 10.19,
+            "k": 12,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.54,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.46,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 145.5,
+            "ci95": 28.88,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.92,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.81,
+            "ci95": 0.7,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -181.69,
+            "ci95": 311.35,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.59,
+            "ci95": 0.48,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 7.5,
+            "lo": 4.6,
+            "hi": 12,
+            "k": 15,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.97,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.03,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 144,
+            "ci95": 28.92,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.21,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.15,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 220.94,
+            "ci95": 241.5,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.35,
+            "ci95": 0.49,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 17.5,
+            "lo": 12.86,
+            "hi": 23.36,
+            "k": 35,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.75,
+            "ci95": 0.18,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.25,
+            "ci95": 0.18,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 146.6,
+            "ci95": 28.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.4,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.18,
+            "ci95": 0.52,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1208.63,
+            "ci95": 157.6,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.99,
+            "ci95": 0.43,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 17,
+            "lo": 12.43,
+            "hi": 22.82,
+            "k": 34,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0.5,
+            "lo": 0.09,
+            "hi": 2.78,
+            "k": 1,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.7,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.3,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 147.1,
+            "ci95": 28.87,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.46,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.36,
+            "ci95": 0.56,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1246.84,
+            "ci95": 138.63,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.33,
+            "ci95": 0.45,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.12,
+            "ci95": 0.05,
+            "n": 200
+          }
+        }
+      },
+      "K3_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 80,
+            "lo": 73.91,
+            "hi": 84.95,
+            "k": 160,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 87.67,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 12.33,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 1173,
+            "ci95": 140.54,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.78,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.22,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 116.8,
+            "ci95": 3.26,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.55,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.87,
+            "ci95": 0.69,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -556.8,
+            "ci95": 217.71,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.11,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 13,
+            "lo": 9.03,
+            "hi": 18.37,
+            "k": 26,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.89,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.11,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 114.1,
+            "ci95": 3.45,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.23,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.41,
+            "ci95": 0.25,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 285.69,
+            "ci95": 183.98,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.48,
+            "ci95": 0.31,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 19.5,
+            "lo": 14.61,
+            "hi": 25.54,
+            "k": 39,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.68,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.32,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 116.7,
+            "ci95": 3.9,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.46,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.96,
+            "ci95": 0.36,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -868.17,
+            "ci95": 77.89,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.04,
+            "ci95": 0.41,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 21,
+            "lo": 15.93,
+            "hi": 27.16,
+            "k": 42,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 12.5,
+            "lo": 8.61,
+            "hi": 17.8,
+            "k": 25,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.62,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.38,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 117.9,
+            "ci95": 4.25,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.51,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.28,
+            "ci95": 0.44,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -983.26,
+            "ci95": 71.77,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.41,
+            "ci95": 0.4,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.57,
+            "ci95": 0.07,
+            "n": 200
+          }
+        }
+      },
+      "K3_10ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 65.5,
+            "lo": 58.68,
+            "hi": 71.74,
+            "k": 131,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 90.58,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 9.42,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 497.5,
+            "ci95": 72.46,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 2,
+            "lo": 0.78,
+            "hi": 5.03,
+            "k": 4,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 96.95,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 3.05,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.9,
+            "ci95": 1.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.79,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.52,
+            "ci95": 0.98,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 131,
+            "ci95": 108.28,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.84,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 3.5,
+            "lo": 1.71,
+            "hi": 7.05,
+            "k": 7,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.11,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.89,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 111.1,
+            "ci95": 1.96,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.11,
+            "ci95": 0.05,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.17,
+            "ci95": 0.25,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 473.71,
+            "ci95": 83.58,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.48,
+            "ci95": 0.31,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 7.5,
+            "lo": 4.6,
+            "hi": 12,
+            "k": 15,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.09,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.91,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 111.7,
+            "ci95": 2.01,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.1,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.69,
+            "ci95": 0.47,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -165.29,
+            "ci95": 40.18,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.19,
+            "ci95": 0.41,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 9.5,
+            "lo": 6.17,
+            "hi": 14.36,
+            "k": 19,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0.5,
+            "lo": 0.09,
+            "hi": 2.78,
+            "k": 1,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.9,
+            "ci95": 0.18,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.1,
+            "ci95": 0.18,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 113.2,
+            "ci95": 2.66,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.21,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.67,
+            "ci95": 0.79,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -415.06,
+            "ci95": 38.22,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.92,
+            "ci95": 0.4,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.12,
+            "ci95": 0.05,
+            "n": 200
+          }
+        }
+      },
+      "BRIDGE_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 100,
+            "lo": 98.12,
+            "hi": 100,
+            "k": 200,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 58.84,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 41.16,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 6623.5,
+            "ci95": 217.66,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.47,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.53,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 124.6,
+            "ci95": 8.74,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 3.92,
+            "ci95": 0.24,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 2.27,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -111.99,
+            "ci95": 202.49,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.17,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 10,
+            "lo": 6.57,
+            "hi": 14.94,
+            "k": 20,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 99.13,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 0.87,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 122,
+            "ci95": 8.83,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.17,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.17,
+            "ci95": 0.1,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 196.78,
+            "ci95": 186.29,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.82,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 30.5,
+            "lo": 24.54,
+            "hi": 37.2,
+            "k": 61,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.92,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.08,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 125.3,
+            "ci95": 8.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.69,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.22,
+            "ci95": 0.29,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1827.07,
+            "ci95": 94.35,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.54,
+            "ci95": 0.35,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 32,
+            "lo": 25.93,
+            "hi": 38.75,
+            "k": 64,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 1,
+            "lo": 0.27,
+            "hi": 3.57,
+            "k": 2,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.88,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.12,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 126.4,
+            "ci95": 8.95,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.8,
+            "ci95": 0.18,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.4,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1832.07,
+            "ci95": 86.88,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.48,
+            "ci95": 0.36,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.14,
+            "ci95": 0.05,
+            "n": 200
+          }
+        }
+      }
+    },
+    "noisy_R35": {
+      "T4_mapPBL3": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 93.5,
+            "lo": 89.2,
+            "hi": 96.16,
+            "k": 187,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 77.82,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 22.18,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 3633.5,
+            "ci95": 559.52,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 6,
+            "lo": 3.47,
+            "hi": 10.19,
+            "k": 12,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.54,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.46,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 145.5,
+            "ci95": 28.88,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.92,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.81,
+            "ci95": 0.7,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -181.69,
+            "ci95": 311.35,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.59,
+            "ci95": 0.48,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 10,
+            "lo": 6.57,
+            "hi": 14.94,
+            "k": 20,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.96,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.04,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 144.6,
+            "ci95": 28.9,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.18,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.16,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 529.67,
+            "ci95": 192.98,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.21,
+            "ci95": 0.49,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 16,
+            "lo": 11.57,
+            "hi": 21.71,
+            "k": 32,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.85,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.15,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 146.2,
+            "ci95": 28.87,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.32,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.77,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -313.32,
+            "ci95": 119.68,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 4.78,
+            "ci95": 0.44,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 15.5,
+            "lo": 11.14,
+            "hi": 21.16,
+            "k": 31,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.75,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.25,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 146,
+            "ci95": 28.85,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.53,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.32,
+            "ci95": 0.49,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -642.01,
+            "ci95": 108.59,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.37,
+            "ci95": 0.44,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.03,
+            "ci95": 0.02,
+            "n": 200
+          }
+        }
+      },
+      "K3_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 80,
+            "lo": 73.91,
+            "hi": 84.95,
+            "k": 160,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 87.67,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 12.33,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 1173,
+            "ci95": 140.54,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.78,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.22,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 116.8,
+            "ci95": 3.26,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.55,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.87,
+            "ci95": 0.69,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -556.8,
+            "ci95": 217.71,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.11,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 13,
+            "lo": 9.03,
+            "hi": 18.37,
+            "k": 26,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.87,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.13,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 114.1,
+            "ci95": 3.46,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.26,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.38,
+            "ci95": 0.23,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 564.4,
+            "ci95": 146.14,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.19,
+            "ci95": 0.32,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 20.5,
+            "lo": 15.49,
+            "hi": 26.63,
+            "k": 41,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.82,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.18,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 115.4,
+            "ci95": 3.54,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.29,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.99,
+            "ci95": 0.41,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 169.59,
+            "ci95": 59.74,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 4.23,
+            "ci95": 0.45,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 19.5,
+            "lo": 14.61,
+            "hi": 25.54,
+            "k": 39,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 2,
+            "lo": 0.78,
+            "hi": 5.03,
+            "k": 4,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.79,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.21,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 115.4,
+            "ci95": 3.54,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.32,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.14,
+            "ci95": 0.43,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -172.72,
+            "ci95": 53.92,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 4.56,
+            "ci95": 0.42,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.13,
+            "ci95": 0.05,
+            "n": 200
+          }
+        }
+      },
+      "K3_10ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 65.5,
+            "lo": 58.68,
+            "hi": 71.74,
+            "k": 131,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 90.58,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 9.42,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 497.5,
+            "ci95": 72.46,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 2,
+            "lo": 0.78,
+            "hi": 5.03,
+            "k": 4,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 96.95,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 3.05,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.9,
+            "ci95": 1.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.79,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.52,
+            "ci95": 0.98,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 131,
+            "ci95": 108.28,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.84,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4,
+            "lo": 2.04,
+            "hi": 7.69,
+            "k": 8,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.76,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.24,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.2,
+            "ci95": 1.94,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.31,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.46,
+            "ci95": 0.35,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 402.86,
+            "ci95": 84.27,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.57,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 9,
+            "lo": 5.77,
+            "hi": 13.78,
+            "k": 18,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.19,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.81,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 111.7,
+            "ci95": 2.01,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.05,
+            "ci95": 0.04,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.35,
+            "ci95": 0.36,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 314.29,
+            "ci95": 31.63,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.95,
+            "ci95": 0.42,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 6,
+            "lo": 3.47,
+            "hi": 10.19,
+            "k": 12,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.14,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.86,
+            "ci95": 0.12,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 111.3,
+            "ci95": 2,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.08,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.69,
+            "ci95": 0.61,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 71.3,
+            "ci95": 28.51,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 4.68,
+            "ci95": 0.41,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        }
+      },
+      "BRIDGE_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 100,
+            "lo": 98.12,
+            "hi": 100,
+            "k": 200,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 58.84,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 41.16,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 6623.5,
+            "ci95": 217.66,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.47,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.53,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 124.6,
+            "ci95": 8.74,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 3.92,
+            "ci95": 0.24,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 2.27,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -111.99,
+            "ci95": 202.49,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.17,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 12.5,
+            "lo": 8.61,
+            "hi": 17.8,
+            "k": 25,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 99.14,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 0.86,
+            "ci95": 0.06,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 122.6,
+            "ci95": 8.82,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.13,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.12,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 574.39,
+            "ci95": 133.56,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.69,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 25.5,
+            "lo": 19.96,
+            "hi": 31.96,
+            "k": 51,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 99.05,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 0.95,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 124.8,
+            "ci95": 8.85,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.35,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.58,
+            "ci95": 0.21,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -242.92,
+            "ci95": 54.83,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.32,
+            "ci95": 0.43,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 24.5,
+            "lo": 19.06,
+            "hi": 30.9,
+            "k": 49,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.93,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.07,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 125.6,
+            "ci95": 8.97,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.68,
+            "ci95": 0.16,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.42,
+            "ci95": 0.36,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -584.61,
+            "ci95": 46.11,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.88,
+            "ci95": 0.43,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        }
+      }
+    },
+    "noisy_R45": {
+      "T4_mapPBL3": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 93.5,
+            "lo": 89.2,
+            "hi": 96.16,
+            "k": 187,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 77.82,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 22.18,
+            "ci95": 1.87,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 3633.5,
+            "ci95": 559.52,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 6,
+            "lo": 3.47,
+            "hi": 10.19,
+            "k": 12,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.54,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.46,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 145.5,
+            "ci95": 28.88,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.92,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.81,
+            "ci95": 0.7,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -181.69,
+            "ci95": 311.35,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.59,
+            "ci95": 0.48,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 8,
+            "lo": 4.98,
+            "hi": 12.6,
+            "k": 16,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.92,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.08,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 144.3,
+            "ci95": 28.91,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.39,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.23,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 17.93,
+            "ci95": 298.05,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.38,
+            "ci95": 0.5,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 22.5,
+            "lo": 17.26,
+            "hi": 28.77,
+            "k": 45,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.64,
+            "ci95": 0.2,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.36,
+            "ci95": 0.2,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 147.2,
+            "ci95": 28.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.49,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.64,
+            "ci95": 0.66,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -966.68,
+            "ci95": 170.83,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.28,
+            "ci95": 0.49,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 22,
+            "lo": 16.82,
+            "hi": 28.24,
+            "k": 44,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 4,
+            "lo": 2.04,
+            "hi": 7.69,
+            "k": 8,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.63,
+            "ci95": 0.2,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.37,
+            "ci95": 0.2,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 147.2,
+            "ci95": 28.85,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.49,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.72,
+            "ci95": 0.67,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -885.21,
+            "ci95": 165.43,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.34,
+            "ci95": 0.51,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.21,
+            "ci95": 0.06,
+            "n": 200
+          }
+        }
+      },
+      "K3_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 80,
+            "lo": 73.91,
+            "hi": 84.95,
+            "k": 160,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 87.67,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 12.33,
+            "ci95": 1.44,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 1173,
+            "ci95": 140.54,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.78,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.22,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 116.8,
+            "ci95": 3.26,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.55,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.87,
+            "ci95": 0.69,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -556.8,
+            "ci95": 217.71,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.11,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 11.5,
+            "lo": 7.79,
+            "hi": 16.66,
+            "k": 23,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.73,
+            "ci95": 0.1,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.27,
+            "ci95": 0.1,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 114.8,
+            "ci95": 3.43,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.42,
+            "ci95": 0.1,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.52,
+            "ci95": 0.27,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -197.04,
+            "ci95": 212.96,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.88,
+            "ci95": 0.32,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 28.5,
+            "lo": 22.7,
+            "hi": 35.12,
+            "k": 57,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.4,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.6,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 117.8,
+            "ci95": 3.71,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.75,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.54,
+            "ci95": 0.46,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1769,
+            "ci95": 76.72,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.52,
+            "ci95": 0.42,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 28.5,
+            "lo": 22.7,
+            "hi": 35.12,
+            "k": 57,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.4,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.6,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 118,
+            "ci95": 3.71,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.75,
+            "ci95": 0.15,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.57,
+            "ci95": 0.48,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1801.5,
+            "ci95": 77.43,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.48,
+            "ci95": 0.42,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.16,
+            "ci95": 0.05,
+            "n": 200
+          }
+        }
+      },
+      "K3_10ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 65.5,
+            "lo": 58.68,
+            "hi": 71.74,
+            "k": 131,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 90.58,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 9.42,
+            "ci95": 1.43,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 497.5,
+            "ci95": 72.46,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 2,
+            "lo": 0.78,
+            "hi": 5.03,
+            "k": 4,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 96.95,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 3.05,
+            "ci95": 0.22,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.9,
+            "ci95": 1.86,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.79,
+            "ci95": 0.13,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 3.52,
+            "ci95": 0.98,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 131,
+            "ci95": 108.28,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.84,
+            "ci95": 0.3,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.23,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.77,
+            "ci95": 0.07,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 110.8,
+            "ci95": 1.96,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.03,
+            "ci95": 0.03,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.12,
+            "ci95": 0.23,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": 404.71,
+            "ci95": 97.69,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.44,
+            "ci95": 0.31,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 11.5,
+            "lo": 7.79,
+            "hi": 16.66,
+            "k": 23,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.85,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.15,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 112.6,
+            "ci95": 1.99,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.24,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.62,
+            "ci95": 0.7,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -610.57,
+            "ci95": 53.14,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.42,
+            "ci95": 0.42,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 12,
+            "lo": 8.2,
+            "hi": 17.23,
+            "k": 24,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 1,
+            "lo": 0.27,
+            "hi": 3.57,
+            "k": 2,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 97.82,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 2.18,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 113.2,
+            "ci95": 2.28,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 1.25,
+            "ci95": 0.1,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 1.85,
+            "ci95": 0.78,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -734.13,
+            "ci95": 52.57,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 6.64,
+            "ci95": 0.4,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.12,
+            "ci95": 0.04,
+            "n": 200
+          }
+        }
+      },
+      "BRIDGE_5ms": {
+        "NO_HANDOVER": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 100,
+            "lo": 98.12,
+            "hi": 100,
+            "k": 200,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 58.84,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 41.16,
+            "ci95": 1.52,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 6623.5,
+            "ci95": 217.66,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "rlfMarginAtHoDb": {
+            "mean": null,
+            "ci95": null,
+            "n": 0
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 4.5,
+            "lo": 2.39,
+            "hi": 8.33,
+            "k": 9,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.47,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.53,
+            "ci95": 0.11,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 124.6,
+            "ci95": 8.74,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 3.92,
+            "ci95": 0.24,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 2.27,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -111.99,
+            "ci95": 202.49,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 3.17,
+            "ci95": 0.34,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "RSSI_RT": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 8.5,
+            "lo": 5.37,
+            "hi": 13.19,
+            "k": 17,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.93,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.07,
+            "ci95": 0.08,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 123.3,
+            "ci95": 8.8,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.71,
+            "ci95": 0.14,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.58,
+            "ci95": 0.19,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -11.29,
+            "ci95": 205.41,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 2.88,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 31.5,
+            "lo": 25.46,
+            "hi": 38.23,
+            "k": 63,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 0,
+            "lo": 0,
+            "hi": 1.88,
+            "k": 0,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.84,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.16,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 125.7,
+            "ci95": 8.92,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.88,
+            "ci95": 0.17,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.91,
+            "ci95": 0.23,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1318.88,
+            "ci95": 121.66,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.97,
+            "ci95": 0.39,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          }
+        },
+        "ARTS_SAW": {
+          "n": 200,
+          "rlfWilson": {
+            "pct": 28.5,
+            "lo": 22.7,
+            "hi": 35.12,
+            "k": 57,
+            "n": 200
+          },
+          "unsafeSkipWilson": {
+            "pct": 7,
+            "lo": 4.22,
+            "hi": 11.41,
+            "k": 14,
+            "n": 200
+          },
+          "connectedUptimePct": {
+            "mean": 98.89,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "outagePct": {
+            "mean": 1.11,
+            "ci95": 0.09,
+            "n": 200
+          },
+          "maxGapMs": {
+            "mean": 125,
+            "ci95": 8.87,
+            "n": 200
+          },
+          "handovers": {
+            "mean": 2.77,
+            "ci95": 0.16,
+            "n": 200
+          },
+          "pingPongPerMin": {
+            "mean": 0.85,
+            "ci95": 0.23,
+            "n": 200
+          },
+          "groundTruthHoDelayMs": {
+            "mean": -1053.51,
+            "ci95": 102.6,
+            "n": 200
+          },
+          "rlfMarginAtHoDb": {
+            "mean": 5.98,
+            "ci95": 0.38,
+            "n": 200
+          },
+          "overloadPct": {
+            "mean": 0,
+            "ci95": 0,
+            "n": 200
+          },
+          "skipCount": {
+            "mean": 0.54,
+            "ci95": 0.08,
+            "n": 200
+          }
+        }
+      }
+    }
+  }
+}

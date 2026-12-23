@@ -1,0 +1,14 @@
+{
+  "test": "test5_scalability",
+  "createdAt": "2026-12-23T09:37:32.223Z",
+  "git": {
+    "commit": "5bdb6c8",
+    "dirty": true
+  },
+  "command": "node scripts/run_test5_scalability.js",
+  "files": [
+    "manifest.json",
+    "summary.json",
+    "report.md"
+  ]
+}

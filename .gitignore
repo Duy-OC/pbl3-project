@@ -1,4 +1,4 @@
-# Compiled Object files, executables, libraries
+# Compiled object files, executables, libraries
 *.exe
 *.o
 *.obj
@@ -16,7 +16,7 @@ __pycache__/
 *.swp
 *.swo
 
-# Build directories
+# Build & runtime output directories
 build/
 bin/
 out/
@@ -25,6 +25,14 @@ out/
 Thumbs.db
 .DS_Store
 
-# Handover local backups and temporary run directories
+# Local temporary dashboard / handover dumps & unpacked Overleaf folders
 docs/ketqua/handover/_backup_*/
 docs/ketqua/handover/**/_tmp_*/
+docs/ketqua/handover/K1/
+docs/ketqua/handover/K2/
+docs/ketqua/handover/K3/
+docs/ketqua/handover/S1/
+docs/ketqua/handover/S2/
+docs/ketqua/handover/study_results.json
+paper/overleaf_bundle/
+paper/overleaf_bundle (*)/
