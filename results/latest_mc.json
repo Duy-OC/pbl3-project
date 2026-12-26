@@ -1,0 +1,10 @@
+{
+  "dir": "results/exp_mc_ieee_20261226_221724",
+  "summaryPath": "results/exp_mc_ieee_20261226_221724/summary.json",
+  "rawCsvPath": "results/exp_mc_ieee_20261226_221724/raw_eval_seeds.csv",
+  "generatedAt": "2026-12-26T15:19:01.896Z",
+  "git": {
+    "commit": "2a48702",
+    "branch": "Trung1"
+  }
+}

@@ -1,0 +1,16 @@
+[Central] Listening UDP gateways on 14700, TCP clients on 5760, mode=rssi, skip=off, attt=off, sel_dup=off, initial_gateway=B
+[Central] Gateway load CSV: /home/trung-dinh/pbl3-project/results/exp_sitl_ieee_20261226_225343/_cfg_FO_GWB_1000_s4001\../../../out/central_metrics\central_gateway_load_1798302982953_1604.csv
+[Central] Proxy metrics CSV: /home/trung-dinh/pbl3-project/results/exp_sitl_ieee_20261226_225343/_cfg_FO_GWB_1000_s4001\../../../out/central_metrics\central_proxy_metrics_1798302982953564.csv
+[Central STATS] clients=0 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=70 client_tx_bytes=0 cmd_rx=0 cmd_tx_gw=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=53 ho_acks=0 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] Client #1 connected
+[Central] Client #1 acquired controller lock
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=273 client_tx_bytes=5886 cmd_rx=13 cmd_tx_gw=13 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=193 ho_acks=0 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=456 client_tx_bytes=12537 cmd_rx=16 cmd_tx_gw=16 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=313 ho_acks=0 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=644 client_tx_bytes=19235 cmd_rx=25 cmd_tx_gw=25 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=448 ho_acks=0 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] RSSI requested: SYSID=1 -> Gateway A
+[Central] Handover confirmed: SYSID=1 -> Gateway A
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=769 client_tx_bytes=23715 cmd_rx=33 cmd_tx_gw=33 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=578 ho_acks=1 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=DOWN gwC=UP telemetry_rx=957 client_tx_bytes=30437 cmd_rx=42 cmd_tx_gw=42 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=659 ho_acks=1 route[1]=A queue[A]=0/512 queue[B]=- queue[C]=0/512
+[Central] Gateway B restarted (new session)
+[Central] Gateway B registered
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=1148 client_tx_bytes=37297 cmd_rx=51 cmd_tx_gw=51 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=765 ho_acks=1 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512

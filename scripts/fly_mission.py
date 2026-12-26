@@ -98,7 +98,9 @@ class CentralMavClient:
 
     def send_msg(self, msg):
         assert self.sock is not None
-        self.sock.sendall(msg.pack(self.mav))
+        raw = msg.pack(self.mav)
+        self.mav.seq = (self.mav.seq + 1) & 0xFF
+        self.sock.sendall(raw)
 
     def send_heartbeat(self):
         self.send_msg(
@@ -372,7 +374,9 @@ class CentralMavClient:
         return None
 
     def fly(self, waypoints: list[list[float]], speed: float, timeout_s: float,
-            probe_uplink_hz: float = 0.0, failover_trigger_x: float | None = None):
+            probe_uplink_hz: float = 0.0, failover_trigger_x: float | None = None,
+            failover_trigger_point: list[float] | None = None,
+            record_from_wp1: bool = False, hold_at_end: bool = False):
         # Prevent simulated battery drain during multi-flight benchmark suites
         self.send_msg(self.mav.param_set_encode(self.sysid, self.compid, b"SIM_BAT_DRAIN", 999999.0, mavlink2.MAV_PARAM_TYPE_REAL32))
         time.sleep(0.1)
@@ -440,14 +444,45 @@ class CentralMavClient:
         self.next_uplink_mono = time.monotonic() + (1.0 / probe_uplink_hz if probe_uplink_hz > 0 else 1e9)
 
         target = waypoints[-1]
-        print("EVENT:MISSION_START", flush=True)
+        wp1 = waypoints[0]
+        # Index of WP1 in uploaded mission items (0 if no takeoff/speed, else 1 or 2)
+        wp1_item_seq = len(items) - len(waypoints)
+        recording = not record_from_wp1
+        if recording:
+            print("EVENT:MISSION_START", flush=True)
         mission_start_mono = time.monotonic()
         disarmed_since = None
         deadline = mission_start_mono + timeout_s
         while time.monotonic() < deadline:
-            self.poll(record_metrics=True)
+            self.poll(record_metrics=recording)
             now_m = time.monotonic()
-            if probe_uplink_hz > 0 and now_m >= self.next_uplink_mono:
+            if not recording:
+                arrived_wp1 = (self.reached_seq >= wp1_item_seq)
+                if not arrived_wp1 and self.world_pos is not None:
+                    if math.hypot(self.world_pos[0] - wp1[0], self.world_pos[1] - wp1[1]) <= 2.5 and self.world_pos[2] >= 7.0:
+                        arrived_wp1 = True
+                if arrived_wp1:
+                    recording = True
+                    self.rx_packets = 0
+                    self.unique_packets = 0
+                    self.duplicate_packets = 0
+                    self.missed_packets = 0
+                    self.last_seq_by_comp.clear()
+                    self.recent_sigs.clear()
+                    self.last_rx_mono = None
+                    self.gaps_ms = []
+                    self.max_gap_ms = 0.0
+                    self.gaps_over_200ms = 0
+                    self.gaps_over_500ms = 0
+                    self.failover_trigger_mono = None
+                    self.failover_max_gap_ms = 0.0
+                    self.uplink_pending.clear()
+                    self.uplink_sent = 0
+                    self.uplink_acked = 0
+                    self.uplink_rtts_ms = []
+                    self.next_uplink_mono = now_m + (1.0 / probe_uplink_hz if probe_uplink_hz > 0 else 1e9)
+                    print("EVENT:MISSION_START", flush=True)
+            if recording and probe_uplink_hz > 0 and now_m >= self.next_uplink_mono:
                 self.next_uplink_mono = now_m + (1.0 / probe_uplink_hz)
                 # Expire any prior un-acked probe before issuing next slot (prevents FIFO drift after blackout)
                 self.uplink_pending.clear()
@@ -457,10 +492,18 @@ class CentralMavClient:
                     self.sysid, self.compid, mavlink2.MAV_CMD_DO_CHANGE_SPEED, 0,
                     1.0, float(speed), -1.0, 0.0, 0.0, 0.0, 0.0
                 ))
-            if (failover_trigger_x is not None and self.failover_trigger_mono is None and
-                    self.world_pos is not None and self.world_pos[0] >= failover_trigger_x and self.world_pos[2] >= 7.0):
-                self.failover_trigger_mono = now_m
-                print(f"EVENT:FAILOVER_TRIGGER x={self.world_pos[0]:.2f} y={self.world_pos[1]:.2f}", flush=True)
+            if recording and self.failover_trigger_mono is None and self.world_pos is not None and self.world_pos[2] >= 7.0:
+                trig = False
+                if failover_trigger_x is not None and self.world_pos[0] >= failover_trigger_x:
+                    trig = True
+                if failover_trigger_point is not None and len(failover_trigger_point) >= 3:
+                    d_trig = math.hypot(self.world_pos[0] - failover_trigger_point[0],
+                                        self.world_pos[1] - failover_trigger_point[1])
+                    if d_trig <= failover_trigger_point[2]:
+                        trig = True
+                if trig:
+                    self.failover_trigger_mono = now_m
+                    print(f"EVENT:FAILOVER_TRIGGER x={self.world_pos[0]:.2f} y={self.world_pos[1]:.2f}", flush=True)
             if self.reached_seq >= len(items) - 1:
                 break
             if self.world_pos is not None and self.reached_seq >= len(items) - 2:
@@ -531,15 +574,20 @@ class CentralMavClient:
             "uplinkRttMaxMs": round(max(self.uplink_rtts_ms), 2) if self.uplink_rtts_ms else None,
         }
 
-        # Return to launch & land so UAV is back inside Gateway A and disarmed for the next run
-        self.send_command(mavlink2.MAV_CMD_NAV_RETURN_TO_LAUNCH)
-        rtl_deadline = time.monotonic() + 120.0
-        while time.monotonic() < rtl_deadline:
-            self.poll(record_metrics=False)
-            if not self.armed:
-                break
-        # Leave AUTO.RTL cleanly so the next run can arm immediately
-        self.send_command(mavlink2.MAV_CMD_DO_SET_MODE, 1, 4, 3)
+        if hold_at_end:
+            # Stay hovering at cruise altitude in AUTO.LOITER so rapid multi-flight suites avoid 30s RTL/re-takeoff overhead
+            self.send_command(mavlink2.MAV_CMD_DO_SET_MODE, 1, 4, 3)
+            time.sleep(0.3)
+        else:
+            # Return to launch & land so UAV is back inside Gateway A and disarmed for the next run
+            self.send_command(mavlink2.MAV_CMD_NAV_RETURN_TO_LAUNCH)
+            rtl_deadline = time.monotonic() + 120.0
+            while time.monotonic() < rtl_deadline:
+                self.poll(record_metrics=False)
+                if not self.armed:
+                    break
+            # Leave AUTO.RTL cleanly so the next run can arm immediately
+            self.send_command(mavlink2.MAV_CMD_DO_SET_MODE, 1, 4, 3)
         return stats
 
 
@@ -553,11 +601,15 @@ def main():
     ap.add_argument("--timeout", type=float, default=90.0)
     ap.add_argument("--probe-uplink-hz", type=float, default=0.0)
     ap.add_argument("--failover-trigger-x", type=float, default=None)
+    ap.add_argument("--failover-trigger-point", default=None, help="JSON [x,y,radius_m]")
+    ap.add_argument("--record-from-wp1", action="store_true")
+    ap.add_argument("--hold-at-end", action="store_true")
     args = ap.parse_args()
 
     proxy_cfg = json.loads(args.proxy_config.read_text(encoding="utf-8"))
     transform = proxy_cfg.get("position", {}).get("transform", {})
     waypoints = json.loads(args.waypoints)
+    trig_pt = json.loads(args.failover_trigger_point) if args.failover_trigger_point else None
 
     client = CentralMavClient(args.host, args.port, transform)
     try:
@@ -569,6 +621,9 @@ def main():
             args.timeout,
             probe_uplink_hz=args.probe_uplink_hz,
             failover_trigger_x=args.failover_trigger_x,
+            failover_trigger_point=trig_pt,
+            record_from_wp1=args.record_from_wp1,
+            hold_at_end=args.hold_at_end,
         )
         print(json.dumps(stats))
     finally:

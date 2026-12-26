@@ -1,0 +1,604 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{tgtermes}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[unicode]{hyperref}
+
+\addto\captionsvietnamese{%
+  \renewcommand{\abstractname}{Tóm tắt}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+  \renewcommand{\refname}{Tài liệu tham khảo}%
+}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+\begin{document}
+
+\title{Mở rộng vùng kết nối UAV đô thị bằng chuyển giao đa Gateway điều phối tập trung: thiết kế và đánh giá trên PX4 SITL}
+
+\author{
+  \IEEEauthorblockN{Đinh Tiến Trung}
+  \IEEEauthorblockA{Khoa Điện tử -- Viễn thông, Trường Đại học Bách khoa -- Đại học Đà Nẵng, Việt Nam}
+}
+
+\maketitle
+
+\begin{abstract}
+Bài báo thiết kế và đánh giá kiến trúc chuyển giao đa Gateway điều phối tập trung cho UAV dùng PX4 và MAVLink~v2, nhằm vượt qua giới hạn vùng phủ và che khuất phi tầm nhìn thẳng (NLoS) đô thị. Hệ thống gồm Proxy phía UAV, các Gateway mặt đất và Central tích hợp khử trùng gói theo khóa năm thành phần. Trên khu đô thị $130\times 120\text{ m}$ (12 tòa nhà cao $6$--$22\text{ m}$), đội hình 3~Gateway đều ($D=60\text{ m}$) đạt tỷ lệ phủ $79.97\%$, gấp $1.66\times$ so với 1~Gateway tối ưu lưới ($48.08\%$). Trên tập kiểm tra độc lập ($N_{\mathrm{eval}}=500$), 3~Gateway với RSSI~A3 giảm mất liên kết từ $63.4\%$ xuống $16.8\%$ ($p_{\mathrm{Holm}}<10^{-4}$) và nâng khả dụng từ $77.91\%$ lên $98.28\%$ ($p_{\mathrm{Holm}}<10^{-4}$). So với dự báo bản đồ (MP-A3), nhân đôi gói có chọn lọc tại mép phủ (A3-SR) giảm mất liên kết xuống $14.6\%$ ($p_{\mathrm{Holm}}=0.0098$ so với RSSI~A3), đạt $0.0\%$ mất sóng tránh được trên 427 quỹ đạo có phủ---ngang mốc nhân đôi toàn phần 3~Gateway---với chỉ $11.5\%$ lưu lượng dư (so với $200.0\%$). Qua 102 chuyến PX4 SITL (10 LoS, 80 3D NLoS thật, 12 sập trạm), A3-SR không lọt gói trùng do nhân đôi ($5.3\%$--$14.4\%$ gói dư) và chuyển dự phòng ở $\tau_{\mathrm{stale}}=1000\text{ ms}$ phục hồi sau $1155\pm 60\text{ ms}$ khi sập GW~A, B hoặc C mà không kích hoạt failsafe.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Truyền thông UAV, chuyển giao đa Gateway, nhân đôi gói có chọn lọc, PX4 SITL, MAVLink~v2, che khuất 3D NLoS, chuyển dự phòng Gateway.
+\end{IEEEkeywords}
+
+% =========================================================================
+\section{Giới thiệu}
+\label{sec:intro}
+% =========================================================================
+
+Thiết bị bay không người lái (UAV) được sử dụng ngày càng rộng rãi trong giám sát hạ tầng đô thị, quan trắc môi trường và hỗ trợ ứng phó khẩn cấp. Để vận hành an toàn, trạm điều khiển mặt đất (GCS) cần duy trì đồng thời luồng telemetry chiều xuống tốc độ cao và kênh lệnh điều khiển chiều lên nhạy độ trễ trên giao thức MAVLink~v2~\cite{koubaa2019mavlink} của bộ điều khiển bay PX4~\cite{meier2015px4}. Khi UAV bay xa trạm mặt đất duy nhất hoặc đi vào vùng bóng che sau các công trình cao tầng, suy hao phi tầm nhìn thẳng (NLoS) làm tín hiệu giảm đột ngột, dễ kích hoạt cơ chế an toàn (failsafe) và gián đoạn nhiệm vụ.
+
+Nhiều hướng tiếp cận đã được đề xuất nhằm mở rộng phạm vi kết nối UAV. Hệ thống dựa trên mạng di động chuyển tiếp MAVLink qua modem 4G/5G thương mại, máy chủ trung chuyển và đường hầm VPN giúp mở rộng cự ly ở nơi có phủ sóng di động~\cite{menon2025mobile}, nhưng phụ thuộc vào hạ tầng nhà mạng bên thứ ba và không cho phép người vận hành kiểm soát chính sách chuyển giao trong khu công nghiệp riêng hoặc vùng thiên tai. Ở hướng hạ tầng cục bộ, Shaikh \textit{và cộng sự}~\cite{shaikh2018robust} xây dựng khung truyền thông IoT đô thị đa đường trên IEEE~802.11 và cải thiện độ trễ điều khiển khi Wi-Fi bị nghẽn; tuy nhiên thiết kế đặt trọng tâm phía UAV yêu cầu mang năm giao diện không dây ngoài (ba bộ giám sát và hai bộ phục vụ chuyển mạch nối trước--ngắt sau), làm tăng khối lượng, tiêu thụ nguồn và độ phức tạp phần cứng trên máy bay.
+
+Về mặt đánh giá chuyển giao và dự phòng cho UAV, Vasconcelos Filho \textit{và cộng sự}~\cite{vasconcelos2023drone} đề xuất kiến trúc chuyển giao bảo mật kiểm chứng trên môi trường Software-in-the-Loop (SITL) cho kịch bản hai trạm cơ sở nhưng chưa xét che khuất 3D NLoS động hay sập Gateway đột ngột. Ở tầng thuật toán, các phương pháp ra quyết định đa tiêu chí (MCDM) như trọng số cộng đơn giản (SAW) và TOPSIS được so sánh tổng quát trong~\cite{ciardiello2023comparison}; kỹ thuật bỏ qua chuyển giao theo tô-pô được nghiên cứu cho mạng tế bào 5G trong~\cite{arshad2016topology}; cân bằng tải dựa trên hàm tiện ích được xét cho small-cell 5G trong~\cite{addali2019dynamic}; và tối ưu quỹ đạo có xét chuyển giao cho UAV kết nối di động được phát triển trong~\cite{du2025handover}. Gần đây hơn, Saboor \textit{và cộng sự}~\cite{saboor2025cash} đề xuất CASH tận dụng ngữ cảnh quỹ đạo hành lang bay để chuyển giao chủ động, trong khi Lee \textit{và cộng sự}~\cite{lee2021conclone,lee2021mutran} khai thác nhân đôi gói lệnh điều khiển qua đa đường (ConClone trên MPTCP và MuTran trên nhiều giao thức) để giảm trễ và tăng độ ổn định điều khiển UAV. Dù vậy, vẫn còn ít nghiên cứu tích hợp hoàn chỉnh chuyển giao đa Gateway, nhân đôi gói có chọn lọc kèm khử trùng MAVLink~v2, và chuyển dự phòng khi sập trạm trên một bộ chuyển tiếp vòng kín PX4 SITL có che khuất 3D NLoS.
+
+Để giải quyết các hạn chế trên, bài báo thiết kế và đánh giá một kiến trúc chuyển giao đa Gateway điều phối tập trung cho UAV sử dụng PX4, trong môi trường đô thị mô phỏng có bản đồ 3D biết trước. Định tuyến, quyết định chuyển giao và chuyển dự phòng được đặt tại bộ điều khiển mặt đất. Chúng tôi so sánh RSSI~A3, RSSI+RT, SAW và TOPSIS với cùng ngân sách tinh chỉnh, đồng thời xây dựng và kiểm chứng theo phân tích loại bỏ thành phần (ablation) hai cơ chế tăng cường độ tin cậy: dự báo che khuất theo bản đồ (MP-A3) và nhân đôi gói có chọn lọc tại mép phủ (A3-SR). Các đóng góp chính của bài báo gồm:
+\begin{enumerate}
+  \item \textbf{Kiến trúc đa Gateway điều phối tập trung kèm khử trùng:} Bộ chuyển tiếp C++ gồm Proxy phía UAV, các Gateway mặt đất và Central, cung cấp một kết nối TCP duy nhất cho GCS, hỗ trợ chuyển đổi chính sách chuyển giao linh hoạt, khử trùng khung MAVLink~v2 hai chiều và tự động chuyển dự phòng khi sập Gateway.
+  \item \textbf{Đánh giá không thiên lệch và hiệu chỉnh theo SITL:} Sinh tập quỹ đạo kiểm tra ngẫu nhiên độc lập với tọa độ Gateway ($N_{\mathrm{eval}}=500$), so sánh với baseline 1~Gateway đặt tại vị trí tối ưu lưới, chuẩn hóa lưới tham số theo phân vị trên tập tinh chỉnh riêng ($N_{\mathrm{tune}}=100$), và hiệu chỉnh thời gian gián đoạn chuyển giao từ đo đạc SITL thực tế.
+  \item \textbf{Phân tích loại bỏ thành phần cho MP-A3 và A3-SR:} Chứng minh định lượng rằng nhân đôi gói có chọn lọc theo ngưỡng tín hiệu (A3-SR) đạt đúng mốc tin cậy của nhân đôi toàn phần 3~Gateway trên mọi quỹ đạo có phủ sóng ($0.0\%$ mất sóng tránh được) trong khi giảm $17.3\times$ lưu lượng gói nhân đôi ($11.5\%$ so với $200.0\%$), không cần bản đồ 3D và bền vững trước sai số định vị $3.0\text{ m}$; đồng thời báo cáo trung thực rằng dự báo theo bản đồ đơn lẻ (MP-A3) không cải thiện có ý nghĩa thống kê so với RSSI~A3 dưới nhiễu định vị.
+  \item \textbf{Kiểm chứng vòng kín trên PX4 SITL qua NLoS thật và sập cả 3 Gateway:} Ngoài hành lang tham chiếu LoS (10 chuyến), chúng tôi đo 80 chuyến bay PX4 SITL qua hai hành lang 3D NLoS có xác nhận che khuất trạm phục vụ từ log và 9 chuyến sập từng trạm GW~A, B, C ở $\tau_{\mathrm{stale}}=1000\text{ ms}$ (đối chiếu với 3 chuyến ở $1500\text{ ms}$).
+\end{enumerate}
+
+Phần còn lại của bài báo gồm: Mục~\ref{sec:related} tổng quan và so sánh các công trình liên quan; Mục~\ref{sec:arch} trình bày kiến trúc hệ thống, mô hình toán học và thuật toán; Mục~\ref{sec:method} nêu phương pháp thực nghiệm và 5 bài kiểm thử; Mục~\ref{sec:results} báo cáo kết quả; Mục~\ref{sec:discussion} thảo luận hướng dẫn thiết kế cùng các hạn chế; và Mục~\ref{sec:conclusion} kết luận.
+
+% =========================================================================
+\section{Công trình liên quan}
+\label{sec:related}
+% =========================================================================
+
+\begin{table*}[t]
+  \centering
+  \caption{So sánh kiến trúc và phương pháp đánh giá với các công trình liên quan}
+  \label{tab:related}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}p{2.3cm}p{2.2cm}p{2.0cm}p{2.1cm}p{3.0cm}Y@{}}
+    \toprule
+    \textbf{Công trình} & \textbf{Số trạm / Giao diện UAV} & \textbf{Môi trường} & \textbf{Mô hình RLF / Mất liên kết} & \textbf{Cơ chế chuyển giao / Dự phòng} & \textbf{Phương pháp đánh giá} \\
+    \midrule
+    Menon \textit{và cộng sự}~\cite{menon2025mobile} & Mạng 4G/5G / 1 modem di động & Ngoài trời công cộng & Theo mạng nhà cung cấp & Chuyển giao di động chuẩn + VPN đám mây & Thực nghiệm bay tầm xa (độ trễ, ổn định luồng) \\
+    Shaikh \textit{và cộng sự}~\cite{shaikh2018robust} & Nhiều AP 802.11 / 5 giao diện UAV & Đô thị IoT có nhiễu Wi-Fi & Quá tải kênh / mất gói AP & Nối trước--ngắt sau phía UAV (2 radio phát, 3 quét) & Bay thực tế ngoài trời (độ trễ C2, thông lượng) \\
+    Vasconcelos Filho \textit{và cộng sự}~\cite{vasconcelos2023drone} & 2 trạm cơ sở / 1 kết nối UAV & SITL 2D không vật cản 3D & Rời vùng phủ / mất kết nối & Chuyển giao bảo mật giữa 2 trạm & Mô phỏng SITL (thời gian chuyển, bảo mật phiên) \\
+    Arshad \textit{và cộng sự}~\cite{arshad2016topology} & Mạng tế bào 5G dày đặc & Hình học ngẫu nhiên 2D & Xác suất phủ SINR & Bỏ qua chuyển giao (skipping) theo tô-pô & Phân tích lý thuyết và mô phỏng số \\
+    Addali \textit{và cộng sự}~\cite{addali2019dynamic} & Small-cell 5G & Đô thị mô phỏng & Tải tế bào & Cân bằng tải động theo hàm tiện ích & Mô phỏng mạng tế bào (tỷ lệ chặn, tải) \\
+    Du \textit{và cộng sự}~\cite{du2025handover} & Nhiều BS di động / 1 UAV & Không gian 3D & Ngưỡng SNR kênh không--đất & Tối ưu quỹ đạo bay có xét số lần chuyển giao & Tối ưu hóa số học và mô phỏng kênh \\
+    Saboor \textit{và cộng sự} (CASH)~\cite{saboor2025cash} & Nhiều BS di động / 1 UAV & Hành lang bay đô thị 3D & Sự cố RLF kênh vô tuyến & Chuyển giao chủ động theo ngữ cảnh quỹ đạo & Mô phỏng mạng hành lang (RLF, số lần HO) \\
+    Lee \textit{và cộng sự} (ConClone / MuTran)~\cite{lee2021conclone,lee2021mutran} & 2--3 đường truyền / đa giao thức & Mạng không dây tổn hao & Mất gói / trễ điều khiển & Nhân đôi toàn phần gói lệnh C2 (MPTCP / đa UDP) & Thực nghiệm testbed và mô phỏng (trễ C2, mất gói) \\
+    \textbf{Nghiên cứu này} & \textbf{3--6 Gateway / 1 giao diện UAV} & \textbf{Đô thị 3D (12 tòa nhà)} & \textbf{Thuần tín hiệu ($Q_{\mathrm{out}}, N_{310}$)} & \textbf{Tập trung A3 + nhân đôi chọn lọc A3-SR + failover} & \textbf{Monte Carlo ($N{=}500$) + PX4 SITL (NLoS thật, sập 3 GW)} \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+Bảng~\ref{tab:related} đối chiếu nghiên cứu này với các công trình gần nhất theo sáu tiêu chí. Có thể phân tách các nghiên cứu trước thành ba nhóm chính.
+
+Nhóm thứ nhất tập trung vào kiến trúc mở rộng vùng kết nối UAV. Menon \textit{và cộng sự}~\cite{menon2025mobile} sử dụng mạng di động 4G/5G kèm máy chủ trung chuyển để vượt giới hạn đường nhìn, đổi lại phải lệ thuộc nhà mạng công cộng. Shaikh \textit{và cộng sự}~\cite{shaikh2018robust} sử dụng hạ tầng IEEE~802.11 nội bộ với kỹ thuật nối trước--ngắt sau phía UAV để giảm gián đoạn, nhưng phải gắn tới năm bộ thu phát không dây lên UAV. Vasconcelos Filho \textit{và cộng sự}~\cite{vasconcelos2023drone} triển khai mô hình chuyển giao trên PX4 SITL cho hai trạm song chưa đánh giá tác động của bóng che 3D hay sự cố mất Gateway đột ngột. Kiến trúc của chúng tôi giữ nguyên một giao diện logic phía UAV và đưa toàn bộ điều phối chuyển giao, khử trùng và dự phòng về Central mặt đất.
+
+Nhóm thứ hai phát triển thuật toán quyết định chuyển giao. Các phương pháp MCDM như SAW và TOPSIS~\cite{ciardiello2023comparison}, bỏ qua chuyển giao theo tô-pô~\cite{arshad2016topology} và cân bằng tải tế bào~\cite{addali2019dynamic} thường được nghiên cứu trong bối cảnh mạng di động mặt đất, trong khi Du \textit{và cộng sự}~\cite{du2025handover} đồng tối ưu quỹ đạo UAV nhằm giảm chuyển giao không cần thiết. Gần với ý tưởng tận dụng quỹ đạo hơn cả là CASH~\cite{saboor2025cash}, sử dụng thông tin hành lang bay để kích hoạt chuyển giao chủ động. Khác với CASH chỉ tối ưu quyết định chuyển đơn tuyến trên mạng di động, chúng tôi khảo sát đồng thời dự báo theo bản đồ 3D cục bộ (MP-A3) và nhân đôi gói có chọn lọc (A3-SR) trên mạng đa Gateway nội bộ, đồng thời kiểm định độ nhạy khi bản đồ và tọa độ UAV có sai số.
+
+Nhóm thứ ba sử dụng truyền lặp đa đường để bảo vệ luồng UAV. ConClone~\cite{lee2021conclone} nhân đôi gói điều khiển trên MPTCP, còn MuTran~\cite{lee2021mutran} nhân đôi gói lệnh qua nhiều đường và nhiều giao thức đồng thời để duy trì ổn định điều khiển. Các cơ chế này hoạt động liên tục trên mọi gói lệnh, làm tăng băng thông gấp $2\times$--$3\times$ ngay cả khi liên kết chính còn rất mạnh. Cách tiếp cận A3-SR trong bài báo chỉ bật nhân đôi hai chiều có chọn lọc trong cửa sổ trễ biên khi tín hiệu trạm phục vụ tiến gần ngưỡng mất sóng, kết hợp bộ khử trùng MAVLink~v2 ở cả Central và Proxy để giữ nguyên tính tương thích với PX4 và GCS chuẩn.
+
+% =========================================================================
+\section{Kiến trúc Hệ thống, Mô hình và Thuật toán}
+\label{sec:arch}
+% =========================================================================
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures_vi/fig1_architecture_map.pdf}
+  \caption{(a) Kiến trúc chuyển tiếp đa Gateway điều phối tập trung kèm bộ khử trùng MAVLink~v2 hai chiều và chuyển dự phòng tự động. (b) Khu đô thị mô phỏng $130\times 120\text{ m}$ gồm 12 tòa nhà cao $6$--$22\text{ m}$, hiển thị bản đồ RSSI trung bình 3D NLoS của 3~Gateway ($D=60\text{ m}$) tại $z=10\text{ m}$, đường đồng mức $Q_{\mathrm{out}}=-75\text{ dBm}$ (cam đứt nét), vị trí 1~GW tối ưu lưới $(30,-10)$, hành lang tham chiếu LoS (tím đứt nét) và hai hành lang SITL 3D NLoS thực tế quanh tòa nhà $22\text{ m}$ (đỏ) và $12\text{ m}$ (xanh ngọc).}
+  \label{fig:arch}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Bảng tóm tắt các ký hiệu chính}
+  \label{tab:notations}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\columnwidth}{@{}lY@{}}
+    \toprule
+    \textbf{Ký hiệu} & \textbf{Diễn giải} \\
+    \midrule
+    $\mathcal{G}, K$ & Tập các Gateway mặt đất ($\mathcal{G}=\{A,B,C\}$ khi $K=3$) \\
+    $\mathcal{B}$ & Tập 12 khối hộp 3D đại diện cho các tòa nhà đô thị \\
+    $m, \Delta t$ & Chỉ số mẫu rời rạc ($m\ge 0$) và chu kỳ lấy mẫu ($0.1\text{ s}$) \\
+    $\mathbf{p}(m), \mathbf{v}(m)$ & Tọa độ 3D thực (m) và vận tốc ngang (m/s) của UAV \\
+    $\hat{\mathbf{p}}(m), \hat{\mathbf{v}}(m)$ & Tọa độ và vận tốc ước lượng có nhiễu định vị ($\sigma_{\mathrm{pos}}, \sigma_{\mathrm{vel}}$) \\
+    $\mathbf{q}_g, d_g(m)$ & Tọa độ anten Gateway $g$ và khoảng cách Euclid 3D tới UAV (m) \\
+    $\gamma, L_{\mathrm{b}}$ & Hệ số suy hao đường truyền và suy hao che khuất tòa nhà (dB) \\
+    $\bar{M}_g, F_g(m)$ & RSSI trung bình không shadowing và RSSI sau lọc L3 (dBm) \\
+    $u_g(m)$ & Trạng thái khả dụng liên kết nhị phân của Gateway $g$ ($\{0,1\}$) \\
+    $Q_{\mathrm{out}}, Q_{\mathrm{in}}$ & Ngưỡng mất sóng và ngưỡng hồi phục liên kết giả định (dBm) \\
+    $N_{310}, N_{311}$ & Số mẫu liên tiếp cắt liên kết ($3$) và hồi phục ($1$) \\
+    $\mathrm{RT}_g(m), \ell_g(m)$ & Thời gian lưu trú ước lượng (s) và tải hàng đợi chuẩn hóa $[0,1]$ \\
+    $H, \mathrm{TTT}$ & Ngưỡng trễ biên (hysteresis) thang gốc và thời gian kích hoạt \\
+    $\tau_h, D_m$ & Chân trời dự báo bản đồ (s) và biên dự báo sớm (dB) \\
+    $D_d, H_d, \phi_s(m)$ & Biên bật/tắt nhân đôi (dB) và chỉ báo rủi ro tuyến phục vụ (dBm) \\
+    $\tau_{\mathrm{stale}}$ & Ngưỡng hết hạn bản tin đo tại Central để chuyển dự phòng (ms) \\
+    $N_{\mathrm{tune}}, N_{\mathrm{eval}}$ & Số quỹ đạo tinh chỉnh ($100$) và kiểm tra độc lập ($500$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Kiến trúc chuyển tiếp đa Gateway điều phối tập trung}
+Hình~\ref{fig:arch}(a) trình bày kiến trúc tổng thể và Bảng~\ref{tab:notations} tổng hợp các ký hiệu được sử dụng xuyên suốt bài báo. Hệ thống gồm ba thành phần viết bằng C++: Proxy phía UAV, các Gateway mặt đất và bộ điều khiển trung tâm (Central).
+
+\begin{itemize}
+  \item \textbf{Proxy phía UAV:} Nhận luồng MAVLink~v2 qua một cổng UDP cục bộ từ bộ điều khiển bay PX4, cập nhật trạng thái kênh truyền và trạng thái liên kết $u_g(m)$ ở tần số $10\text{ Hz}$ cho từng Gateway $g\in\mathcal{G}$, sau đó gửi bản tin đo liên kết lên Central. Ở chế độ đơn tuyến, Proxy chỉ chuyển tiếp telemetry qua Gateway phục vụ hiện tại $s$; ở chế độ nhân đôi có chọn lọc (A3-SR), Proxy gửi bản sao bổ sung qua Gateway tốt thứ hai $g_2$ khi tín hiệu tiến gần ngưỡng mất sóng. Chiều lệnh điều khiển nhận từ các Gateway đi qua bộ khử trùng cục bộ trước khi đưa vào PX4.
+  \item \textbf{Các Gateway mặt đất:} Đóng vai trò trạm chuyển tiếp gọn nhẹ giữa UAV và Central qua UDP, đồng thời duy trì hàng đợi lệnh điều khiển có dung lượng $C_{\mathrm{cmd},g}=512$ và gửi định kỳ trạng thái tải $\ell_g(m)$ về Central. Các Gateway không cần chia sẻ trạng thái trực tiếp với nhau.
+  \item \textbf{Bộ điều khiển trung tâm (Central):} Tổng hợp thông tin của mọi liên kết để chạy chính sách chuyển giao đã chọn, cập nhật đồng thời (atomic) bảng định tuyến của UAV và điều phối quá trình chuyển trạm qua cặp bản tin yêu cầu--xác nhận chuyển giao. Central sử dụng bộ khử trùng MAVLink~v2 cho luồng telemetry trước khi phát tới GCS qua một kết nối TCP duy nhất, đồng thời theo dõi độ tươi của bản tin đo để kích hoạt chuyển dự phòng tự động khi một Gateway ngừng hoạt động.
+\end{itemize}
+
+\textbf{Giả định vô tuyến và phân tách hai chiều:} Kiến trúc chỉ giả định UAV dùng một giao diện vô tuyến duy nhất. Đối với \emph{chiều xuống} (UAV $\to$ Gateway $\to$ Central), nhân đôi có chọn lọc có thể hiện thực theo hai mô hình lớp vật lý: (i) phát quảng bá (broadcast/overhearing) một khung duy nhất trên sóng vô tuyến để cả $s$ và $g_2$ cùng thu và chuyển về Central khử trùng, không tốn thêm phát xạ vô tuyến mà chỉ tăng lưu lượng đường trục mặt đất; hoặc (ii) gửi hai gói UDP unicast độc lập trên cùng giao diện vô tuyến (mô hình được cài đặt trực tiếp trong testbed và tính đầy đủ chi phí lưu lượng gói tăng thêm trong bài báo này). Đối với \emph{chiều lên} (Central $\to$ Gateway $\to$ UAV), hai Gateway $s$ và $g_2$ cùng phát bản sao lệnh điều khiển về UAV khi nhân đôi kích hoạt, và bộ khử trùng tại Proxy loại bỏ bản sao trùng theo số thứ tự trước khi chuyển tới PX4.
+
+\subsection{Mô hình kênh truyền 3D NLoS và RLF thuần tín hiệu}
+Khu vực hoạt động có kích thước $130\times 120\text{ m}$ ($x\in[-35,95]\text{ m}$, $y\in[-85,35]\text{ m}$) với tập $\mathcal{B}$ gồm 12 tòa nhà dạng hộp chữ nhật căn trục (cao $6$--$22\text{ m}$). Tại mỗi chu kỳ lấy mẫu $\Delta t = 0.1\text{ s}$ (mẫu thứ $m$), sự che khuất 3D giữa tọa độ UAV $\mathbf{p}(m)$ và anten Gateway $\mathbf{q}_g$ (cao $3.6\text{ m}$) được xác định bằng phép kiểm tra giao đoạn thẳng--hộp (slab test):
+\begin{equation}
+  L_{\mathrm{NLoS},g}(m) = L_{\mathrm{b}}\,\mathbb{1}\!\left\{[\mathbf{p}(m),\mathbf{q}_g] \cap \mathcal{B} \neq \emptyset\right\} \quad [\text{dB}],
+  \label{eq:nlos}
+\end{equation}
+với giá trị mặc định $L_{\mathrm{b}} = 15\text{ dB}$. Cường độ tín hiệu trung bình không gồm shadowing là:
+\begin{equation}
+  \bar{M}_g(\mathbf{p}) = P_0 - 10\gamma \log_{10}\!\left(\frac{\max(d_0, d_g(\mathbf{p}))}{d_0}\right) - L_{\mathrm{NLoS},g}(\mathbf{p}),
+  \label{eq:mbar}
+\end{equation}
+trong đó $P_0=-40\text{ dBm}$ tại $d_0=1\text{ m}$, $\gamma=2.0$ là hệ số suy hao đường truyền mặc định (được quét độ nhạy cho $\gamma\in\{2.0, 2.7, 3.0\}$ và $L_{\mathrm{b}}\in\{10, 15, 25\}\text{ dB}$ ở Mục~\ref{sec:results}), và $d_g(\mathbf{p})=\|\mathbf{p}-\mathbf{q}_g\|_2$ là khoảng cách Euclid 3D~\cite{rappaport2002wireless}.
+
+RSSI đo tức thời $R_g(m)$ tích hợp shadowing tương quan không gian theo mô hình Gudmundson~\cite{gudmundson1991correlation} (khoảng tương quan $d_{\mathrm{corr}}=5\text{ m}$, độ lệch chuẩn $\sigma_{\mathrm{sh}}=3.0\text{ dB}$), nhiễu đo độc lập $\varepsilon_g(m)\sim\mathcal{N}(0, \sigma_{\mathrm{meas}}^2)$ ($\sigma_{\mathrm{meas}}=1.5\text{ dB}$), lượng tử hóa $1\text{ dB}$, sau đó đi qua bộ lọc IIR Layer-3~\cite{3gpp38331} với hệ số $a=0.5$:
+\begin{align}
+  X_g(m) &= \rho_m X_g(m-1) + \sqrt{1-\rho_m^2}\,\sigma_{\mathrm{sh}}\eta_g(m), \nonumber\\
+  R_g(m) &= \mathrm{round}\!\left(\bar{M}_g(\mathbf{p}(m)) + X_g(m) + \varepsilon_g(m)\right), \nonumber\\
+  F_g(m) &= (1-a)F_g(m-1) + a R_g(m),
+  \label{eq:l3}
+\end{align}
+với $\rho_m = \exp(-\|\mathbf{p}_{xy}(m)-\mathbf{p}_{xy}(m-1)\|_2/d_{\mathrm{corr}})$, $\eta_g(m)\sim\mathcal{N}(0,1)$, khởi tạo $X_g(0)\sim\mathcal{N}(0,\sigma_{\mathrm{sh}}^2)$ trong mô phỏng ngoại tuyến ($0$ tại bước đầu khi đứng yên trong Proxy C++) và $F_g(0)=R_g(0)$.
+
+Trạng thái khả dụng $u_g(m)\in\{0,1\}$ của mỗi liên kết được xác định chỉ từ RSSI đã lọc, bằng máy trạng thái đếm mẫu có trễ, lấy cảm hứng từ các bộ đếm $N_{310}/N_{311}$ của 3GPP~\cite{3gpp38331} (với điều kiện $m\ge N_{310}-1$ cho nhánh mất sóng):
+\begin{equation}
+  u_g(m) = \begin{cases}
+    0, & \text{nếu } u_g(m{-}1)=1 \text{ và } \max_{j=m-N_{310}+1}^{m} F_g(j) < Q_{\mathrm{out}}, \\
+    1, & \text{nếu } u_g(m{-}1)=0 \text{ và } F_g(m) \ge Q_{\mathrm{in}}, \\
+    u_g(m{-}1), & \text{trong các trường hợp còn lại},
+  \end{cases}
+  \label{eq:rlf_fsm}
+\end{equation}
+với khởi tạo $u_g(0)=\mathbb{1}\{F_g(0)\ge Q_{\mathrm{out}}\}$ và cấu hình mặc định $Q_{\mathrm{out}}=-75\text{ dBm}$, $Q_{\mathrm{in}}=-73\text{ dBm}$, $N_{310}=3$, $N_{311}=1$. Lưu ý rằng $Q_{\mathrm{out}}$ là \emph{ngưỡng giả định} nhằm đánh giá trong phạm vi mô hình (không phải link budget vô tuyến đầy đủ theo tạp âm nền phần cứng), và máy trạng thái~\eqref{eq:rlf_fsm} là phiên bản đơn giản hóa vì chuẩn 3GPP NR còn sử dụng bộ định thời $T_{310}$ trước khi công bố RLF~\cite{3gpp38331}. Tập ứng viên khả dụng tại mẫu $m$ là $\mathcal{C}(m) = \{g\in\mathcal{G} : u_g(m)=1\}$. Khi trạm phục vụ $s$ mất liên kết ($u_s(m)=0$), hệ thống ghi nhận sự kiện RLF tuyến chính và khôi phục tức thời sang ứng viên có điểm cao nhất trong $\mathcal{C}(m)$.
+
+\subsection{Các chính sách chuyển giao đối chứng}
+Khi $u_s(m)=1$, mọi chính sách đối chứng đều áp dụng chung quy tắc trễ biên $H$ và thời gian kích hoạt $\mathrm{TTT}$ trên thang điểm gốc $J_g(m)$ của riêng mình. Với ứng viên tốt nhất $g^* = \arg\max_{g\in\mathcal{C}(m)} J_g(m) \neq s$, điều kiện biên là $\Delta J(m) = J_{g^*}(m) - J_s(m) \ge H$ (khi $H=0$, yêu cầu chặt $\Delta J(m)>0$). Khi $\mathrm{TTT}=0$, chuyển giao xảy ra ngay ở mẫu đầu tiên thỏa điều kiện; khi $\mathrm{TTT}>0$, điều kiện phải duy trì liên tục cho cùng $g^*$ qua $L_{\mathrm{TTT}} = \lceil \mathrm{TTT}/\Delta t \rceil + 1$ mẫu:
+\begin{equation}
+  J_{g^*}(j) - J_s(j) \ge H, \quad \forall j \in \{m - \lceil \mathrm{TTT}/\Delta t \rceil, \dots, m\}.
+  \label{eq:a3}
+\end{equation}
+
+Bốn chính sách cơ sở được cài đặt đồng nhất gồm:
+\begin{itemize}
+  \item \textbf{RSSI~A3:} Sử dụng trực tiếp $J_g(m) = F_g(m)$ (dBm) theo~\eqref{eq:a3}.
+  \item \textbf{RSSI+RT:} Ước lượng thời gian lưu trú hình học $\mathrm{RT}_g(m)$ trong đĩa bán kính tham chiếu $R_{\mathrm{est}}=40\text{ m}$ dựa trên tọa độ ngang ước lượng $\mathbf{r}_g = \hat{\mathbf{p}}_{xy}(m)-\mathbf{q}_{g,xy}$ và vận tốc $\hat{\mathbf{v}}$:
+  \begin{equation}
+    \mathrm{RT}_g(m) = \begin{cases}
+      \mathrm{clip}\!\left(\dfrac{-\mathbf{r}_g\cdot\hat{\mathbf{v}} + \sqrt{(\mathbf{r}_g\cdot\hat{\mathbf{v}})^2 - \|\hat{\mathbf{v}}\|^2(\|\mathbf{r}_g\|^2-R_{\mathrm{est}}^2)}}{\|\hat{\mathbf{v}}\|^2},\, 0,\, 60\right), & \|\mathbf{r}_g\|\le R_{\mathrm{est}}, \|\hat{\mathbf{v}}\|>\epsilon, \\
+      10\text{ s}, & \|\mathbf{r}_g\|\le R_{\mathrm{est}}, \|\hat{\mathbf{v}}\|\le\epsilon, \\
+      0\text{ s}, & \|\mathbf{r}_g\| > R_{\mathrm{est}},
+    \end{cases}
+    \label{eq:rt}
+  \end{equation}
+  với $\epsilon=10^{-3}\text{ m/s}$ và chặn trên $60\text{ s}$. Chính sách lọc tập ứng viên có $\mathrm{RT}_g(m)\ge 6\text{ s}$ (nếu không còn ứng viên nào thỏa và $\mathrm{RT}_s(m)\ge 0.8\text{ s}$ thì giữ nguyên trạm phục vụ $s$), sau đó áp dụng~\eqref{eq:a3} với $J_g(m)=F_g(m)$.
+  \item \textbf{SAW (Trọng số cộng đơn giản):} Chuẩn hóa ba tiêu chí vào $[0,1]$ gồm tín hiệu $r_{1,g}=\mathrm{clip}((F_g+90)/50,0,1)$, thời gian lưu trú $r_{2,g}=\mathrm{clip}(\mathrm{RT}_g/10,0,1)$, và năng lực còn trống $r_{3,g}=\mathrm{clip}(1-\ell_g,0,1)$, trong đó tải chuẩn hóa của Gateway là $\ell_g(m) = q_{\mathrm{cmd},g}(m)/C_{\mathrm{cmd},g}$ ($0.1$ cố định trong mô phỏng không tắc nghẽn). Điểm SAW dùng trọng số bằng nhau $w_1=w_2=w_3=1/3$:
+  \begin{equation}
+    S_{\mathrm{SAW},g}(m) = \frac{1}{3}\bigl(r_{1,g}(m) + r_{2,g}(m) + r_{3,g}(m)\bigr).
+    \label{eq:saw}
+  \end{equation}
+  \item \textbf{TOPSIS:} Dùng cùng véc-tơ tiêu chí $\mathbf{r}_g=(r_{1,g},r_{2,g},r_{3,g})$ và trọng số $w_i=1/3$. Ma trận chuẩn hóa véc-tơ có trọng số là $v_{g,i} = w_i r_{i,g} / \sqrt{\sum_{h\in\mathcal{C}(m)} r_{i,h}^2}$. Theo chuẩn cài đặt gốc trong mã nguồn, lời giải lý tưởng dương và âm được tính \emph{động theo tập ứng viên hiện hành}: $A_i^+ = \max_{h\in\mathcal{C}(m)} v_{h,i}$ và $A_i^- = \min_{h\in\mathcal{C}(m)} v_{h,i}$. Độ gần tương đối là:
+  \begin{equation}
+    C_g(m) = \frac{D_g^-(m)}{D_g^+(m) + D_g^-(m)}, \quad D_g^{\pm}(m) = \sqrt{\sum_{i=1}^{3}(v_{g,i}-A_i^{\pm})^2}.
+    \label{eq:topsis}
+  \end{equation}
+  Khi $|\mathcal{C}(m)|=2$, chuẩn hóa động khiến $C_g\in\{0,1\}$ bị phân cực mạnh về hai đầu mút. Do đó, Mục~\ref{sec:results} đánh giá kèm biến thể chẩn đoán \textbf{TOPSIS cố định} dùng trọng số tuyến tính trực tiếp $v_{g,i}=w_i r_{i,g}$ cùng lời giải lý tưởng toàn cục $A_i^+=w_i, A_i^-=0$ để lý giải trực tiếp hiện tượng này.
+\end{itemize}
+
+\subsection{Thuật toán đề xuất: A3 dự báo theo bản đồ và nhân đôi gói có chọn lọc}
+RSSI~A3 phản ứng nhanh theo tín hiệu nhưng vẫn dễ mất kết nối nếu trạm phục vụ bị tòa nhà che khuất đột ngột trong khi độ trễ lọc L3 và độ trễ chuyển giao chưa kịp hoàn tất. Chúng tôi xây dựng và kiểm định giả thuyết gồm hai mô-đun có thể bật/tắt độc lập trên nền RSSI~A3 (tạo thành ma trận phân tích loại bỏ thành phần gồm \textbf{RSSI~A3}, \textbf{MP-A3}, \textbf{A3-SR}, và \textbf{MP-A3-SR}):
+
+\textbf{1) Dự báo che khuất theo bản đồ 3D (MP-A3):} Ở mỗi chu kỳ $100\text{ ms}$ (thời điểm $t_m = m\Delta t$), dùng tọa độ ước lượng $\hat{\mathbf{p}}(t_m)$ và tập waypoint nhiệm vụ (hoặc ngoại suy vận tốc $\hat{\mathbf{p}}+\hat{\mathbf{v}}\tau$), thuật toán ước lượng vị trí tương lai $\hat{\mathbf{p}}(t_m+\tau)$ với $\tau\in\{0.1, 0.2, \dots, \tau_h\}\text{ s}$. Dựa trên mô hình bản đồ trung bình không shadowing $\bar{M}_g(\cdot)$ từ~\eqref{eq:mbar}, RSSI dự báo và giá trị xấu nhất trong chân trời $\tau_h$ là:
+\begin{align}
+  \hat{F}_g(m,\tau) &= F_g(m) + \left[\bar{M}_g\!\left(\hat{\mathbf{p}}(t_m+\tau)\right) - \bar{M}_g\!\left(\hat{\mathbf{p}}(t_m)\right)\right], \nonumber\\
+  W_g(m) &= \min_{0 < \tau \le \tau_h} \hat{F}_g(m,\tau).
+  \label{eq:mp}
+\end{align}
+Nếu $W_s(m) < Q_{\mathrm{out}} + D_m$ và $\max_{g\in\mathcal{C}(m)\setminus\{s\}} W_g(m) > W_s(m) + H$, UAV chuyển giao chủ động sang $\arg\max_{g\in\mathcal{C}(m)\setminus\{s\}} W_g(m)$ trước khi đi vào bóng che; ngược lại áp dụng RSSI~A3 chuẩn~\eqref{eq:a3}.
+
+\textbf{2) Nhân đôi gói có chọn lọc tại mép phủ (A3-SR / MP-A3-SR):} Đặt chỉ báo rủi ro của tuyến phục vụ là $\phi_s(m) = \min(F_s(m), W_s(m))$ (với \textbf{A3-SR} không cần bản đồ, $W_s(m) \equiv F_s(m)$). Trạng thái nhân đôi chiều xuống tại Proxy $d(m)\in\{0,1\}$ cập nhật theo trễ biên $(D_d, H_d)$:
+\begin{equation}
+  d(m) = \begin{cases}
+    1, & \text{nếu } d(m{-}1)=0 \text{ và } \phi_s(m) < Q_{\mathrm{out}} + D_d, \\
+    0, & \text{nếu } d(m{-}1)=1 \text{ và } \phi_s(m) > Q_{\mathrm{out}} + D_d + H_d, \\
+    d(m{-}1), & \text{trong các trường hợp còn lại}.
+  \end{cases}
+  \label{eq:seldup}
+\end{equation}
+Khi $d(m)=1$, Proxy truyền bản sao qua Gateway khả dụng tốt thứ hai $g_2 \neq s$ (trong mô phỏng ngoại tuyến $g_2$ lấy trên $\mathcal{G}\setminus\{s\}$ để ước lượng bảo thủ chi phí băng thông; trong Proxy C++, $g_2$ chỉ chọn trong các Gateway đang trong tầm $u_g=1$). Ở chiều lên trong Central, nhân đôi lệnh kích hoạt trực tiếp theo ngưỡng mép $F_s < Q_{\mathrm{out}} + D_d$ (hoặc khi trạm phục vụ mất liên kết). Để đảm bảo GCS và PX4 không nhận bản sao trùng, Central (chiều xuống, bộ đệm vòng 256 mục, thời hạn $2.0\text{ s}$) và Proxy (chiều lên, 128 mục, thời hạn $1.5\text{ s}$) khử trùng khung MAVLink~v2 bằng khóa năm thành phần kèm độ dài khung: $(\mathrm{sysid}, \mathrm{compid}, \mathrm{seq}, \mathrm{msgid}, \mathrm{len}, \mathrm{FNV1a64}(\text{frame}))$.
+
+\subsection{Cơ chế chuyển dự phòng khi sập Gateway}
+Khi một Gateway bị ngắt nguồn hoặc treo tiến trình, luồng bản tin đo $10\text{ Hz}$ từ trạm đó tới Central bị gián đoạn. Nếu khoảng thời gian kể từ bản tin đo cuối cùng của trạm phục vụ vượt ngưỡng $\tau_{\mathrm{stale}}$, Central đánh dấu trạm là mất kết nối và chuyển bảng định tuyến sang Gateway khả dụng còn lại có RSSI cao nhất. Để cân bằng giữa tốc độ khôi phục và nguy cơ chuyển dự phòng nhầm do trễ đường trục (jitter) hoặc mất gói UDP, Mục~\ref{sec:results} khảo sát $\tau_{\mathrm{stale}}\in\{300, 500, 1000, 1500\}\text{ ms}$ và chọn $\tau_{\mathrm{stale}}=1000\text{ ms}$ cho thí nghiệm PX4 SITL.
+
+% =========================================================================
+\section{Phương pháp Thực nghiệm và Định nghĩa Chỉ số}
+\label{sec:method}
+% =========================================================================
+
+\begin{table}[t]
+  \centering
+  \caption{Thông số mô hình kênh, RLF và thuật toán}
+  \label{tab:params}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\columnwidth}{@{}lY@{}}
+    \toprule
+    \textbf{Thông số} & \textbf{Giá trị / Dải khảo sát} \\
+    \midrule
+    Khu đô thị 3D & $130\times 120\text{ m}$ ($x\in[-35,95], y\in[-85,35]$), 12 tòa nhà ($6$--$22\text{ m}$) \\
+    Đội hình 3~GW chuẩn & $A(0,0)$, $B(60,0)$, $C(30,-51.96)$, $z_{\mathrm{GW}}=3.6\text{ m}$, $z_{\mathrm{UAV}}=10\text{ m}$ \\
+    Kênh mặc định & $P_0=-40\text{ dBm}$, $d_0=1\text{ m}$, $\gamma=2.0$, $L_{\mathrm{b}}=15\text{ dB}$ \\
+    Shadowing \& Lọc L3 & $\sigma_{\mathrm{sh}}=3.0\text{ dB}$, $d_{\mathrm{corr}}=5\text{ m}$, $\sigma_{\mathrm{meas}}=1.5\text{ dB}$, $a=0.5$ \\
+    RLF mặc định & $Q_{\mathrm{out}}=-75\text{ dBm}$, $Q_{\mathrm{in}}=-73\text{ dBm}$, $N_{310}=3$, $N_{311}=1$ \\
+    Nhiễu định vị & $\sigma_{\mathrm{pos}}=1.5\text{ m}$ (quét $\{0, 1.5, 3.0\}$), $\sigma_{\mathrm{vel}}=0.5\text{ m/s}$, $\sigma_{\mathrm{map}}\in\{0,1,2\}\text{ m}$ \\
+    Gián đoạn HO (hiệu chỉnh) & $20\text{ ms}$ (chuyển đơn tuyến), $40\text{ ms}$ (hồi phục sau RLF), $0\text{ ms}$ (song tuyến) \\
+    Lưới tinh chỉnh ($N_{\mathrm{tune}}=100$) & 7 phân vị $H$ ($q\in\{0,0.15,\dots,0.90\}$) $\times$ $\mathrm{TTT}\in\{0,100,\dots,500\}\text{ ms}$ \\
+    Lưới MP-A3 \& A3-SR & $\tau_h\in\{0.5,1,2\}\text{ s}$, $D_m\in\{2,4,6\}\text{ dB}$, $D_d\in\{3,5,8\}\text{ dB}$, $H_d=2\text{ dB}$ \\
+    Chuyển dự phòng $\tau_{\mathrm{stale}}$ & Quét $\{300, 500, 1000, 1500\}\text{ ms}$; SITL chọn $1000\text{ ms}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Nền tảng thí nghiệm và kiểm chứng đồng nhất}
+Toàn bộ thí nghiệm được thực hiện trên máy trạm Ubuntu~26.04.1 LTS (Intel Core i5-11400H, 12 luồng), sử dụng PX4 Autopilot~v1.15.4 và Gazebo Sim~8.15.0 (Harmonic). Ba tiến trình C++ (Proxy, Gateway, Central) chạy trên giao diện loopback thông qua lớp tương thích Wine~10.0; do đó giá trị độ trễ vòng (RTT) đo được bao gồm phụ trội chuyển đổi của Wine và ngăn xếp loopback. Song song đó, một bộ mô phỏng ngoại tuyến viết bằng JavaScript tái lập toàn bộ kênh truyền và các chính sách ở Mục~\ref{sec:arch} để chạy Monte Carlo quy mô lớn, và đã được kiểm chứng khớp hoàn toàn từng mẫu ($0/1000$ sai khác trạng thái liên kết) so với mô-đun RLF trong mã nguồn C++ của Proxy. Bảng~\ref{tab:params} liệt kê đầy đủ tham số cấu hình.
+
+\subsection{Định nghĩa toán học các chỉ số đánh giá}
+\begin{enumerate}
+  \item \textbf{Tỷ lệ phủ sóng 2D khả dụng và vùng chồng lấn:} Trên lưới $2\times 2\text{ m}$ của tập điểm bay khả dụng ngoài tòa nhà $\Omega_{\mathrm{free}}$ tại $z=10\text{ m}$ ($|\Omega_{\mathrm{free}}|=3{,}715$ ô, $14{,}860\text{ m}^2$):
+  \begin{equation}
+    \mathrm{Cov}_{\ge c} = \frac{\left|\left\{\mathbf{x}\in\Omega_{\mathrm{free}} : \sum_{g\in\mathcal{G}} \mathbb{1}\{\bar{M}_g(\mathbf{x})\ge Q_{\mathrm{out}}\} \ge c\right\}\right|}{|\Omega_{\mathrm{free}}|}, \quad c\in\{1,2\}.
+    \label{eq:cov}
+  \end{equation}
+  \item \textbf{Tỷ lệ chuyến mất liên kết ($\mathrm{Outage}$) và RLF tuyến chính ($\mathrm{RLF}$):} Gọi $\mathcal{T}(m)\subseteq\mathcal{G}$ là tập Gateway đang phát gói ở mẫu $m$ trước khi thực hiện chuyển mạch trên mẫu đó ($\{s\}$ ở đơn tuyến, $\{s, g_2\}$ khi bật A3-SR, hoặc $\mathcal{G}$ ở nhân đôi toàn phần). Một chuyến bay $f\in\{1,\dots,N_{\mathrm{eval}}\}$ bị mất liên kết hiệu dụng nếu tồn tại ít nhất một mẫu $m$ mà $\max_{g\in\mathcal{T}(m)} u_g(m)=0$:
+  \begin{align}
+    \mathrm{Outage} &= \frac{1}{N_{\mathrm{eval}}} \sum_{f=1}^{N_{\mathrm{eval}}} \mathbb{1}\!\left\{\exists m : \max_{g\in\mathcal{T}_f(m)} u_{f,g}(m) = 0\right\}, \nonumber\\
+    \mathrm{RLF} &= \frac{1}{N_{\mathrm{eval}}} \sum_{f=1}^{N_{\mathrm{eval}}} \mathbb{1}\!\left\{\exists m : u_{f,s}(m) = 0\right\}.
+    \label{eq:outage}
+  \end{align}
+  Ở chế độ đơn tuyến, $\mathrm{Outage}\equiv\mathrm{RLF}$; ở A3-SR, tuyến dự phòng $g_2$ đang mở sẵn cho phép che lấp tức thời sự cố rơi $u_s(m)=0$ miễn là $u_{g_2}(m)=1$.
+  \item \textbf{Mô hình gián đoạn hiệu chỉnh theo SITL và khả dụng ($\mathrm{Avail}$):} Trong 10 chuyến SITL tham chiếu (21 lần chuyển giao), chỉ 1 gói bị mất tại $58.7\text{ gói/s}$ ($\le 20\text{ ms}$). Do đó, bộ mô phỏng ngoại tuyến áp dụng mô hình luồng gói $50\text{ Hz}$ ($20\text{ ms/gói}$) với gián đoạn $T_{\mathrm{ho}}=20\text{ ms}$ cho chuyển giao đơn tuyến, $T_{\mathrm{rec}}=40\text{ ms}$ cho khôi phục sau RLF, và $0\text{ ms}$ khi tuyến đích đã được bật song song. Thời gian mất liên lạc vô tuyến $T_{\mathrm{outage}}$ và gián đoạn chuyển mạch $T_{\mathrm{interrupt}}$ được tách bạch rõ trong công thức khả dụng:
+  \begin{equation}
+    \mathrm{Avail} = 1 - \frac{T_{\mathrm{outage}} + T_{\mathrm{interrupt}}}{T_{\mathrm{flight}}}.
+    \label{eq:avail}
+  \end{equation}
+  \item \textbf{Tần suất ping-pong, biên tín hiệu và chi phí băng thông:} Một cặp chuyển giao liên tiếp $(s\to g)$ rồi $(g\to s)$ tại thời điểm $t_1, t_2$ được tính là một sự kiện ping-pong nếu $t_2 - t_1 \le T_{\mathrm{pp}} = 2.0\text{ s}$, quy đổi về số lần/phút. \emph{Biên tín hiệu khi chuyển giao} được định nghĩa là $\mathrm{Margin} = F_s(m_{\mathrm{HO}}) - Q_{\mathrm{out}}$ (dB). \emph{Lưu lượng gói nhân đôi tăng thêm} ($\mathrm{Overhead}$, \%) là tỷ số giữa tổng số gói bản sao gửi thêm qua Gateway phụ và tổng số gói gốc phát từ UAV.
+  \item \textbf{Các chỉ số đo trực tiếp trên PX4 SITL:} Với từng cặp $(\mathrm{sysid},\mathrm{compid})$ của khung MAVLink~v2, số gói kỳ vọng tính theo độ dịch vòng 8~bit của trường số thứ tự $\Delta\mathrm{seq} = (\mathrm{seq}_r - \mathrm{seq}_{r-1}) \bmod 256$, từ đó xác định tỷ lệ mất gói $\mathrm{PLR} = (N_{\mathrm{exp}} - N_{\mathrm{uniq}})/N_{\mathrm{exp}}$ và số gói trùng $N_{\mathrm{dup}} = N_{\mathrm{rx}} - N_{\mathrm{uniq}}$. Tỷ lệ xác nhận lệnh chiều lên và RTT được đo bằng các lệnh chuẩn MAVLink \texttt{MAV\_CMD\_DO\_CHANGE\_SPEED} (cập nhật tốc độ hành trình không làm lệch quỹ đạo) gửi ở $2\text{ Hz}$ đối chiếu bản tin phản hồi \texttt{COMMAND\_ACK}. Thời gian chuyển dự phòng ($T_{\mathrm{sw}}$) là khoảng thời gian từ thời điểm kết thúc tiến trình Gateway đến khi Proxy chuyển sang Gateway phục vụ mới ghi nhận trên nhật ký $10\text{ Hz}$ (có lượng tử hóa bước mẫu $\le 100\text{ ms}$), kèm khoảng trống telemetry tối đa ($G_{\max}$) đo tại GCS.
+\end{enumerate}
+
+\subsection{Quy trình tinh chỉnh công bằng và kiểm định thống kê}
+Để tránh thiên lệch do dựng tuyến theo vị trí trạm, các quỹ đạo tinh chỉnh ($N_{\mathrm{tune}}=100$, seed $1$--$100$) và kiểm tra độc lập ($N_{\mathrm{eval}}=500$, seed $1001$--$1500$) được sinh ngẫu nhiên đều trong miền $[-25,85]\times[-65,35]\text{ m}$ với chiều dài đoạn $L\in[40,80]\text{ m}$, vận tốc $v\in\{2,5,10\}\text{ m/s}$, khoảng cách an toàn tối thiểu $2.5\text{ m}$ tới mọi tòa nhà và \emph{hoàn toàn không dùng tọa độ Gateway}.
+
+Vì RSSI (dBm), SAW ($[0,1]$) và TOPSIS ($[0,1]$) có thang điểm khác nhau, với mỗi chính sách chúng tôi thu thập phân bố các hiệu điểm dương giữa hai ứng viên tốt nhất trên $N_{\mathrm{tune}}=100$ quỹ đạo để dựng lưới 7 điểm phân vị $q\in\{0, 0.15, 0.30, 0.45, 0.60, 0.75, 0.90\}$, kết hợp $\mathrm{TTT}\in\{0,100,200,300,400,500\}\text{ ms}$ (42 cấu hình/chính sách). Cặp tối ưu $(H^*, \mathrm{TTT}^*)$ được chọn duy nhất trên tập tinh chỉnh theo mục tiêu thứ tự từ điển:
+\begin{equation}
+  (H^*,\mathrm{TTT}^*) = \arg\min_{(H,\mathrm{TTT})\in\mathcal{S}_{0.5}} \Bigl(\mathrm{PP} + 0.5\cdot\mathrm{HO}\Bigr),
+  \label{eq:tune_obj}
+\end{equation}
+trong đó $\mathcal{S}_{0.5}$ là tập các cấu hình có $\mathrm{Outage}$ không vượt quá mức thấp nhất trên tập tinh chỉnh quá $0.5\text{ pp}$ (phá hòa bằng tối đa hóa $\mathrm{Avail}$). Tham số $(\tau_h^*, D_m^*)$ của MP-A3 được tinh chỉnh theo cùng tiêu chí~\eqref{eq:tune_obj}, còn $D_d^*\in\{3,5,8\}\text{ dB}$ (cố định $H_d=2\text{ dB}$) được chọn trên MP-A3-SR theo mức có $\mathrm{Overhead}$ thấp nhất trong $\mathcal{S}_{0.5}$ và dùng chung cho A3-SR (cả ba mức $D_d$ đều đạt cùng sàn mất liên kết $15\%$ trên tập tinh chỉnh nên $D_d^*=3\text{ dB}$ tối ưu đồng thời cho cả hai biến thể).
+
+Trên tập kiểm tra độc lập $N_{\mathrm{eval}}=500$ (ghép cặp cùng chuỗi nhiễu kênh), tỷ lệ mất liên kết báo cáo kèm khoảng tin cậy Wilson 95\%~\cite{wilson1927probable}; so sánh từng cặp dùng kiểm định McNemar chính xác kèm khoảng tin cậy hiệu số Agresti--Min 95\% cho chỉ số nhị phân ($\mathrm{Outage}$) và kiểm định Wilcoxon ghép cặp cho các chỉ số liên tục ($\mathrm{Avail}, G_{\max}, \mathrm{HO}, \mathrm{PP}$). Toàn bộ giá trị $p$ trong mỗi họ chỉ số được hiệu chỉnh đa kiểm định theo Holm--Bonferroni~\cite{holm1979simple}.
+
+\subsection{Năm bài kiểm thử hệ thống}
+Kiến trúc được đánh giá tuần tự qua năm bài kiểm thử từ lớp quy hoạch đến bay vòng kín:
+\begin{itemize}
+  \item \textbf{Kiểm thử 1 (Mở rộng mạng và độ nhạy kênh):} Tối ưu vị trí 1~GW (quét lưới $5\text{ m}$ và trọng tâm tam giác) so với tối ưu tham lam $K\in\{1,2,3,4,6\}$~GW, quét khoảng cách $D\in[40,140]\text{ m}$ theo tiêu chí định lượng, và quét kênh $\gamma\in\{2.0,2.7,3.0\}\times L_{\mathrm{b}}\in\{10,15,25\}\text{ dB}$.
+  \item \textbf{Kiểm thử 2 (Đánh giá độc lập và phân tích loại bỏ thành phần):} So sánh toàn bộ 12 cấu hình trên tập $N_{\mathrm{eval}}=500$ (kèm tách riêng tập con 427 quỹ đạo không rơi vào điểm mù 3~GW) và bài kiểm tra dao động biên tại trung trực $x=30\text{ m}$ ($n=200$, $v=2\text{ m/s}$).
+  \item \textbf{Kiểm thử 3 (Độ nhạy ngưỡng và sai số định vị/bản đồ):} Quét lưới $Q_{\mathrm{out}}\in\{-73,-75,-78\}\text{ dBm}\times N_{310}\in\{2,3,5\}$ cho toàn bộ chính sách ở tham số đã chốt, và kiểm tra bền vững trên lưới $\sigma_{\mathrm{pos}}\in\{0,1.5,3.0\}\text{ m}\times \sigma_{\mathrm{map}}\in\{0,1,2\}\text{ m}$ ($n=200$).
+  \item \textbf{Kiểm thử 4 (Bay vòng kín PX4 SITL qua LoS và 2 hành lang 3D NLoS thật):} Gồm hành lang tham chiếu LoS $(5,-15)\to(55,-15)$ (10 chuyến, RSSI~A3 vs. SAW) và hai hành lang 3D NLoS thực sự che khuất trạm phục vụ: NLoS-Tây vòng qua tòa nhà $22\text{ m}$ $(2,-16)\to(2,-37)\to(26,-37)\to(26,-16)$ và NLoS-Đông Bắc vòng sau tòa nhà $12\text{ m}$ $(40,4)\to(34,35)\to(28,18)$, mỗi hành lang $20\text{ chuyến/chế độ}$ cho RSSI~A3 và A3-SR (tổng 80 chuyến NLoS).
+  \item \textbf{Kiểm thử 5 (Khả năng phục hồi khi sập từng Gateway):} Quét $\tau_{\mathrm{stale}}\in\{300,500,1000,1500\}\text{ ms}$ dưới 3 mức jitter/mất gói đường trục ($n=200\times 60\text{ s}$), và bay SITL ngắt đột ngột từng trạm GW~A, GW~B, GW~C ở $\tau_{\mathrm{stale}}=1000\text{ ms}$ ($3\times 3=9$ chuyến) đối chiếu với 3 chuyến ngắt GW~A ở $1500\text{ ms}$.
+\end{itemize}
+
+% =========================================================================
+\section{Kết quả Thực nghiệm}
+\label{sec:results}
+% =========================================================================
+
+\subsection{Kiểm thử 1: Mở rộng vùng phủ, lựa chọn $D$ và độ nhạy kênh}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures_vi/fig2_scalability_channel.pdf}
+  \caption{Kết quả Kiểm thử 1 trên khu đô thị 3D tại $z=10\text{ m}$ ($Q_{\mathrm{out}}=-75\text{ dBm}$): (a) tỷ lệ phủ sóng và vùng chồng lấn $\ge 2$~GW khi tối ưu tham lam vị trí theo $K\in\{1,2,3,4,6\}$, so với đội hình 3~GW tam giác đều $D=60\text{ m}$ ($79.97\%$); (b) đánh đổi giữa diện tích phủ rộng (trục phải) và tỷ lệ phủ/chồng lấn trên 3 hành lang liên trạm (trục trái) khi thay đổi khoảng cách $D\in[40,140]\text{ m}$.}
+  \label{fig:scale}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Độ nhạy phủ sóng 3D NLoS theo tham số kênh ($\gamma \times L_{\mathrm{b}}$, $Q_{\mathrm{out}}=-75\text{ dBm}$)}
+  \label{tab:channel}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ccrrrrrr@{}}
+    \toprule
+    $\gamma$ & $L_{\mathrm{b}}$ & $d_{\mathrm{LoS}}$ & $d_{\mathrm{NLoS}}$ & 1~GW góc & 1~GW tối ưu & 3~GW đều & Hệ số \\
+    & (dB) & (m) & (m) & (\%) & (\%) & (\%) & (3/1 opt) \\
+    \midrule
+    2.0 & 10 & 56.2 & 17.8 & 40.86 & 48.08 & 79.97 & $1.66\times$ \\
+    2.0 & 15 & 56.2 & 10.0 & 40.86 & 48.08 & 79.97 & $1.66\times$ \\
+    2.0 & 25 & 56.2 & 3.2 & 40.86 & 48.08 & 79.97 & $1.66\times$ \\
+    2.7 & 10 & 19.8 & 8.4 & 7.43 & 7.27 & 22.29 & $3.07\times$ \\
+    2.7 & 15 & 19.8 & 5.5 & 7.43 & 7.27 & 22.29 & $3.07\times$ \\
+    2.7 & 25 & 19.8 & 2.3 & 7.43 & 7.27 & 22.29 & $3.07\times$ \\
+    3.0 & 10 & 14.7 & 6.8 & 3.77 & 3.77 & 11.31 & $3.00\times$ \\
+    3.0 & 15 & 14.7 & 4.6 & 3.77 & 3.77 & 11.31 & $3.00\times$ \\
+    3.0 & 25 & 14.7 & 2.2 & 3.77 & 3.77 & 11.31 & $3.00\times$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\textbf{Baseline 1~GW tối ưu và mở rộng theo $K$:} Tại $z=10\text{ m}$ ($Q_{\mathrm{out}}=-75\text{ dBm}$), đặt 1~GW ở góc $A(0,0)$ chỉ phủ $40.86\%$ ($6{,}072\text{ m}^2$). Di chuyển 1~GW về trọng tâm tam giác $(30,-17.32)$ tăng phủ lên $47.97\%$ ($7{,}128\text{ m}^2$), và tìm kiếm toàn lưới $5\text{ m}$ cho vị trí 1~GW tối ưu tại $(30,-10)$ đạt $48.08\%$ ($7{,}144\text{ m}^2$). Đội hình 3~GW tam giác đều ($D=60\text{ m}$) đạt $79.97\%$ ($11{,}884\text{ m}^2$, chồng lấn $\ge 2$~GW là $30.79\%$), tương ứng hệ số mở rộng $1.66\times$ so với 1~GW tối ưu ($1.96\times$ so với góc $A$). Khi tối ưu vị trí tham lam theo từng $K$ (Hình~\ref{fig:scale}(a)), tỷ lệ phủ tăng đơn điệu qua mọi bậc: $48.08\%$ ($K=1$), $71.04\%$ ($K=2$), $86.41\%$ ($K=3$), $91.22\%$ ($K=4$, thêm trạm ở rìa tây để bù bóng che thay vì đặt vào vùng đã phủ), và $98.44\%$ ($K=6$, vùng chồng lấn $60.27\%$).
+
+\textbf{Tiêu chí định lượng chọn $D=60\text{ m}$:} Trên miền rộng $220\times 210\text{ m}$ (Hình~\ref{fig:scale}(b)), chúng tôi đặt tiêu chí quy hoạch gồm: (i) $100\%$ phủ liên tục trên ba hành lang nối giữa các Gateway và (ii) tối thiểu $50\%$ độ dài hành lang nằm trong vùng chồng lấn $\ge 2$~GW để đủ biên chuyển giao và nhân đôi. Trong dải $D\in[40,140]\text{ m}$, $D=60\text{ m}$ là khoảng cách lớn nhất thỏa mãn đồng thời hai tiêu chí (diện tích phủ $15{,}916\text{ m}^2$, $100\%$ phủ hành lang, $69.23\%$ chồng lấn, RSSI thấp nhất trên hành lang $-69.74\text{ dBm}$). Khi tăng lên $D=70\text{ m}$, chồng lấn rơi mạnh xuống $23.02\%$; tới $D=120\text{ m}$, hành lang xuất hiện điểm đứt sóng ($93.53\%$ phủ, $0\%$ chồng lấn).
+
+\textbf{Độ nhạy theo thông số kênh:} Bảng~\ref{tab:channel} cho thấy tầm phủ phụ thuộc mạnh vào hệ số suy hao $\gamma$: khi $\gamma$ tăng từ $2.0$ lên $2.7$ và $3.0$ ở cùng $Q_{\mathrm{out}}=-75\text{ dBm}$, bán kính LoS giảm từ $56.2\text{ m}$ xuống $19.8\text{ m}$ và $14.7\text{ m}$, khiến tỷ lệ phủ 3~GW giảm từ $79.97\%$ xuống $22.29\%$ và $11.31\%$ (chồng lấn $0\%$), đòi hỏi mật độ Gateway dày hơn hoặc công suất phát lớn hơn. Tuy vậy, lợi ích tương đối của 3~GW so với 1~GW tối ưu vẫn duy trì ở mức $3.00\times$--$3.07\times$. Ở mỗi mức $\gamma$, thay đổi $L_{\mathrm{b}}\in\{10,15,25\}\text{ dB}$ không làm đổi tỷ lệ phủ 2D vì mọi tòa nhà đều cách anten đủ xa để vùng bóng che rơi dưới $-75\text{ dBm}$ ngay từ $L_{\mathrm{b}}=10\text{ dB}$.
+
+\subsection{Kiểm thử 2: Tập kiểm tra độc lập ($N_{\mathrm{eval}}=500$) và phân tích loại bỏ thành phần}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures_vi/fig3_unbiased_benchmark_ablation.pdf}
+  \caption{Kết quả Kiểm thử 2 trên tập kiểm tra ngẫu nhiên độc lập ($N_{\mathrm{eval}}=500$, hiệu chỉnh gián đoạn theo SITL): (a) tỷ lệ chuyến mất liên kết kèm khoảng tin cậy Wilson 95\% và sàn điểm mù bất khả kháng của 3~GW ($14.6\%$, tức $73/500$ chuyến đi qua vùng cả 3 trạm đều mất sóng); (b) đánh đổi giữa mất sóng tránh được trên 427 quỹ đạo có phủ sóng và lưu lượng gói nhân đôi tăng thêm (thang symlog).}
+  \label{fig:bench}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Tổng hợp kết quả trên tập kiểm tra ngẫu nhiên độc lập ($N_{\mathrm{eval}}=500$), tập con có phủ ($n=427$) và dao động biên ($n=200$)}
+  \label{tab:eval}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+    \toprule
+    \textbf{Chính sách} & $\mathbf{(H^*, \mathrm{TTT}^*)}$ & \textbf{Mất liên kết} & \textbf{Tránh được} & \textbf{Khả dụng} & $\mathbf{G_{\max}}$ \textbf{(ms)} & \textbf{HO} & \textbf{PP (/phút)} & \textbf{Biên HO} & \textbf{Gói dư} \\
+    & \textbf{(tập tinh chỉnh)} & $\mathbf{N=500}$ \textbf{[CI 95\%]} & ($\mathbf{n=427}$) & \textbf{(\%)} & \textbf{Tổng / Phủ} & \textbf{(/chuyến)} & \textbf{Độc lập / Biên} & \textbf{(dB)} & \textbf{(\%)} \\
+    \midrule
+    1~GW góc $A$ & --- & $75.6\%$ $[71.6,79.2]$ & $73.3\%$ & $66.50$ & $3772$ / $3270$ & $0.00$ & $0.00$ / $0.00$ & --- & $0.0$ \\
+    1~GW trọng tâm & --- & $69.2\%$ $[65.0,73.1]$ & $64.4\%$ & $76.34$ & $2848$ / $2113$ & $0.00$ & $0.00$ / $0.00$ & --- & $0.0$ \\
+    1~GW tối ưu lưới & --- & $63.4\%$ $[59.1,67.5]$ & $57.8\%$ & $77.91$ & $2663$ / $1905$ & $0.00$ & $0.00$ / $0.00$ & --- & $0.0$ \\
+    \midrule
+    SAW & $(0.2030, 0\text{ ms})$ & $26.8\%$ $[23.1,30.8]$ & $14.3\%$ & $98.29$ & $198$ / $26.4$ & $1.08$ & $0.84$ / $0.36$ & $3.16$ & $0.0$ \\
+    TOPSIS (động) & $(0.7367, 100\text{ ms})$ & $25.6\%$ $[22.0,29.6]$ & $12.9\%$ & $98.28$ & $197$ / $25.8$ & $1.33$ & $1.57$ / $9.36$ & $3.22$ & $0.0$ \\
+    TOPSIS (cố định) & $(0.0805, 400\text{ ms})$ & $27.8\%$ $[24.1,31.9]$ & $15.5\%$ & $98.28$ & $198$ / $26.8$ & $0.96$ & $0.67$ / $0.12$ & $3.00$ & $0.0$ \\
+    RSSI+RT & $(0.00\text{ dB}, 0\text{ ms})$ & $20.2\%$ $[16.9,23.9]$ & $6.6\%$ & $98.22$ & $193$ / $21.1$ & $2.56$ & $4.32$ / $48.35$ & $3.12$ & $0.0$ \\
+    RSSI~A3 & $(2.54\text{ dB}, 0\text{ ms})$ & $16.8\%$ $[13.8,20.3]$ & $2.6\%$ & $98.28$ & $191$ / $18.1$ & $1.84$ & $2.56$ / $4.46$ & $2.12$ & $0.0$ \\
+    \midrule
+    MP-A3 (dự báo) & $\tau_h{=}0.5\text{ s}, D_m{=}2\text{ dB}$ & $16.4\%$ $[13.4,19.9]$ & $2.1\%$ & $98.25$ & $191$ / $17.9$ & $2.03$ & $3.64$ / $4.46$ & $2.46$ & $0.0$ \\
+    \textbf{A3-SR (đề xuất)} & $\mathbf{D_d{=}3\text{ dB}, H_d{=}2\text{ dB}}$ & $\mathbf{14.6\%}$ $\mathbf{[11.8,18.0]}$ & $\mathbf{0.0\%}$ & $\mathbf{98.48}$ & \textbf{180 / 11.8} & $\mathbf{1.84}$ & \textbf{2.56 / 4.46} & $\mathbf{2.12}$ & $\mathbf{11.5}$ \\
+    MP-A3-SR (kết hợp) & $\tau_h{=}0.5, D_m{=}2, D_d{=}3$ & $14.8\%$ $[12.0,18.2]$ & $0.2\%$ & $98.48$ & $180$ / $11.5$ & $2.03$ & $3.64$ / $4.46$ & $2.46$ & $13.6$ \\
+    3~GW đa tuyến (mốc trên) & --- & $14.6\%$ $[11.8,18.0]$ & $0.0\%$ & $98.67$ & $170$ / $0.0$ & $0.00$ & $0.00$ / $0.00$ & --- & $200.0$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Kiểm định ghép cặp hiệu chỉnh Holm--Bonferroni trên tập kiểm tra độc lập ($N_{\mathrm{eval}}=500$)}
+  \label{tab:stats}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \renewcommand{\arraystretch}{1.13}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+    \toprule
+    \textbf{Cặp so sánh} & $\mathbf{\Delta\mathrm{Out}}$ \textbf{(pp)} & \textbf{Lệch} & $\mathbf{p_{\mathrm{Holm}}}$ & $\mathbf{\Delta\mathrm{Avail}}$ & $\mathbf{p_{\mathrm{Holm}}}$ & $\mathbf{\Delta G_{\max}}$ & $\mathbf{p_{\mathrm{Holm}}}$ & $\mathbf{p_{\mathrm{Holm}}}$ \\
+    \textbf{($A$ vs. $B$)} & \textbf{[CI 95\%]} & ($n_{10}$--$n_{01}$) & \textbf{(Out)} & \textbf{(pp)} & \textbf{(Av)} & \textbf{(ms)} & ($G_{\max}$) & \textbf{(PP)} \\
+    \midrule
+    1~GW tối ưu vs. RSSI~A3 & $+46.60$ $[+41.90,+50.93]$ & $237$--$4$ & $<10^{-4}$ & $-20.379$ & $<10^{-4}$ & $+2471.7$ & $<10^{-4}$ & $<10^{-4}$ \\
+    RSSI+RT vs. RSSI~A3 & $+3.40$ $[+1.34,+5.43]$ & $22$--$5$ & $0.0166$ & $-0.061$ & $0.0077$ & $+2.4$ & $0.0475$ & $<10^{-4}$ \\
+    SAW vs. RSSI~A3 & $+10.00$ $[+7.25,+12.67]$ & $51$--$1$ & $<10^{-4}$ & $+0.003$ & $0.4438$ & $+6.9$ & $<10^{-4}$ & $<10^{-4}$ \\
+    TOPSIS (động) vs. RSSI~A3 & $+8.80$ $[+5.97,+11.56]$ & $49$--$5$ & $<10^{-4}$ & $+0.000$ & $0.9364$ & $+6.4$ & $<10^{-4}$ & $0.0029$ \\
+    TOPSIS (cố định) vs. RSSI~A3 & $+11.00$ $[+8.14,+13.77]$ & $56$--$1$ & $<10^{-4}$ & $-0.006$ & $0.9364$ & $+7.2$ & $<10^{-4}$ & $<10^{-4}$ \\
+    \midrule
+    MP-A3 vs. RSSI~A3 & $-0.40$ $[-1.27,+0.47]$ & $1$--$3$ & $1.0000$ & $-0.035$ & $0.0002$ & $0.0$ & $0.7977$ & $<10^{-4}$ \\
+    \textbf{A3-SR vs. RSSI~A3} & $\mathbf{-2.20\ [-3.53,-0.85]}$ & \textbf{0--11} & $\mathbf{0.0098}$ & $\mathbf{+0.195}$ & $\mathbf{<10^{-4}}$ & $\mathbf{-11.0}$ & $\mathbf{<10^{-4}}$ & $\mathbf{1.0000}$ \\
+    MP-A3-SR vs. RSSI~A3 & $-2.00$ $[-3.39,-0.60]$ & $1$--$11$ & $0.0381$ & $+0.193$ & $<10^{-4}$ & $-11.3$ & $<10^{-4}$ & $<10^{-4}$ \\
+    A3-SR vs. MP-A3 & $-1.80$ $[-3.02,-0.57]$ & $0$--$9$ & $0.0273$ & $+0.230$ & $<10^{-4}$ & $-11.0$ & $<10^{-4}$ & $<10^{-4}$ \\
+    MP-A3-SR vs. A3-SR & $+0.20$ $[-0.35,+0.75]$ & $1$--$0$ & $1.0000$ & $-0.002$ & $0.9364$ & $-0.3$ & $0.2844$ & $<10^{-4}$ \\
+    A3-SR vs. 3~GW đa tuyến & $0.00$ $[-0.39,+0.39]$ & $0$--$0$ & $1.0000$ & $-0.191$ & $<10^{-4}$ & $+10.5$ & $<10^{-4}$ & $<10^{-4}$ \\
+    A3-SR vs. SAW & $-12.20$ $[-15.04,-9.27]$ & $0$--$61$ & $<10^{-4}$ & $+0.192$ & $<10^{-4}$ & $-17.9$ & $<10^{-4}$ & $<10^{-4}$ \\
+    A3-SR vs. TOPSIS (động) & $-11.00$ $[-13.72,-8.20]$ & $0$--$55$ & $<10^{-4}$ & $+0.195$ & $<10^{-4}$ & $-17.4$ & $<10^{-4}$ & $0.0029$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+Bảng~\ref{tab:eval}, Bảng~\ref{tab:stats} và Hình~\ref{fig:bench} báo cáo kết quả đầy đủ trên tập kiểm tra độc lập ($N_{\mathrm{eval}}=500$).
+
+\textbf{1) Lợi ích của đa Gateway so với 1~GW tối ưu:} Ngay cả khi đặt 1~GW tại vị trí tối ưu lưới $(30,-10)$, tỷ lệ chuyến mất liên kết vẫn đạt $63.4\%$ ($317/500$), khả dụng $77.91\%$ và khoảng trống trung bình $2{,}663\text{ ms}$. Với 3~GW và RSSI~A3, mất liên kết giảm mạnh xuống $16.8\%$ ($-46.60\text{ pp}$, $p_{\mathrm{Holm}}<10^{-4}$), khả dụng tăng lên $98.28\%$ ($+20.38\text{ pp}$, $p_{\mathrm{Holm}}<10^{-4}$) và khoảng trống trung bình giảm còn $191\text{ ms}$ ($18.1\text{ ms}$ trên 427 quỹ đạo không đi qua điểm mù 3~GW).
+
+\textbf{2) So sánh các chính sách đối chứng và giải thích các hiện tượng biên:}
+\begin{itemize}
+  \item \emph{Tại sao $\mathrm{TTT}^*=0\text{ ms}$ xuất hiện ở biên lưới:} Bộ lọc L3 ($a=0.5$) và máy trạng thái $N_{310}=3$ ($300\text{ ms}$) đã tích lũy độ trễ tự nhiên trong tín hiệu; trên các quỹ đạo tốc độ $5$--$10\text{ m/s}$ cắt ngang vùng bóng che, thêm $\mathrm{TTT}\ge 100\text{ ms}$ làm trễ phản ứng và tăng xác suất RLF, nên hàm mục tiêu~\eqref{eq:tune_obj} ưu tiên $\mathrm{TTT}^*=0\text{ ms}$ và kiểm soát ping-pong bằng $H^*$ ($2.54\text{ dB}$ cho RSSI~A3).
+  \item \emph{Tại sao $H^*=0.7367$ của TOPSIS rất lớn trên thang $[0,1]$:} Khi chỉ có 2 ứng viên khả dụng, chuẩn hóa lý tưởng động~\eqref{eq:topsis} ép $C_g\in\{0,1\}$ (một trạm gần $1$, trạm kia gần $0$), khiến lưới 7 phân vị của hiệu điểm bị đẩy sát biên ($[0, 0.7367, 0.9475, 1, 1, 1, 1]$). Biến thể TOPSIS cố định ($A_i^+=w_i, A_i^-=0$) loại bỏ hiện tượng bão hòa này với $H^*=0.0805, \mathrm{TTT}^*=400\text{ ms}$, giảm ping-pong trên đường biên từ $9.36$/phút xuống $0.12$/phút nhưng vẫn có mất liên kết $27.8\%$ tương đương SAW ($26.8\%$), do trọng số đều $1/3$ thiếu ngưỡng bảo vệ RSSI khi tín hiệu suy giảm nhanh.
+  \item \emph{Hành vi ping-pong của RSSI+RT:} Trên tập tinh chỉnh, RSSI+RT chọn $H^*=0\text{ dB}$ để hạn chế RLF ($20.2\%$ trên tập kiểm tra, vẫn cao hơn RSSI~A3 $+3.40\text{ pp}$, $p_{\mathrm{Holm}}=0.0166$). Khi $H^*=0\text{ dB}$, cả tập kiểm tra độc lập ($4.32$/phút) lẫn bài kiểm tra dao động biên tại $x=30\text{ m}$ ($48.35$/phút, so với $4.46$/phút của RSSI~A3) đều ghi nhận ping-pong cao vì trên đường trung trực $x=30\text{ m}$ cả hai trạm $A$ và $B$ đều thỏa $\mathrm{RT}\ge 6\text{ s}$, làm vô hiệu hóa bộ lọc thời gian lưu trú.
+\end{itemize}
+
+\textbf{3) Phân tích loại bỏ thành phần cho MP-A3 và A3-SR:} Trong $N_{\mathrm{eval}}=500$ chuyến, có đúng $73$ chuyến ($14.6\%$) đi qua vùng điểm mù vật lý nơi cả ba Gateway đều đồng thời mất sóng (sàn bất khả kháng của 3~GW đa tuyến). Trên 427 chuyến còn lại (mất sóng tránh được):
+\begin{itemize}
+  \item \textbf{MP-A3 (chỉ dự báo bản đồ, $\tau_h^*=0.5\text{ s}, D_m^*=2\text{ dB}$):} Giảm nhẹ mất liên kết từ $16.8\%$ xuống $16.4\%$ ($-0.40\text{ pp}$, $1$--$3$ cặp lệch, $p_{\mathrm{Holm}}=1.0000$, \emph{không có ý nghĩa thống kê}), đồng thời tăng số lần chuyển giao ($1.84\to 2.03$), tăng ping-pong ($2.56\to 3.64$/phút, $p_{\mathrm{Holm}}<10^{-4}$) và giảm nhẹ khả dụng ($-0.035\text{ pp}$, $p_{\mathrm{Holm}}=0.0002$) do sai số định vị $\sigma_{\mathrm{pos}}=1.5\text{ m}$ gây kích hoạt dự báo sớm nhầm quanh rìa tòa nhà.
+  \item \textbf{A3-SR (nhân đôi chọn lọc không cần bản đồ, $D_d^*=3\text{ dB}, H_d=2\text{ dB}$):} Giảm tỷ lệ mất liên kết từ $16.8\%$ xuống $14.6\%$ ($-2.20\text{ pp}$, $0$--$11$ cặp lệch, $p_{\mathrm{Holm}}=0.0098$), xóa hoàn toàn mất sóng tránh được trên 427 quỹ đạo có phủ ($0/427 = 0.0\%$ $[0.0,0.9]$, trùng khớp mốc trên 3~GW đa tuyến với $0$--$0$ cặp lệch, $p_{\mathrm{Holm}}=1.0000$), nâng khả dụng thêm $+0.195\text{ pp}$ ($98.48\%$, $p_{\mathrm{Holm}}<10^{-4}$), giảm $G_{\max}$ trung bình $11.0\text{ ms}$ ($18.1\to 11.8\text{ ms}$ trên tập phủ, $p_{\mathrm{Holm}}<10^{-4}$), giữ nguyên hoàn toàn số lần chuyển giao ($1.84$) và ping-pong ($2.56$/phút), với lưu lượng gói nhân đôi tăng thêm chỉ $11.5\%$ ($8.1\%$ trên tập phủ)---tiết kiệm $17.3\times$ băng thông so với nhân đôi toàn phần 3~GW ($200.0\%$).
+  \item \textbf{MP-A3-SR (kết hợp cả hai):} Không vượt trội A3-SR ($14.8\%$ so với $14.6\%$, $p_{\mathrm{Holm}}=1.0000$) nhưng chịu thêm ping-pong ($3.64$/phút) và băng thông nhân đôi ($13.6\%$). Kết quả phân tích loại bỏ thành phần chỉ rõ nhân đôi có chọn lọc theo ngưỡng tín hiệu (A3-SR) là thành phần mang lại lợi ích thực chất và nên được ưu tiên triển khai.
+\end{itemize}
+
+\subsection{Kiểm thử 3: Độ nhạy ngưỡng RLF và sai số định vị/bản đồ}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures_vi/fig4_robustness_failover.pdf}
+  \caption{Kết quả Kiểm thử 3 và Kiểm thử 5: (a) độ nhạy tỷ lệ mất liên kết của 6 chính sách chính ở tham số đã chốt qua $Q_{\mathrm{out}}\in\{-73,-75,-78\}\text{ dBm}$ (nét liền $N_{310}=3$; dải mờ minh họa khoảng biến thiên $N_{310}\in\{2,5\}$ cho 1~GW tối ưu, SAW và A3-SR); (b) tỷ lệ chuyển dự phòng nhầm trên 60~s theo $\tau_{\mathrm{stale}}$ dưới ba kịch bản jitter và mất gói đường trục.}
+  \label{fig:robust}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Độ bền vững trước sai số định vị ($\sigma_{\mathrm{pos}}$) và sai số bản đồ 3D ($\sigma_{\mathrm{map}}$, $n=200$)}
+  \label{tab:noise}
+  \scriptsize
+  \setlength{\tabcolsep}{1.5pt}
+  \renewcommand{\arraystretch}{1.11}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}ccrrrrr@{}}
+    \toprule
+    $\sigma_{\mathrm{pos}}$ & $\sigma_{\mathrm{map}}$ & \textbf{SAW} & \textbf{RSSI~A3} & \textbf{MP-A3} & \textbf{A3-SR} & \textbf{MP-A3-SR} \\
+    (m) & (m) & Out & Out/Av & Out/HO & Out/Av/Ov & Out/Av/Ov \\
+    \midrule
+    0.0 & 0.0 & 22.5 & 13.5/98.38 & 13.5/1.90 & 13.5/98.54/10.7 & 13.5/98.56/13.3 \\
+    0.0 & 1.0 & 22.5 & 13.5/98.38 & 13.5/1.83 & 13.5/98.54/10.7 & 13.5/98.57/13.3 \\
+    0.0 & 2.0 & 22.5 & 13.5/98.38 & 13.5/1.90 & 13.5/98.54/10.7 & 13.5/98.56/13.3 \\
+    1.5 & 0.0 & 22.0 & 13.5/98.38 & 14.0/1.96 & 13.5/98.54/10.7 & 14.0/98.54/13.3 \\
+    1.5 & 1.0 & 22.0 & 13.5/98.38 & 13.5/1.86 & 13.5/98.54/10.7 & 13.5/98.56/13.3 \\
+    1.5 & 2.0 & 22.0 & 13.5/98.38 & 13.5/1.94 & 13.5/98.54/10.7 & 13.5/98.54/13.3 \\
+    3.0 & 0.0 & 24.5 & 13.5/98.38 & 13.5/2.04 & 13.5/98.54/10.7 & 13.5/98.53/13.3 \\
+    3.0 & 1.0 & 24.5 & 13.5/98.38 & 14.0/2.04 & 13.5/98.54/10.7 & 13.5/98.52/13.3 \\
+    3.0 & 2.0 & 24.5 & 13.5/98.38 & 13.5/2.10 & 13.5/98.54/10.7 & 13.5/98.51/13.5 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Hình~\ref{fig:robust}(a) cho thấy thứ hạng giữa các chính sách ở tham số đã chốt được bảo toàn nhất quán trên cả 9 tổ hợp $Q_{\mathrm{out}}\in\{-73,-75,-78\}\text{ dBm} \times N_{310}\in\{2,3,5\}$: A3-SR luôn đạt hoặc tiệm cận sàn của nhân đôi toàn phần 3~GW (khớp tuyệt đối trên $8/9$ ô; tại $Q_{\mathrm{out}}=-73\text{ dBm}, N_{310}=3$, A3-SR đạt $35.0\%$ so với $37.0\%$ của RSSI~A3, $40.5\%$ của RSSI+RT, $44.5\%$ của SAW, $46.5\%$ của TOPSIS và $77.0\%$ của 1~GW tối ưu), trong khi lưu lượng nhân đôi tự co giãn theo biên sóng ($24.8\%$ tại $-73\text{ dBm}$, $10.7\%$ tại $-75\text{ dBm}$, và chỉ $1.9\%$ tại $-78\text{ dBm}$).
+
+Bảng~\ref{tab:noise} kiểm chứng tác động của sai số định vị $\sigma_{\mathrm{pos}}\le 3.0\text{ m}$ và sai số kích thước tòa nhà $\sigma_{\mathrm{map}}\le 2.0\text{ m}$. Vì RSSI~A3 và A3-SR chỉ dựa vào RSSI đã lọc mà không dùng tọa độ hay bản đồ 3D, hiệu năng của A3-SR giữ bất biến hoàn toàn ($13.5\%$ mất liên kết, $98.54\%$ khả dụng, $10.7\%$ lưu lượng dư). Trái lại, SAW tăng mất liên kết từ $22.5\%$ lên $24.5\%$ khi $\sigma_{\mathrm{pos}}=3.0\text{ m}$, còn MP-A3 và MP-A3-SR tăng số lần chuyển giao ($1.90\to 2.10$) và giảm nhẹ khả dụng.
+
+\subsection{Kiểm thử 4: Bay vòng kín PX4 SITL qua LoS và 2 hành lang 3D NLoS thực tế}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures_vi/fig5_live_sitl_nlos_failover.pdf}
+  \caption{Kết quả bay vòng kín PX4 SITL thực tế (Kiểm thử 4 và Kiểm thử 5): (a) so sánh RSSI~A3 và A3-SR qua hai hành lang 3D NLoS thực tế (mỗi chế độ $n=20$ chuyến); (b) thời gian chuyển tuyến tại Central và khoảng trống telemetry tối đa khi ngắt đột ngột từng trạm GW~A, B, C ở $\tau_{\mathrm{stale}}=1000\text{ ms}$ đối chiếu với GW~A ở $1500\text{ ms}$.}
+  \label{fig:sitl}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Kết quả bay vòng kín PX4 SITL trên hành lang tham chiếu LoS, hai hành lang 3D NLoS thật và chuyển dự phòng sập từng Gateway}
+  \label{tab:sitl}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.14}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+    \toprule
+    \textbf{Kịch bản bay PX4 SITL} & \textbf{Số chuyến} & \textbf{HO} & \textbf{PLR (\%)} & \textbf{Trùng} & \textbf{$G_{\max}$ (ms)} & \textbf{ACK (\%)} & \textbf{RTT (ms)} & \textbf{RLF} & \textbf{Gói dư / $T_{\mathrm{sw}}$} \\
+    \midrule
+    Tham chiếu LoS ($y{=}-15$) $\cdot$ RSSI~A3 & 5 & $3.2\pm 1.8$ & $0.01\pm 0.03$ & 0 & $97.0\pm 1.6$ & $100.0$ & $56.1\pm 3.8$ & 0/5 & $0.0\%$ / --- \\
+    Tham chiếu LoS ($y{=}-15$) $\cdot$ SAW & 5 & $1.0\pm 0.0$ & $0.00\pm 0.00$ & 0 & $97.1\pm 1.4$ & $100.0$ & $54.1\pm 2.8$ & 0/5 & $0.0\%$ / --- \\
+    \midrule
+    NLoS-Tây ($22\text{ m}$) $\cdot$ RSSI~A3 & 20 & $3.0\pm 1.5$ & $0.93\pm 2.52$ & 0 & $240\pm 536$ & $98.7$ & $57.4\pm 1.8$ & 5/20 & $0.0\%$ / --- \\
+    NLoS-Tây ($22\text{ m}$) $\cdot$ A3-SR & 20 & $3.1\pm 1.6$ & $0.87\pm 2.24$ & 0 & $239\pm 495$ & $99.2$ & $57.9\pm 2.5$ & 5/20 & $5.3\%$ / --- \\
+    NLoS-ĐB ($12\text{ m}$) $\cdot$ RSSI~A3 & 20 & $3.6\pm 1.8$ & $6.81\pm 8.29$ & $0.05^*$ & $1742\pm 1875$ & $87.5$ & $56.6\pm 1.9$ & 14/20 & $0.0\%$ / --- \\
+    NLoS-ĐB ($12\text{ m}$) $\cdot$ A3-SR & 20 & $3.7\pm 1.7$ & $8.34\pm 10.74$ & $0.05^*$ & $1638\pm 1885$ & $88.5$ & $57.7\pm 1.7$ & 12/20 & $14.4\%$ / --- \\
+    \midrule
+    Sập GW~A ($\tau_{\mathrm{stale}}=1000\text{ ms}$) & 3 & $1.3\pm 0.6$ & $14.22\pm 8.47$ & 0 & $1166\pm 272$ & $86.7$ & $58.7\pm 3.1$ & 1/3 & --- / $1131\pm 84\text{ ms}$ \\
+    Sập GW~B ($\tau_{\mathrm{stale}}=1000\text{ ms}$) & 3 & $1.3\pm 0.6$ & $8.70\pm 0.57$ & 0 & $1102\pm 59$ & $88.4$ & $57.7\pm 1.1$ & 0/3 & --- / $1175\pm 67\text{ ms}$ \\
+    Sập GW~C ($\tau_{\mathrm{stale}}=1000\text{ ms}$) & 3 & $1.3\pm 0.6$ & $12.78\pm 0.58$ & 0 & $1066\pm 36$ & $86.7$ & $57.6\pm 2.0$ & 0/3 & --- / $1159\pm 41\text{ ms}$ \\
+    \midrule
+    Sập GW~A ($\tau_{\mathrm{stale}}=1500\text{ ms}$, LoS) & 3 & $1.3\pm 0.6$ & $5.90\pm 0.56$ & 0 & $1499\pm 75$ & $93.6$ & $52.0\pm 2.8$ & 0/3 & --- / $1607\pm 69\text{ ms}$ \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\textbf{Hành lang tham chiếu LoS:} Kiểm tra lại cờ che khuất trong log cho thấy tuyến ngang $y=-15\text{ m}$ thông thoáng tầm nhìn với cả GW~A và GW~B ($0$ mẫu NLoS trên trạm phục vụ). Trên 10 chuyến bay tham chiếu này (Bảng~\ref{tab:sitl}), hệ thống duy trì $\mathrm{PLR}=0.00\%$--$0.01\%$ (chỉ $1$ gói mất trong $16{,}868$ gói MAVLink~v2), $0$ gói trùng tại GCS, $G_{\max}=97.0$--$97.1\text{ ms}$ và $100\%$ lệnh chiều lên nhận được \texttt{COMMAND\_ACK} ($549/549$, RTT trung bình $54.1$--$56.1\text{ ms}$). Tuy nhiên, RSSI~A3 phát sinh trung bình $3.2$ lần chuyển giao trên đoạn đường $50\text{ m}$ do dao động nhiễu giữa ba trạm có khoảng cách tương đương, còn SAW giữ ổn định $1.0$ lần chuyển giao $A\to B$.
+
+\textbf{Hai hành lang 3D NLoS thực tế ($80$ chuyến):} Nhật ký cờ che khuất 3D trong cửa sổ nhiệm vụ xác nhận phơi nhiễm NLoS thực sự trên cả hai hành lang (Bảng~\ref{tab:sitl}, Hình~\ref{fig:sitl}(a)): trên NLoS-Tây ($22\text{ m}$, $7{,}623$ mẫu qua 40 chuyến), GW~A bị che $37.2\%$ ($2{,}838/7{,}623$), GW~B bị che $37.2\%$ ($2{,}835/7{,}623$), GW~C bị che $25.8\%$ ($1{,}965/7{,}623$) và trạm phục vụ rơi vào NLoS ở $9/20$ chuyến (trung bình $1.25$ mẫu ở RSSI~A3 và $0.45$ mẫu ở A3-SR); trên NLoS-Đông Bắc ($12\text{ m}$, $5{,}703$ mẫu qua 40 chuyến), GW~B bị che $33.7\%$ ($1{,}920/5{,}703$) và trạm phục vụ đi qua NLoS ở $14/20$--$15/20$ chuyến. Trên NLoS-Tây, A3-SR đạt tỷ lệ ACK chiều lên $99.2\%$ ($814/821$) so với $98.7\%$ ($808/819$) của RSSI~A3, PLR gộp $0.87\%$ so với $0.93\%$, $G_{\max}$ trung vị $48.9\text{ ms}$ so với $49.6\text{ ms}$ và đúng $0$ gói trùng trong $26{,}554$ gói với chỉ $5.3\%$ băng thông nhân đôi. Trên NLoS-Đông Bắc (chế độ khắc nghiệt hơn vì đỉnh $(34,35)$ cách GW~A $49\text{ m}$, bị che ở GW~B và cách GW~C $87\text{ m}$), A3-SR giảm số chuyến RLF từ $14/20$ ($70.0\%$) xuống $12/20$ ($60.0\%$), giảm PLR trung vị từ $2.82\%$ xuống $1.47\%$, giảm $G_{\max}$ trung bình từ $1{,}742\text{ ms}$ xuống $1{,}638\text{ ms}$ (trung vị $684\to 528\text{ ms}$) và nâng ACK chiều lên từ $87.5\%$ lên $88.5\%$ (trung vị $93.4\%\to 96.7\%$) với $14.4\%$ băng thông nhân đôi (PLR trung bình cao hơn ở A3-SR do một chuyến đuôi nặng rơi vào điểm mù cả 3 trạm). Ghi chú $^*$ trong Bảng~\ref{tab:sitl}: đúng $1$ khung duy nhất trên seed $3014$ bị bộ đếm số thứ tự 8~bit gắn nhãn trùng sau khoảng mất sóng $3.2\text{ s}$ (quay vòng đúng 256 khung) xuất hiện giống hệt ở cả đơn tuyến RSSI~A3 lẫn A3-SR, khẳng định bộ khử trùng MAVLink~v2 không để lọt bản sao nhân đôi nào tới GCS. Ở cỡ mẫu bay thực $n=20$/chế độ, khác biệt các chỉ số độ tin cậy (PLR, $G_{\max}$, ACK, HO) giữa A3-SR và RSSI~A3 chưa đạt ý nghĩa thống kê ($p_{\mathrm{MW}}\ge 0.39$; RTT trên NLoS-ĐB có $p_{\mathrm{MW}}=0.057$) do lệch pha shadowing theo thời gian thực giữa các chuyến riêng rẽ và hiện tượng điểm mù đồng thời 3~GW ở góc xa; kết quả SITL vì thế đóng vai trò xác nhận khả năng vận hành thời gian thực của A3-SR (RTT tăng không đáng kể $0.5$--$1.1\text{ ms}$, lưu lượng dư $5.3\%$--$14.4\%$ khớp mức $11.5\%$ của Monte Carlo) bổ trợ cho chứng minh thống kê trên $N_{\mathrm{eval}}=500$ quỹ đạo ghép cặp.
+
+\subsection{Kiểm thử 5: Đánh đổi ngưỡng $\tau_{\mathrm{stale}}$ và phục hồi khi sập GW~A, B, C}
+
+\begin{table}[t]
+  \centering
+  \caption{Quét ngưỡng $\tau_{\mathrm{stale}}$ dưới jitter và mất gói đường trục ($n=200\times 60\text{ s}$)}
+  \label{tab:failover_sweep}
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+    \toprule
+    \textbf{Đường trục} & \textbf{300 ms} & \textbf{500 ms} & \textbf{1000 ms} & \textbf{1500 ms} \\
+    (Jitter, Mất gói) & Nhầm/$T_{\mathrm{sw}}$ & Nhầm/$T_{\mathrm{sw}}$ & Nhầm/$T_{\mathrm{sw}}$ & Nhầm/$T_{\mathrm{sw}}$ \\
+    \midrule
+    LAN sạch (0 ms, 0\%) & 0.0\%/345 & 0.0\%/545 & 0.0\%/1045 & 0.0\%/1545 \\
+    Nhẹ (30 ms, 5\%) & 50.5\%/317 & 0.5\%/524 & \textbf{0.0\%/1023} & 0.0\%/1526 \\
+    Xấu (80 ms, 15\%) & 100.0\%/335 & 25.0\%/533 & \textbf{0.0\%/1030} & 0.0\%/1532 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Bảng~\ref{tab:failover_sweep} và Hình~\ref{fig:robust}(b) cho thấy rõ sự đánh đổi khi chọn $\tau_{\mathrm{stale}}$. Đặt quá nhỏ ($300\text{ ms}$) gây $50.5\%$ chuyển dự phòng nhầm ngay cả ở đường trục nhẹ và $100.0\%$ ở đường trục xấu; mức $500\text{ ms}$ vẫn còn $25.0\%$ chuyển nhầm trên đường trục xấu. Ngược lại, $\tau_{\mathrm{stale}}=1000\text{ ms}$ đạt đúng $0.0\%$ $[0.0,1.9]$ chuyển dự phòng nhầm trên cả ba cấu hình đường trục, đồng thời rút ngắn thời gian khôi phục xuống $1030\pm 82\text{ ms}$ (nhanh hơn $33\%$ so với $1500\text{ ms}$).
+
+Trên PX4 SITL thực tế ở $\tau_{\mathrm{stale}}=1500\text{ ms}$ (ngắt GW~A tại $x=22\text{ m}$), Central chuyển tuyến sau $1607\pm 69\text{ ms}$ với $G_{\max}=1499\pm 75\text{ ms}$, mất $75$--$90$ gói trong tổng số $1{,}360$--$1{,}473$ gói ($\mathrm{PLR}=5.90\%$, tương ứng tốc độ luồng trung bình $55.2\text{ gói/s}$), tỷ lệ ACK đạt $93.6\%$ ($131/140$) và không kích hoạt failsafe. Khi hạ xuống $\tau_{\mathrm{stale}}=1000\text{ ms}$ và kiểm thử ngắt đột ngột \emph{cả ba Gateway} (Bảng~\ref{tab:sitl}, Hình~\ref{fig:sitl}(b)), Central chuyển tuyến ổn định sau $1131\pm 84\text{ ms}$ (sập GW~A), $1175\pm 67\text{ ms}$ (sập GW~B) và $1159\pm 41\text{ ms}$ (sập GW~C)---tính gộp 9 chuyến đạt $1155\pm 60\text{ ms}$ (nhanh hơn $28\%$ so với $1500\text{ ms}$), khoảng trống telemetry tối đa giảm còn $1111\pm 147\text{ ms}$ (giảm $26\%$, bao gồm một chuyến sập GW~A có RLF thoáng qua trên GW~C trước khi sang GW~B), tỷ lệ ACK đạt $87.4\%$ ($152/174$), $0$ gói trùng và $0/9$ chuyến kích hoạt failsafe.
+
+% =========================================================================
+\section{Thảo luận, Hướng dẫn Thiết kế và Hạn chế}
+\label{sec:discussion}
+% =========================================================================
+
+\subsection{Hướng dẫn thiết kế thực tiễn}
+Từ năm bài kiểm thử hệ thống, chúng tôi rút ra ba nguyên tắc triển khai cho mạng đa Gateway đô thị:
+\begin{enumerate}
+  \item \textbf{Chọn A3-SR thay vì dự báo bản đồ hoặc nhân đôi toàn phần:} Nhân đôi có chọn lọc theo ngưỡng RSSI ($D_d=3\text{ dB}, H_d=2\text{ dB}$) đạt mốc tin cậy của nhân đôi toàn phần 3~GW trên mọi tuyến có phủ sóng với chi phí băng thông chỉ $11.5\%$, không cần bản đồ 3D chính xác và không chịu tác động của sai số GPS tới $3\text{ m}$. Nếu băng thông rất hạn chế, RSSI~A3 là lựa chọn đơn tuyến tối ưu về độ tin cậy; còn SAW chỉ phù hợp khi UAV bay trong hành lang LoS thông thoáng cần ít chuyển mạch.
+  \item \textbf{Quy hoạch khoảng cách $D$ theo độ chồng lấn:} Đặt $D=60\text{ m}$ (khoảng $1.07\times$ tầm LoS hiệu dụng) đảm bảo $100\%$ phủ hành lang và $69.2\%$ vùng chồng lấn cho chuyển giao và A3-SR. Khi môi trường có hệ số suy hao $\gamma\ge 2.7$, cần giảm $D$ tương ứng với tầm LoS thực tế hoặc tối ưu vị trí theo bản đồ bóng che.
+  \item \textbf{Đặt $\tau_{\mathrm{stale}}=1000\text{ ms}$ cho chuyển dự phòng:} Mức $1000\text{ ms}$ chịu được $15\%$ mất gói và $80\text{ ms}$ jitter đường trục mà không chuyển nhầm, đồng thời khôi phục kết nối trong khoảng $1\text{ s}$---đủ ngắn dưới ngưỡng timeout failsafe mặc định của PX4.
+\end{enumerate}
+
+\subsection{Các hạn chế của nghiên cứu}
+Nghiên cứu hiện tại còn bốn hạn chế cần được khắc phục trong giai đoạn triển khai ngoài thực địa:
+\begin{itemize}
+  \item \textbf{Central là điểm lỗi đơn (SPOF):} Toàn bộ định tuyến, khử trùng và chuyển giao tập trung tại một tiến trình Central duy nhất; nếu Central gặp sự cố, luồng tới GCS bị gián đoạn cho đến khi khởi động lại hoặc triển khai cặp Central dự phòng chủ--bị động.
+  \item \textbf{Chưa có xác thực và mã hóa trên đường UDP Gateway--Central:} Khung đóng gói giữa Proxy, Gateway và Central hiện truyền ở dạng bản rõ nhằm giữ độ trễ thấp trong mô phỏng; triển khai thực tế cần bổ sung DTLS hoặc mã xác thực thông điệp (HMAC) để ngăn giả mạo bản tin đo và lệnh chuyển giao.
+  \item \textbf{RSSI được mô phỏng từ tọa độ thay vì đo phần cứng vô tuyến:} Mặc dù mô hình tích hợp che khuất tia--hộp 3D, shadowing Gudmundson và nhiễu đo, hiện tượng đa đường phản xạ tường, nhiễu đồng kênh Wi-Fi/ISM và búp sóng anten thực tế chưa được đo từ thiết bị thu phát RF thật.
+  \item \textbf{Phụ trội của môi trường mô phỏng loopback/Wine:} Các giá trị RTT đo trên PX4 SITL phản ánh độ trễ phần mềm cục bộ qua Wine~10.0 và loopback, chưa bao gồm độ trễ tầng MAC không dây và đường trục WAN ngoài hiện trường.
+\end{itemize}
+
+% =========================================================================
+\section{Kết luận}
+\label{sec:conclusion}
+% =========================================================================
+
+Bài báo đã thiết kế, cài đặt và đánh giá toàn trình một kiến trúc chuyển giao đa Gateway điều phối tập trung cho UAV sử dụng PX4 và MAVLink~v2. Qua năm bài kiểm thử kết hợp quy hoạch 3D NLoS, mô phỏng Monte Carlo không thiên lệch ($N_{\mathrm{eval}}=500$) và bay vòng kín PX4 SITL, kết quả cho thấy: (1) triển khai 3~Gateway đều ($D=60\text{ m}$) mở rộng diện tích phủ khả dụng lên $79.97\%$ ($1.66\times$ so với 1~GW tối ưu lưới, Bảng~\ref{tab:channel}, Hình~\ref{fig:scale}) và giảm tỷ lệ chuyến mất liên kết từ $63.4\%$ xuống $16.8\%$ với RSSI~A3 ($p_{\mathrm{Holm}}<10^{-4}$, Bảng~\ref{tab:eval}, \ref{tab:stats}); (2) cơ chế nhân đôi gói có chọn lọc A3-SR tiếp tục giảm mất liên kết xuống $14.6\%$ ($p_{\mathrm{Holm}}=0.0098$ so với RSSI~A3), đạt $0.0\%$ mất sóng tránh được trên 427 quỹ đạo có phủ---ngang mốc trên nhân đôi toàn phần 3~GW---nhưng chỉ tăng $11.5\%$ lưu lượng gói và bất biến trước sai số định vị $3\text{ m}$ (Hình~\ref{fig:bench}, Bảng~\ref{tab:noise}); (3) trên 102 chuyến PX4 SITL thực tế (10 LoS, 80 3D NLoS thật và 12 sập trạm), A3-SR vận hành thời gian thực với chi phí lưu lượng $5.3\%$--$14.4\%$, không để lọt gói trùng nhân đôi nào tới GCS, và chuyển dự phòng ở $\tau_{\mathrm{stale}}=1000\text{ ms}$ phục hồi kết nối sau $1155\pm 60\text{ ms}$ khi sập từng trạm GW~A, B hoặc C mà không kích hoạt failsafe (Bảng~\ref{tab:sitl}, \ref{tab:failover_sweep}, Hình~\ref{fig:sitl}). Hướng phát triển tiếp theo là bổ sung cặp Central dự phòng, mã hóa DTLS cho đường trục Gateway--Central và thử nghiệm bay thực tế với bộ thu phát vô tuyến ngoài trời.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

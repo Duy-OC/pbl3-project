@@ -24,9 +24,9 @@ flowchart LR
 
 | Thành phần | Vai trò chính |
 | --- | --- |
-| **UAV UDP Proxy** (`src/proxy/`) | Nhận MAVLink v2 từ PX4 (`UDP 14600`), chuyển đổi tọa độ `LOCAL_POSITION_NED` → Gazebo ENU, tính che khuất tia 3D qua 12 khối nhà (`L_NLoS = 15 dB`), mô phỏng suy hao & shadowing Gudmundson, theo dõi mất liên kết thuần tín hiệu (`radio_rlf.h`), gửi gói đo `ProxyMetricsReport` chu kỳ `100 ms` và chuyển tuyến theo lệnh từ Central. |
+| **UAV UDP Proxy** (`src/proxy/`) | Nhận MAVLink v2 từ PX4 (`UDP 14600`), chuyển đổi tọa độ `LOCAL_POSITION_NED` → Gazebo ENU, tính che khuất tia 3D qua 12 khối nhà (`L_NLoS = 15 dB`), mô phỏng suy hao & shadowing Gudmundson, theo dõi mất liên kết thuần tín hiệu (`radio_rlf.h`), hỗ trợ **nhân đôi gói có chọn lọc tại mép phủ (`A3-SR`)** kèm khử trùng lệnh chiều lên (`mavlink_dedup.h`), gửi gói đo `ProxyMetricsReport` chu kỳ `100 ms` và chuyển tuyến theo lệnh từ Central. |
 | **Ground Gateways A/B/C** (`src/gateway/`) | Ba trạm mặt đất bố trí tam giác đều cạnh `D = 60 m` (`UDP 14560/14561/14562`), kiểm tra CRC khung MAVLink v2, báo tải hàng đợi/heartbeat và chuyển tiếp hai chiều giữa Proxy và Central. |
-| **Central Controller** (`src/central/`) | Hợp nhất kết nối từ các Gateway (`UDP 14700`), cung cấp 1 cổng `TCP 5760` duy nhất cho GCS/client, áp dụng cơ chế chấp nhận một tuyến hoạt động (`RouteTable`) giúp **0 gói trùng lặp**, thực thi chính sách chuyển giao (**RSSI A3** mặc định; hỗ trợ so sánh **SAW** và **TOPSIS**) và **tự động chuyển dự phòng (Automatic Failover)** khi trạm đang phục vụ mất tín hiệu quá `1500 ms`. |
+| **Central Controller** (`src/central/`) | Hợp nhất kết nối từ các Gateway (`UDP 14700`), cung cấp 1 cổng `TCP 5760` duy nhất cho GCS/client, tích hợp **bộ khử trùng MAVLink v2 theo khóa năm thành phần** (`mavlink_dedup.h`, 256 mục / `2.0 s`), thực thi chính sách chuyển giao (**RSSI A3**, **A3-SR**, **SAW**, **TOPSIS**) và **tự động chuyển dự phòng (Automatic Failover)** khi trạm đang phục vụ mất tín hiệu quá `1000 ms`. |
 | **Node-RED Dashboard** (`dashboard/node-red/`) | Giám sát trực tuyến vị trí UAV, vùng phủ 3 trạm, RSSI/RT/tải, chuỗi chuyển giao và trạng thái ACK theo thời gian thực. |
 
 ---
@@ -35,7 +35,8 @@ flowchart LR
 
 - **Mô hình kênh 3D NLoS động:** Tự động kiểm tra tia 3D từ vị trí UAV đến từng anten Gateway cắt qua 12 hộp bao tòa nhà (`6–22 m`) trong [simulation/worlds/map_PBL3.sdf](simulation/worlds/map_PBL3.sdf) ở tần số `10 Hz` (cộng suy hao `15 dB` khi NLoS), kết hợp shadowing tương quan không gian Gudmundson ($\sigma_{\text{sh}}=3\text{ dB}, d_{\text{corr}}=5\text{ m}$) và lọc Layer-3 ($a=0.5$).
 - **Phát hiện mất liên kết thuần tín hiệu (Signal-Only RLF):** Loại bỏ bán kính cứng `40 m`, dùng máy trạng thái hysteresis–counter ($Q_{\text{out}}=-75\text{ dBm}, Q_{\text{in}}=-73\text{ dBm}, N_{310}=3, N_{311}=1$) đồng nhất tuyệt đối giữa C++ và JS (kiểm thử đơn vị `0/1000` sai khác).
-- **Định tuyến 0 trùng lặp & Tự động phục hồi khi chết Gateway:** `RouteTable` chỉ phát telemetry từ đúng Gateway đang xác nhận. Khi Gateway đang phục vụ gặp sự cố (`SIGKILL` / ngắt nguồn), `Gate::selectReference()` tự động chuyển sang bản tin mới nhất từ Gateway dự phòng sau ngưỡng $\tau_{\text{stale}}=1500\text{ ms}$, bỏ qua hysteresis/TTT và khôi phục hoàn toàn luồng telemetry + điều khiển mà không kích hoạt failsafe PX4.
+- **Nhân đôi gói có chọn lọc (`A3-SR`) & Khử trùng MAVLink v2 hai chiều:** Khi tín hiệu trạm phục vụ xuống dưới $Q_{\text{out}} + D_d$ ($D_d = 3\text{ dB}, H_d = 2\text{ dB}$), Proxy và Central bật nhân đôi có chọn lọc qua trạm tốt thứ hai, kết hợp bộ khử trùng vòng trượt theo khóa `(sysid, compid, seq, msgid, len, FNV1a64(frame))` (`2.0 s` tại Central, `1.5 s` tại Proxy) bảo đảm **0 bản sao trùng lọt tới GCS/PX4**.
+- **Tự động phục hồi khi sập Gateway:** Khi Gateway phục vụ gặp sự cố (`SIGKILL` / ngắt nguồn), Central tự động chuyển tuyến sang Gateway dự phòng sau ngưỡng $\tau_{\text{stale}} = 1000\text{ ms}$ (đạt `0.0%` chuyển nhầm ngay cả ở đường trục `80 ms` jitter / `15%` mất gói) và khôi phục hoàn toàn luồng telemetry + điều khiển mà không kích hoạt failsafe PX4.
 
 ---
 
@@ -51,8 +52,9 @@ pbl3-project/
 ├── recordings/               # Quỹ đạo bay PX4 SITL ghi sẵn (K1, K2, K3)
 ├── tests/                    # Kiểm thử đơn vị (C++ <-> JS RLF parity, coverage, position tracker)
 ├── tools/                    # Công cụ kiểm tra phân tích gói & toàn vẹn MAVLink
-├── docs/                     # Báo cáo kiểm chứng thực nghiệm & dữ liệu gốc (ketqua/)
-├── paper/                    # Bài báo khoa học LaTeX (main.tex, references.bib, 5 hình PDF/PNG)
+├── docs/                     # Tài liệu hướng dẫn demo & log kiểm chứng giai đoạn đầu
+├── results/                  # Kết quả chuẩn hóa (Monte Carlo, 89 chuyến PX4 SITL, bảng truy vết & phản hồi)
+├── paper/                    # Bài báo IEEE LaTeX bản Việt/Anh (main_vi.tex, main.tex, figures_vi/, figures_en/, Overleaf zips)
 └── build.bat                 # Script biên dịch trên Windows (MinGW-w64)
 ```
 
@@ -97,46 +99,41 @@ Mã nguồn C++ sử dụng Win32/Winsock và liên kết tĩnh (`-static`, khô
    - **QGroundControl:** Tạo Comm Link kiểu **TCP**, địa chỉ `127.0.0.1`, cổng `5760`.
    - **Node-RED Dashboard:** Chạy `node-red --settings dashboard/node-red/settings.js`, import `dashboard/node-red/flows.json`, mở `http://127.0.0.1:1880/px4-dashboard/monitoring`.
 
-### 4.3. Tái lập kiểm thử & xuất biểu đồ bài báo
+### 4.3. Tái lập thí nghiệm & sinh toàn bộ biểu đồ bài báo (1 lệnh)
 ```bash
 # 1. Kiểm thử đơn vị đồng nhất C++ <-> JS (Signal-Only RLF & Residence Time)
 node tests/test_radio_rlf_parity.js
 
-# 2. Test 1: 1 GW vs 3 GW, độ nhạy ngưỡng, nhiễu định vị & so sánh mù 500 hành lang (T4_mapPBL3)
-node scripts/run_step_experiments.js --step a
-node scripts/run_step_experiments.js --step b
-node scripts/run_step_experiments.js --step c
+# 2. Chạy toàn bộ Monte Carlo, quy hoạch K-GW/D, độ nhạy kênh/ngưỡng/nhiễu và quét failover jitter
+node scripts/run_ieee_revision_experiments.js
 
-# 3. Test 5: Khả năng mở rộng vùng phủ 3D NLoS theo số trạm K và khoảng cách D
-node scripts/run_test5_scalability.js
+# 3. Chạy 89 chuyến PX4 SITL thực tế (20 chuyến/chế độ x 2 hành lang 3D NLoS + 9 chuyến sập GW A/B/C)
+node scripts/run_sitl_ieee_revision.js --n-nlos 20 --n-failover 3 --only all
 
-# 4. Tests 2, 3 & 4: 13 chuyến bay PX4 SITL khép kín (yêu cầu PX4 SITL đang chạy)
-node scripts/run_sitl_system_tests.js
-
-# 5. Xuất lại toàn bộ 5 biểu đồ vector PDF/PNG cho bài báo từ dữ liệu chứng thực
-python3 scripts/export_paper_figures.py
+# 4. Sinh lại toàn bộ 10 hình (5 Việt + 5 Anh) và bảng truy vết results/traceability_audit.md từ log gốc
+python3 scripts/generate_ieee_paper_artifacts.py
 ```
 
 ---
 
-## 5. Tóm tắt kết quả thực nghiệm (5 System Tests)
+## 5. Tóm tắt kết quả thực nghiệm (5 Bài kiểm thử hệ thống)
 
-Toàn bộ dữ liệu gốc được lưu không ghi đè tại [docs/ketqua/handover/](docs/ketqua/handover/README.md) và tổng hợp chi tiết trong [docs/bao_cao_kiem_chung_thuc_nghiem_step_abc.md](docs/bao_cao_kiem_chung_thuc_nghiem_step_abc.md):
+Toàn bộ log gốc không ghi đè, bảng đối chiếu số liệu–script–log và bảng phản hồi phản biện được lưu tại [results/traceability_audit.md](results/traceability_audit.md) và [results/response_to_review.md](results/response_to_review.md):
 
 | Bài kiểm thử | Phương pháp | Kết quả chính |
 | --- | --- | --- |
-| **Test 1 — Mở rộng vùng phủ & So sánh chính sách** | Mô hình 3D NLoS + 500 hành lang mù `T4_mapPBL3` (RLF thuần tín hiệu + nhiễu định vị `1.5 m`) | 3 GW mở rộng vùng phủ 2D gấp **`1.96×`** (`40.86% → 79.97%`), giảm RLF từ **`92.8%`** (1 GW) xuống **`3.4%`** (`RSSI A3` mặc định) và tăng Uptime từ **`77.95%`** lên **`98.24%–98.96%`** ($p_{\text{Holm}} < 10^{-4}$). `RSSI+RT` cân bằng (`6.2%` RLF, `1.83` HO), `SAW` ít HO/ping-pong nhất (`1.25` HO, `0.43` PP/phút) nhưng RLF cao hơn (`12.8%`). |
-| **Test 2 — Liên tục telemetry & gói trùng** | 10 chuyến PX4 SITL thật (`5` `RSSI A3` + `5` `SAW`, `16,868` khung MAVLink v2 thô) | PLR thực tế **`0.00%–0.01%`** (`0/8,477` trên `SAW`; `1/8,391` trên `RSSI A3`), **`0` gói trùng lặp**, khoảng trống tối đa **`97.0–97.1 ms`**, `0/10` RLF. |
-| **Test 3 — Độ tin cậy lệnh điều khiển uplink** | Bơm lệnh `MAV_CMD_DO_CHANGE_SPEED` tần số `2 Hz` xuyên suốt 10 chuyến SITL | Tỷ lệ nhận `COMMAND_ACK` đạt **`100.0%`** (**`549/549`** lệnh), độ trễ RTT trung bình **`54.1–56.1 ms`**. |
-| **Test 4 — Phục hồi khi Gateway sập giữa chuyến** | 3 chuyến PX4 SITL thật, `SIGKILL gateway_a` khi UAV đang bay tại `x = 22 m` | Tự động chuyển sang Gateway dự phòng sau **`1607 ± 69 ms`** (gián đoạn telemetry **`1499 ± 75 ms`**), `0` gói trùng, **`93.6%`** ACK (`131/140`, chỉ mất đúng 3 lệnh trong cửa sổ sự cố `1.5 s` rồi phục hồi `100%`), `3/3` hoàn thành nhiệm vụ an toàn. |
-| **Test 5 — Khả năng mở rộng số trạm & khoảng cách** | Quét 3D NLoS với $K \in \{1..6\}$ và khoảng cách $D \in [40, 140]\text{ m}$ | Phủ sóng tăng từ **`40.86%`** (`1 GW`) lên **`79.97%`** (`3 GW`) và **`93.97%`** (`6 GW`). Ở `D = 60 m`, hành lang liên trạm phủ **`100%`** với vùng chồng lấn **`70.30%`** ($\min\text{RSSI} = -69.74\text{ dBm}$); tại $D \ge 120\text{ m}$ vùng chồng lấn về `0%` và xuất hiện điểm mù. |
+| **Kiểm thử 1 — Mở rộng mạng & độ nhạy kênh** | Tối ưu vị trí 1 GW lưới vs. tối ưu tham lam $K \in \{1..6\}$, quét $D \in [40,140]\text{ m}$, quét $\gamma \times L_{\text{b}}$ | 3 GW đều ($D = 60\text{ m}$) đạt **`79.97%`** phủ khả dụng ($1.66\times$ so với 1 GW tối ưu `48.08%`, `100%` phủ hành lang, `69.23%` giao). Tối ưu tham lam đạt `91.22%` ($K=4$) và `98.44%` ($K=6$). |
+| **Kiểm thử 2 — Tập độc lập ($N=500$) & Ablation** | 500 quỹ đạo ngẫu nhiên độc lập vị trí GW, hiệu chỉnh gián đoạn theo SITL, kiểm định Holm–Bonferroni | 3 GW với `RSSI A3` giảm mất liên kết từ **`63.4%`** (1 GW tối ưu) xuống **`16.8%`** ($p_{\text{Holm}}<10^{-4}$). **`A3-SR`** giảm tiếp xuống **`14.6%`** ($p_{\text{Holm}}=0.0098$), đạt **`0.0%` mất sóng tránh được** (`0/427`, ngang 3 GW đa tuyến) chỉ với **`11.5%`** gói dư (tiết kiệm **$17.3\times$** so với `200.0%`). |
+| **Kiểm thử 3 — Độ nhạy ngưỡng & sai số định vị/bản đồ** | Quét 9 ô $Q_{\text{out}} \times N_{310}$ (tham số đã chốt) và 9 ô $\sigma_{\text{pos}} \in \{0,1.5,3\}\text{ m} \times \sigma_{\text{map}} \in \{0,1,2\}\text{ m}$ | Thứ hạng `A3-SR <= RSSI A3 < RSSI+RT < SAW/TOPSIS << 1 GW` nhất quán trên cả 9 ô ngưỡng; `A3-SR` giữ bất biến hoàn toàn trước sai số định vị $3\text{ m}$ và bản đồ $2\text{ m}$. |
+| **Kiểm thử 4 — Bay vòng kín PX4 SITL (LoS & 3D NLoS thật)** | 10 chuyến LoS tham chiếu + **80 chuyến** qua 2 hành lang 3D NLoS thật (nhà `22 m` & `12 m`, 20 chuyến/chế độ) | LoS: PLR `0.00%–0.01%`, `100%` ACK (`549/549`). NLoS thật (che `37.2%` và `33.7%` cửa sổ bay): `A3-SR` chạy thời gian thực với **`5.3%–14.4%`** băng thông dư, **0 gói trùng lọt tới GCS**, ACK `99.2%` (NLoS-Tây) & `88.5%` (NLoS-ĐB). |
+| **Kiểm thử 5 — Chuyển dự phòng sập cả 3 Gateway** | Quét $\tau_{\text{stale}} \in \{300..1500\}\text{ ms}$ có jitter/mất gói + **9 chuyến SITL** sập GW A, B, C ở `1000 ms` (đối chiếu 3 chuyến `1500 ms`) | $\tau_{\text{stale}}=1000\text{ ms}$ đạt **`0.0%` chuyển nhầm** ở đường trục xấu (`80 ms`, `15%` mất gói) và phục hồi trên SITL sau **`1155 ± 60 ms`** (nhanh hơn `28%` so với `1500 ms`), `0` gói trùng, `0/9` failsafe. |
 
 ---
 
 ## 6. Bài báo khoa học & Tài liệu kèm theo
 
-- **Mã nguồn bài báo LaTeX (2 cột IEEE):** [paper/main.tex](paper/main.tex) · [paper/references.bib](paper/references.bib) · [paper/figures/](paper/figures/)
-- **Gói tải trực tiếp lên Overleaf:** [paper/overleaf_bundle.zip](paper/overleaf_bundle.zip)
-- **Báo cáo số liệu chi tiết:** [docs/bao_cao_kiem_chung_thuc_nghiem_step_abc.md](docs/bao_cao_kiem_chung_thuc_nghiem_step_abc.md)
+- **Bản tiếng Việt (LaTeX + Overleaf zip):** [paper/main_vi.tex](paper/main_vi.tex) · [paper/overleaf_bundle_vi.zip](paper/overleaf_bundle_vi.zip) · [paper/figures_vi/](paper/figures_vi/)
+- **Bản tiếng Anh (LaTeX + Overleaf zip):** [paper/main.tex](paper/main.tex) · [paper/overleaf_bundle.zip](paper/overleaf_bundle.zip) · [paper/figures_en/](paper/figures_en/)
+- **Tài liệu tham khảo:** [paper/references.bib](paper/references.bib)
+- **Bảng truy vết số liệu & Phản hồi chỉnh sửa:** [results/traceability_audit.md](results/traceability_audit.md) · [results/response_to_review.md](results/response_to_review.md)
 - **Hướng dẫn demo Windows / Ubuntu:** [docs/Huong_dan_demo_PBL3_Windows_Ubuntu.docx](docs/Huong_dan_demo_PBL3_Windows_Ubuntu.docx)
-- **Lịch sử kiểm thử tích hợp theo giai đoạn:** [docs/TRINH_TU_KIEM_THU_THEO_ISSUE.md](docs/TRINH_TU_KIEM_THU_THEO_ISSUE.md) · [docs/ketqua/README.md](docs/ketqua/README.md)

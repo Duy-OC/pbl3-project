@@ -1,0 +1,10 @@
+{
+  "dir": "results/exp_sitl_ieee_20261226_225343",
+  "summaryPath": "results/exp_sitl_ieee_20261226_225343/summary.json",
+  "flightsCsvPath": "results/exp_sitl_ieee_20261226_225343/flights.csv",
+  "generatedAt": "2026-12-26T16:40:31.600Z",
+  "git": {
+    "commit": "2a48702",
+    "branch": "Trung1"
+  }
+}

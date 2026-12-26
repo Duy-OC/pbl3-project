@@ -42,7 +42,15 @@ struct Settings {
     std::vector<GatewayEndpoint> gateways;
     std::vector<GatewayZone> zones;
     CoverageGate::Policy coveragePolicy{};
+    struct SelectiveDuplicationConfig {
+        bool enabled = false;
+        bool fullAllGateways = false;
+        double ddDb = 3.0;
+        double hdDb = 2.0;
+    };
+
     RadioRlfConfig radioRlfConfig{};
+    SelectiveDuplicationConfig duplication{};
     RssiModel::Config rssiConfig{};
     ObstacleModel::Config dynamicNlosConfig{};
     LinkMonitor::Config probeConfig{};
@@ -157,6 +165,16 @@ struct Settings {
             if (handoverMode == "central" && (!coveragePolicy.enabled || !rssiConfig.enabled))
                 throw std::runtime_error("Central handover requires Proxy coverage and RSSI");
         }
+        const auto& dup = config.get("duplication");
+        if (!dup.empty()) {
+            duplication.enabled = setting(dup, "enabled", false);
+            duplication.fullAllGateways = setting(dup, "full_all_gateways", false);
+            duplication.ddDb = setting(dup, "dd_db", 3.0);
+            duplication.hdDb = setting(dup, "hd_db", 2.0);
+            if (!std::isfinite(duplication.ddDb) || !std::isfinite(duplication.hdDb) || duplication.hdDb < 0.0)
+                throw std::runtime_error("Invalid duplication parameters");
+        }
+
         const auto& logging = config.get("logging");
         if (!logging.empty()) {
             const auto directory = setting(logging, "metrics_directory", std::string{});

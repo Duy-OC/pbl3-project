@@ -4,6 +4,7 @@
 
 #include "../common/config_json.h"
 #include "../common/envelope.h"
+#include "../common/mavlink_dedup.h"
 #include "../common/network.h"
 #include "../common/gateway_load_csv.h"
 #include "../common/console_status.h"
@@ -67,6 +68,9 @@ namespace
         std::optional<Saw::Config> selection;
         std::optional<Topsis::Config> topsis;
         std::map<std::string, double> syntheticLoad;
+        bool selectiveDuplication = false;
+        double dupDdDb = 3.0;
+        double dupQOutDbm = -75.0;
         std::filesystem::path tracePath;
         std::filesystem::path metricsDirectory;
     };
@@ -167,6 +171,14 @@ namespace
                         opts.syntheticLoad[gwId] = ratio;
                     }
                 }
+            }
+
+            const auto &dupNode = handover.get("selective_duplication");
+            if (!dupNode.empty())
+            {
+                opts.selectiveDuplication = setting(dupNode, "enabled", false);
+                opts.dupDdDb = setting(dupNode, "dd_db", 3.0);
+                opts.dupQOutDbm = setting(dupNode, "q_out_dbm", -75.0);
             }
 
             opts.initialGateway = setting(handover, "initial_gateway", opts.initialGateway);
@@ -405,6 +417,7 @@ int main(int argc, char **argv)
                                               opts.autoHandover ? "auto" : "manual")
                   << ", skip=" << (skipOn ? "on" : "off")
                   << ", attt=" << (atttOn ? "on" : "off")
+                  << ", sel_dup=" << (opts.selectiveDuplication ? "on" : "off")
                   << ", initial_gateway=" << opts.initialGateway << '\n'
                   << std::flush;
         std::optional<GatewayLoadCsv> loadCsv;
@@ -452,6 +465,9 @@ int main(int argc, char **argv)
         std::uint64_t droppedCmdsNoRoute = 0;
         std::uint64_t rxLinkReports = 0;
         std::uint64_t handoverAcks = 0;
+        std::uint64_t dedupDroppedTelemetry = 0;
+        std::uint64_t dupUplinkCmds = 0;
+        MavlinkDeduplicator telemetryDedup(256, std::chrono::milliseconds(2000));
         auto nextStatsLog = Clock::now() + (console.interactive() ? std::chrono::seconds(0) : std::chrono::seconds(3));
 
         const auto onDisconnect = [&](unsigned int clientId)
@@ -503,6 +519,44 @@ int main(int argc, char **argv)
             if (sendEnvelopeTo(udpSocket.value, *endpoint, cmd))
             {
                 ++txGatewayCmds;
+            }
+            // Selective Uplink Duplication: mirror command to best alive backup gateway when serving RSSI is near outage
+            if (opts.selectiveDuplication)
+            {
+                const auto *servPm = gateways.proxyMetricsFor(*routeGw, targetSysid);
+                const bool nearEdge = !servPm || !servPm->report.rssiDbm ||
+                                      (*servPm->report.rssiDbm < opts.dupQOutDbm + opts.dupDdDb) ||
+                                      !(servPm->report.inRange.value_or(true));
+                if (nearEdge)
+                {
+                    std::string bestBackup;
+                    double bestBackupRssi = -1e9;
+                    for (const auto &gwId : opts.allowedGatewayIds)
+                    {
+                        if (gwId == *routeGw) continue;
+                        if (!gateways.endpointOf(gwId, now)) continue;
+                        const auto *pm = gateways.proxyMetricsFor(gwId, targetSysid);
+                        const double r = (pm && pm->report.rssiDbm) ? static_cast<double>(*pm->report.rssiDbm) : -120.0;
+                        if (r > bestBackupRssi)
+                        {
+                            bestBackupRssi = r;
+                            bestBackup = gwId;
+                        }
+                    }
+                    if (!bestBackup.empty())
+                    {
+                        if (const auto bakEp = gateways.endpointOf(bestBackup, now))
+                        {
+                            EnvelopeCodec::Envelope dupCmd = cmd;
+                            dupCmd.gatewayId = bestBackup;
+                            dupCmd.sequence = ++commandSeq;
+                            if (sendEnvelopeTo(udpSocket.value, *bakEp, dupCmd))
+                            {
+                                ++dupUplinkCmds;
+                            }
+                        }
+                    }
+                }
             }
         };
 
@@ -633,11 +687,27 @@ int main(int argc, char **argv)
                     {
                         ++rxTelemetryPkts;
                         routes.recordTelemetry(env.sysid, env.gatewayId, now);
-                        if (routes.shouldAcceptTelemetry(env.sysid, env.gatewayId) && !env.payload.empty())
+                        if (!env.payload.empty())
                         {
-                            if (clients.size()) trace.record("telemetry", env.sysid, env.gatewayId);
-                            txTelemetryBytes += env.payload.size() * clients.size();
-                            clients.broadcastTelemetry(env.payload.data(), env.payload.size(), onDisconnect);
+                            if (opts.selectiveDuplication)
+                            {
+                                if (telemetryDedup.isDuplicate(env.payload.data(), env.payload.size(), now))
+                                {
+                                    ++dedupDroppedTelemetry;
+                                }
+                                else
+                                {
+                                    if (clients.size()) trace.record("telemetry", env.sysid, env.gatewayId);
+                                    txTelemetryBytes += env.payload.size() * clients.size();
+                                    clients.broadcastTelemetry(env.payload.data(), env.payload.size(), onDisconnect);
+                                }
+                            }
+                            else if (routes.shouldAcceptTelemetry(env.sysid, env.gatewayId))
+                            {
+                                if (clients.size()) trace.record("telemetry", env.sysid, env.gatewayId);
+                                txTelemetryBytes += env.payload.size() * clients.size();
+                                clients.broadcastTelemetry(env.payload.data(), env.payload.size(), onDisconnect);
+                            }
                         }
                         break;
                     }
