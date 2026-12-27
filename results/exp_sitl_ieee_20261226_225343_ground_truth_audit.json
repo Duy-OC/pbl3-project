@@ -8,11 +8,14 @@
     "affectedByDefaultZeroBug": 0
   },
   "m07_uplink": {
-    "maxObservedRttMs": 128.61,
+    "maxObservedRtt89Ms": 128.61,
+    "maxObservedRtt102Ms": 137.05,
     "pendingTimeoutMs": 450,
     "ackedGtSentCount": 0,
-    "gwLogCmd178AckTotal": 0,
-    "gwLogCmd178AckAccepted": 0
+    "gcsMissionWindowAcks89Flights": 2841,
+    "gcsMissionWindowAcks102Flights": 3521,
+    "gwLogCmd178AckTotal": 3867,
+    "gwLogCmd178AckAccepted": 3867
   },
   "m10_ho_parity": {
     "exactMatches": 88,

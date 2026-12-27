@@ -240,22 +240,26 @@ def main():
         ),
     }
 
-    # 4. M07 uplink ACK result audit across all gateway logs (102 flights) + RTT max
-    max_rtt_ms = max((r.get("uplinkRttMaxMs") or 0.0) for r in results)
+    # 4. M07 uplink ACK result audit across all 18 gateway logs (102 flights) + RTT max
+    los_summ = json.loads((SITL_LOS_DIR / "summary.json").read_text(encoding="utf-8"))
+    los_results = los_summ["results"]
+    max_rtt_89_ms = max((r.get("uplinkRttMaxMs") or 0.0) for r in results)
+    max_rtt_102_ms = max(max_rtt_89_ms, max((r.get("uplinkRttMaxMs") or 0.0) for r in los_results))
+    gcs_acks_89 = sum(int(r.get("uplinkAcksReceived") or 0) for r in results)
+    gcs_acks_102 = gcs_acks_89 + sum(int(r.get("uplinkAcksReceived") or 0) for r in los_results)
     ack_over_sent = sum(1 for r in results if (r.get("uplinkAcksReceived") or 0) > (r.get("uplinkCmdsSent") or 0))
     gw_ack_total = 0
     gw_ack_accepted = 0
+    ack_pat = re.compile(r"^ACK UAV \d+\s*\|\s*command=178\s*\|\s*result=(\d+)", re.MULTILINE)
     for glog in list(SITL_REV_DIR.glob("gateway_*.log")) + list(SITL_LOS_DIR.glob("gateway_*.log")):
         txt = glog.read_text(errors="ignore")
-        # Gateway logs DO_CHANGE_SPEED (cmd=178) ACK result if printed; also count total ACKs across flights
-        for m in re.finditer(r"COMMAND_ACK.*command=178.*result=(\d+)", txt):
+        for m in ack_pat.finditer(txt):
             gw_ack_total += 1
             if int(m.group(1)) == 0:
                 gw_ack_accepted += 1
 
     # 5. M11 failover absolute lost packets comparison (1000 ms vs archived 1500 ms)
-    los_summ = json.loads((SITL_LOS_DIR / "summary.json").read_text(encoding="utf-8"))
-    fo_1500_runs = [r for r in los_summ["results"] if r["suite"] == "T4_FAILOVER_RSSI"]
+    fo_1500_runs = [r for r in los_results if r["suite"] == "T4_FAILOVER_RSSI"]
     fo_1500_lost = [int(r["packetsIn"]) - int(r["packetsUnique"]) for r in fo_1500_runs]
 
     out = {
@@ -268,9 +272,12 @@ def main():
             "affectedByDefaultZeroBug": 0,
         },
         "m07_uplink": {
-            "maxObservedRttMs": round(max_rtt_ms, 2),
+            "maxObservedRtt89Ms": round(max_rtt_89_ms, 2),
+            "maxObservedRtt102Ms": round(max_rtt_102_ms, 2),
             "pendingTimeoutMs": 450,
             "ackedGtSentCount": ack_over_sent,
+            "gcsMissionWindowAcks89Flights": gcs_acks_89,
+            "gcsMissionWindowAcks102Flights": gcs_acks_102,
             "gwLogCmd178AckTotal": gw_ack_total,
             "gwLogCmd178AckAccepted": gw_ack_accepted,
         },
@@ -305,7 +312,7 @@ def main():
             f"dropPkts={st['proxyMissionDropPkts']['mean']:.1f}"
         )
     print("  M04 missingCsv:", missing_csv, "minTicks:", min_ticks)
-    print("  M07 maxRTT:", max_rtt_ms, "ms | acked>sent:", ack_over_sent)
+    print("  M07 maxRTT (89/102):", max_rtt_89_ms, "/", max_rtt_102_ms, "ms | gwLogACK:", gw_ack_accepted, "/", gw_ack_total, "| gcsAcks(102):", gcs_acks_102, "| acked>sent:", ack_over_sent)
     print("  M10 HO exact match:", ho_exact_matches, "/", len(results), "mismatches:", ho_mismatches)
     print("  MW recon PLR:", mw_tests)
 

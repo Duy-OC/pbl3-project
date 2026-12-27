@@ -92,13 +92,24 @@ test('M05a/HO-02/OVH-02: preSwitchTxSet timeline consistency & exact 200% Full 3
     });
     assert.equal(rA3.overheadPct, 0);
 
-    // A3-SR selective duplication on a very short 1-tick flight where dup starts OFF (preSwitchTxSet=[serving])
-    // MUST have 0% overhead on tick 0 even if dupActive turns ON at the end of tick 0!
+    // A3-SR selective duplication ('a3_seldup') on a 1-tick flight where dup starts OFF (preSwitchTxSet=[serving])
+    // MUST have 0% overhead on tick 0 even though dupActive turns ON at the end of tick 0!
     const shortTick = [{ elapsedMs: 0, x: 38, y: 0, z: 10, vx: 5, vy: 0, vz: 0 }];
     const rTick0 = simulateUnifiedRun({
-        samples: shortTick, zones, method: 'a3_sel_dup', hNative: 2.54, tttMs: 0, ddDb: 20.0, hdDb: 2.0, seed: 1001
+        samples: shortTick, zones, method: 'a3_seldup', hNative: 2.54, tttMs: 0, ddDb: 25.0, hdDb: 2.0, seed: 1001
     });
+    assert.equal(rTick0.dupActivePct, 100, 'Expected a3_seldup to arm dupActive at end of tick 0');
     assert.equal(rTick0.overheadPct, 0, 'M05a violated: tick 0 overhead used post-switch dupActive instead of preSwitchTxSet!');
+
+    // On a 2-tick flight, tick 0 has 0% extra copies and tick 1 (now armed) has 100% -> exact 50% mean overhead!
+    const twoTicks = [
+        { elapsedMs: 0, x: 38, y: 0, z: 10, vx: 5, vy: 0, vz: 0 },
+        { elapsedMs: 100, x: 38.5, y: 0, z: 10, vx: 5, vy: 0, vz: 0 }
+    ];
+    const rTwoTicks = simulateUnifiedRun({
+        samples: twoTicks, zones, method: 'a3_seldup', hNative: 2.54, tttMs: 0, ddDb: 25.0, hdDb: 2.0, seed: 1001
+    });
+    assert.equal(rTwoTicks.overheadPct, 50, `Expected exact 50% overhead across [tick0=0%, tick1=100%], got ${rTwoTicks.overheadPct}`);
 });
 
 // 3. M05b: Post-RLF recovery pause (40 ms) MUST NOT be swallowed during the same 100 ms outage tick
