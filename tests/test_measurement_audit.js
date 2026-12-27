@@ -54,7 +54,7 @@ test('M04/PLR-05: missing/empty/header-only CSV returns valid=false (never fake 
         assert.equal(rNoV.valid, false);
         assert.equal(rNoV.reason, 'no_valid_ticks_in_window');
 
-        // Valid CSV with source ground-truth counters (M01/M03)
+        // Valid CSV with source radio-drop counters (M01/M03)
         const good = path.join(tmp, 'good.csv');
         fs.writeFileSync(good,
             'unix_ms,position_status,gateway_id,selected,in_range,synthetic_channel,additional_loss_db,rssi_dbm,dup_active,tx_dup_total,tx_orig_total,tx_fwd_total,tx_drop_total\n' +
@@ -67,6 +67,33 @@ test('M04/PLR-05: missing/empty/header-only CSV returns valid=false (never fake 
         assert.equal(rGood.txOrigDelta, 100);
         assert.equal(rGood.txDropDelta, 10);
         assert.equal(rGood.txDupDelta, 10);
+        assert.equal(rGood.counterResetDetected, false);
+        assert.equal(rGood.missingTickCount, 0);
+        assert.equal(rGood.invalidRssiRows, 0);
+
+        // Missing required schema column -> MUST fail validity with missing_required_columns
+        const badSchema = path.join(tmp, 'bad_schema.csv');
+        fs.writeFileSync(badSchema,
+            'unix_ms,position_status,gateway_id,selected,in_range\n' +
+            '1000,VALID,A,1,1\n'
+        );
+        const rSchema = analyzeProxyCsv(badSchema, 0, 9999);
+        assert.equal(rSchema.valid, false);
+        assert.ok(rSchema.reason.startsWith('missing_required_columns:rssi_dbm'));
+
+        // Counter reset, missing tick gap (>250 ms), and invalid RSSI (+15 dBm while in_range=1)
+        const anom = path.join(tmp, 'anom.csv');
+        fs.writeFileSync(anom,
+            'unix_ms,position_status,gateway_id,selected,in_range,rssi_dbm,dup_active,tx_dup_total,tx_orig_total,tx_fwd_total,tx_drop_total\n' +
+            '1000,VALID,A,1,1,-65,0,0,200,200,0\n' +
+            '1500,VALID,A,1,1,15,0,0,50,50,0\n'
+        );
+        const rAnom = analyzeProxyCsv(anom, 1000, 1500);
+        assert.equal(rAnom.valid, true);
+        assert.equal(rAnom.counterResetDetected, true, 'Decreasing tx_orig_total MUST flag counterResetDetected');
+        assert.equal(rAnom.txOrigDelta, null, 'Reset counter MUST return null delta, never fake 0');
+        assert.equal(rAnom.missingTickCount, 4, '500 ms tick jump on 10 Hz stream should count 4 missing ticks');
+        assert.equal(rAnom.invalidRssiRows, 1, 'Out-of-range +15 dBm RSSI must be flagged');
     } finally {
         fs.rmSync(tmp, { recursive: true, force: true });
     }

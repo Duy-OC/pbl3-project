@@ -128,14 +128,19 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
         valid: false, reason,
         rlfOccurred: null, rlfTicks: null, totalTicks: 0, skippedTicks: 0, avgRssiDbm: null,
         handovers: null, routeChain: null, servingNlosTicks: null, anyNlosTicksByGw: { A: 0, B: 0, C: 0 },
-        dupActiveTicks: null, txDupDelta: null, txOrigDelta: null, txFwdDelta: null, txDropDelta: null
+        dupActiveTicks: null, txDupDelta: null, txOrigDelta: null, txFwdDelta: null, txDropDelta: null,
+        counterResetDetected: false, missingTickCount: null, maxTickGapMs: null, invalidRssiRows: null
     });
     if (!csvPath || !fs.existsSync(csvPath)) return invalid('missing_proxy_csv');
     const rawText = fs.readFileSync(csvPath, 'utf8').trim();
     if (!rawText) return invalid('empty_proxy_csv');
     const lines = rawText.split(/\r?\n/);
     if (lines.length < 2) return invalid('header_only_proxy_csv');
-    const hdr = lines[0].split(',');
+    const hdr = lines[0].split(',').map(s => s.trim());
+    const requiredCols = ['unix_ms', 'position_status', 'gateway_id', 'selected', 'in_range', 'rssi_dbm'];
+    const missingCols = requiredCols.filter(c => hdr.indexOf(c) < 0);
+    if (missingCols.length > 0) return invalid(`missing_required_columns:${missingCols.join('|')}`);
+
     const iUnix = hdr.indexOf('unix_ms');
     const iPos = hdr.indexOf('position_status');
     const iGw = hdr.indexOf('gateway_id');
@@ -152,6 +157,7 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
 
     const byTick = new Map();
     let skippedRows = 0;
+    let invalidRssiRows = 0;
     for (let i = 1; i < lines.length; i++) {
         const c = lines[i].split(',');
         if (iPos >= 0 && c[iPos] !== 'VALID') { skippedRows++; continue; }
@@ -159,15 +165,20 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
         if (!Number.isFinite(ums)) { skippedRows++; continue; }
         if (startUnixMs !== null && ums < startUnixMs) continue;
         if (endUnixMs !== null && ums > endUnixMs) continue;
+        const rssiVal = Number(c[iRssi]);
+        const inRange = c[iIn] === '1';
+        if (inRange && (!Number.isFinite(rssiVal) || rssiVal < -150 || rssiVal > 0)) {
+            invalidRssiRows++;
+        }
         if (!byTick.has(ums)) byTick.set(ums, []);
         byTick.get(ums).push({
             gw: (c[iGw] || '').replace(/"/g, ''),
             sel: c[iSel] === '1',
-            inRange: c[iIn] === '1',
+            inRange,
             isNlos: (iChan >= 0 && c[iChan].replace(/"/g, '') === 'nlos') || (iLoss >= 0 && Number(c[iLoss]) > 0),
-            rssi: Number(c[iRssi]),
+            rssi: rssiVal,
             dupActive: iDupAct >= 0 && c[iDupAct] === '1',
-            txDupTotal: iTxDup >= 0 ? Number(c[iTxDup]) || 0 : 0,
+            txDupTotal: iTxDup >= 0 ? Number(c[iTxDup]) : null,
             txOrigTotal: iTxOrig >= 0 ? Number(c[iTxOrig]) : null,
             txFwdTotal: iTxFwd >= 0 ? Number(c[iTxFwd]) : null,
             txDropTotal: iTxDrop >= 0 ? Number(c[iTxDrop]) : null
@@ -177,13 +188,29 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
     const sortedTimes = Array.from(byTick.keys()).sort((a, b) => a - b);
     let ticks = 0, rlfTicks = 0, rssiSum = 0, rssiCnt = 0;
     let servingNlosTicks = 0, dupActiveTicks = 0;
+    let missingTickCount = 0, maxTickGapMs = 0, prevUms = null;
     const anyNlosTicksByGw = { A: 0, B: 0, C: 0 };
-    let firstTxDup = null, lastTxDup = 0;
-    let firstTxOrig = null, lastTxOrig = null;
-    let firstTxFwd = null, lastTxFwd = null;
-    let firstTxDrop = null, lastTxDrop = null;
+    const counters = {
+        dup: { first: null, prev: null, last: null, reset: false },
+        orig: { first: null, prev: null, last: null, reset: false },
+        fwd: { first: null, prev: null, last: null, reset: false },
+        drop: { first: null, prev: null, last: null, reset: false }
+    };
+    const updateCounter = (st, val) => {
+        if (val === null || !Number.isFinite(val)) return;
+        if (st.first === null) st.first = val;
+        if (st.prev !== null && val < st.prev) st.reset = true;
+        st.prev = val;
+        st.last = val;
+    };
     const chain = [];
     for (const ums of sortedTimes) {
+        if (prevUms !== null) {
+            const dt = ums - prevUms;
+            if (dt > maxTickGapMs) maxTickGapMs = dt;
+            if (dt > 250) missingTickCount += Math.max(1, Math.round(dt / 100) - 1);
+        }
+        prevUms = ums;
         const rows = byTick.get(ums);
         for (const r of rows) {
             if (r.isNlos && r.gw in anyNlosTicksByGw) anyNlosTicksByGw[r.gw]++;
@@ -193,25 +220,17 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
         ticks++;
         if (!chain.length || chain[chain.length - 1] !== srv.gw) chain.push(srv.gw);
         if (!srv.inRange) rlfTicks++;
-        else if (Number.isFinite(srv.rssi)) { rssiSum += srv.rssi; rssiCnt++; }
+        else if (Number.isFinite(srv.rssi) && srv.rssi >= -150 && srv.rssi <= 0) { rssiSum += srv.rssi; rssiCnt++; }
         if (srv.isNlos) servingNlosTicks++;
         if (srv.dupActive) dupActiveTicks++;
-        if (firstTxDup === null) firstTxDup = srv.txDupTotal;
-        lastTxDup = srv.txDupTotal;
-        if (Number.isFinite(srv.txOrigTotal)) {
-            if (firstTxOrig === null) firstTxOrig = srv.txOrigTotal;
-            lastTxOrig = srv.txOrigTotal;
-        }
-        if (Number.isFinite(srv.txFwdTotal)) {
-            if (firstTxFwd === null) firstTxFwd = srv.txFwdTotal;
-            lastTxFwd = srv.txFwdTotal;
-        }
-        if (Number.isFinite(srv.txDropTotal)) {
-            if (firstTxDrop === null) firstTxDrop = srv.txDropTotal;
-            lastTxDrop = srv.txDropTotal;
-        }
+        updateCounter(counters.dup, srv.txDupTotal);
+        updateCounter(counters.orig, srv.txOrigTotal);
+        updateCounter(counters.fwd, srv.txFwdTotal);
+        updateCounter(counters.drop, srv.txDropTotal);
     }
     if (ticks === 0) return invalid('no_valid_ticks_in_window');
+    const calcDelta = (st) => (st.reset || st.first === null || st.last === null) ? null : (st.last - st.first);
+    const counterResetDetected = counters.dup.reset || counters.orig.reset || counters.fwd.reset || counters.drop.reset;
     return {
         valid: true,
         reason: null,
@@ -225,10 +244,14 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
         servingNlosTicks,
         anyNlosTicksByGw,
         dupActiveTicks,
-        txDupDelta: firstTxDup !== null ? Math.max(0, lastTxDup - firstTxDup) : 0,
-        txOrigDelta: (firstTxOrig !== null && lastTxOrig !== null) ? Math.max(0, lastTxOrig - firstTxOrig) : null,
-        txFwdDelta: (firstTxFwd !== null && lastTxFwd !== null) ? Math.max(0, lastTxFwd - firstTxFwd) : null,
-        txDropDelta: (firstTxDrop !== null && lastTxDrop !== null) ? Math.max(0, lastTxDrop - firstTxDrop) : null
+        txDupDelta: iTxDup >= 0 ? calcDelta(counters.dup) : 0,
+        txOrigDelta: calcDelta(counters.orig),
+        txFwdDelta: calcDelta(counters.fwd),
+        txDropDelta: calcDelta(counters.drop),
+        counterResetDetected,
+        missingTickCount,
+        maxTickGapMs,
+        invalidRssiRows
     };
 }
 
@@ -418,15 +441,19 @@ async function runSingleFlight(outDir, gws, tc) {
 
     fs.rmSync(workDir, { recursive: true, force: true });
 
-    const sourceDenom = (proxyInfo.valid && proxyInfo.txOrigDelta > 0) ? proxyInfo.txOrigDelta : null;
-    const overheadPct = !proxyInfo.valid
+    const sourceDenom = (proxyInfo.valid && !proxyInfo.counterResetDetected && proxyInfo.txOrigDelta > 0)
+        ? proxyInfo.txOrigDelta : null;
+    const overheadDenominator = sourceDenom ? 'proxy_tx_orig_total' : 'gcs_packets_in_seq_estimate';
+    const overheadPct = (!proxyInfo.valid || proxyInfo.txDupDelta === null)
         ? null
         : (sourceDenom
             ? Number(((proxyInfo.txDupDelta / sourceDenom) * 100).toFixed(2))
             : (flyResult.packetsIn > 0 ? Number(((proxyInfo.txDupDelta / flyResult.packetsIn) * 100).toFixed(2)) : null));
-    const proxyGroundTruthPlrPct = (proxyInfo.valid && sourceDenom && proxyInfo.txDropDelta !== null)
+    const proxyRadioDropPlrPct = (proxyInfo.valid && sourceDenom && proxyInfo.txDropDelta !== null)
         ? Number(((proxyInfo.txDropDelta / sourceDenom) * 100).toFixed(2))
         : null;
+    const plrMeasurementMethod = proxyRadioDropPlrPct !== null
+        ? 'proxy_radio_drop_counter' : 'mavlink_8bit_seq_estimate';
 
     const rec = {
         runId: tc.runId,
@@ -442,6 +469,10 @@ async function runSingleFlight(outDir, gws, tc) {
         speed: tc.speed,
         valid: proxyInfo.valid,
         invalidReason: proxyInfo.reason,
+        counterResetDetected: proxyInfo.counterResetDetected,
+        missingTickCount: proxyInfo.missingTickCount,
+        maxTickGapMs: proxyInfo.maxTickGapMs,
+        invalidRssiRows: proxyInfo.invalidRssiRows,
         routeChain: proxyInfo.routeChain,
         handovers: proxyInfo.handovers,
         ...flyResult,
@@ -453,11 +484,17 @@ async function runSingleFlight(outDir, gws, tc) {
         dupActiveTicks: proxyInfo.dupActiveTicks,
         txDupDelta: proxyInfo.txDupDelta,
         txOrigDelta: proxyInfo.txOrigDelta,
+        txFwdDelta: proxyInfo.txFwdDelta,
         txDropDelta: proxyInfo.txDropDelta,
-        proxyGroundTruthPlrPct,
+        proxyRadioDropPlrPct,
+        plrMeasurementMethod,
+        overheadDenominator,
+        overheadDefinition: 'extra_downlink_copies_over_original_packets',
         overheadPct,
         avgRssiDbm: proxyInfo.avgRssiDbm,
-        failoverRecoveryMs
+        failoverRecoveryMs,
+        routeSwitchLatencyMs: failoverRecoveryMs,
+        serviceRecoveryGapMs: flyResult.failoverMaxGapMs ?? null
     };
 
     console.log(
@@ -531,20 +568,27 @@ function saveIncremental(outDir, git, opts, results, errors) {
 
     const hdr = [
         'run_id', 'suite', 'corridor', 'method', 'selective_dup', 'seed', 'kill_gw', 'tau_stale_ms',
+        'valid', 'invalid_reason', 'counter_reset', 'missing_ticks', 'invalid_rssi_rows',
         'route_chain', 'handovers', 'packets_in', 'packets_unique', 'duplicate_packets', 'plr_pct',
-        'mean_gap_ms', 'p95_gap_ms', 'max_gap_ms', 'gaps_over_200ms', 'uplink_sent', 'uplink_acked',
-        'uplink_ack_pct', 'uplink_rtt_mean_ms', 'proxy_rlf', 'proxy_rlf_ticks', 'serving_nlos_ticks',
-        'proxy_total_ticks', 'dup_active_ticks', 'overhead_pct', 'failover_recovery_ms', 'failover_max_gap_ms'
+        'proxy_radio_drop_plr_pct', 'plr_method', 'tx_orig_delta', 'tx_fwd_delta', 'tx_drop_delta', 'tx_dup_delta',
+        'overhead_denominator', 'overhead_pct', 'mean_gap_ms', 'p95_gap_ms', 'max_gap_ms', 'max_unique_gap_ms',
+        'gaps_over_200ms', 'uplink_sent', 'uplink_acked', 'uplink_accepted', 'uplink_rejected',
+        'uplink_ack_pct', 'uplink_accept_pct', 'uplink_rtt_mean_ms', 'proxy_rlf', 'proxy_rlf_ticks',
+        'serving_nlos_ticks', 'proxy_total_ticks', 'dup_active_ticks', 'route_switch_latency_ms', 'service_recovery_gap_ms'
     ];
     const lines = [hdr.join(',')];
     for (const r of results) {
         lines.push([
             r.runId, r.suite, r.corridor, r.method, r.selectiveDup ? 1 : 0, r.seed, r.killGw || '', r.tauStaleMs,
-            `"${r.routeChain}"`, r.handovers, r.packetsIn, r.packetsUnique, r.duplicatePackets, r.plrPct,
-            r.meanGapMs, r.p95GapMs, r.maxGapMs, r.gapsOver200ms, r.uplinkCmdsSent, r.uplinkAcksReceived,
-            r.uplinkAckRatePct ?? '', r.uplinkRttMeanMs ?? '', r.proxyRlfOccurred ? 1 : 0, r.proxyRlfTicks,
-            r.servingNlosTicks, r.proxyTotalTicks, r.dupActiveTicks, r.overheadPct,
-            r.failoverRecoveryMs ?? '', r.failoverMaxGapMs ?? ''
+            r.valid ? 1 : 0, r.invalidReason || '', r.counterResetDetected ? 1 : 0, r.missingTickCount ?? '', r.invalidRssiRows ?? '',
+            `"${r.routeChain}"`, r.handovers, r.packetsIn, r.packetsUnique, r.duplicatePackets, r.plrPct ?? '',
+            r.proxyRadioDropPlrPct ?? '', r.plrMeasurementMethod || '', r.txOrigDelta ?? '', r.txFwdDelta ?? '',
+            r.txDropDelta ?? '', r.txDupDelta ?? '', r.overheadDenominator || '', r.overheadPct ?? '',
+            r.meanGapMs ?? '', r.p95GapMs ?? '', r.maxGapMs ?? '', r.maxUniqueGapMs ?? '',
+            r.gapsOver200ms ?? '', r.uplinkCmdsSent ?? '', r.uplinkAcksReceived ?? '', r.uplinkAcksAccepted ?? '', r.uplinkAcksRejected ?? '',
+            r.uplinkAckRatePct ?? '', r.uplinkAcceptRatePct ?? '', r.uplinkRttMeanMs ?? '', r.proxyRlfOccurred ? 1 : 0, r.proxyRlfTicks ?? '',
+            r.servingNlosTicks ?? '', r.proxyTotalTicks ?? '', r.dupActiveTicks ?? '',
+            r.routeSwitchLatencyMs ?? '', r.serviceRecoveryGapMs ?? ''
         ].join(','));
     }
     fs.writeFileSync(path.join(outDir, 'flights.csv'), lines.join('\n') + '\n');

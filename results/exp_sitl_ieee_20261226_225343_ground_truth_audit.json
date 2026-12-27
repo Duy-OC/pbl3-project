@@ -1,4 +1,6 @@
 {
+  "measurementMethod": "proxy_radio_drop_estimate_vs_8bit_seq_estimate",
+  "scopeNote": "reconPlrPct estimates radio-gate packet loss from Proxy drop counters over (packetsUnique + proxyMissionDrop), avoiding 8-bit sequence wraparound; it is distinct from absolute end-to-end PLR which would also include any downstream Proxy->Gateway->Central->GCS UDP drops.",
   "sourceSitlRev": "results/exp_sitl_ieee_20261226_225343",
   "sourceSitlLos": "docs/ketqua/handover/exp_sitl_sys_20261223_164132",
   "m04_validity": {

@@ -22,11 +22,18 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, execSync, execFileSync } = require('node:child_process');
+const { analyzeProxyCsv } = require('./run_sitl_ieee_revision.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const LIVE_PROXY_METRICS_DIR = path.join(ROOT, 'out', 'proxy_metrics');
 const K3_WAYPOINTS = [[5, -15, 10], [55, -15, 10]];
 const FAILOVER_WAYPOINTS = [[5, 5, 10], [50, 5, 10]];
+
+// Frozen Table V tuned parameters (aligned with 89-flight NLoS/failover suite & Monte Carlo)
+const TUNED_A3_H = 2.5401;
+const TUNED_A3_TTT = 0;
+const TUNED_SAW_H = 0.2030;
+const TUNED_SAW_TTT = 0;
 
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -46,7 +53,7 @@ function makeOutDir() {
     const now = new Date();
     const pad = (v) => String(v).padStart(2, '0');
     const ts = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-    const dir = path.join(ROOT, 'docs', 'ketqua', 'handover', `exp_sitl_sys_${ts}`);
+    const dir = path.join(ROOT, 'results', `exp_sitl_sys_unified_${ts}`);
     fs.mkdirSync(dir, { recursive: true });
     return dir;
 }
@@ -107,61 +114,7 @@ function parseTraceWithTimestamps(tracePath, maxElapsedMs) {
     return { handovers: acks.length, routeChain: ['A', ...acks].join(' -> '), events };
 }
 
-function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
-    if (!csvPath || !fs.existsSync(csvPath)) {
-        return { rlfOccurred: false, rlfTicks: 0, totalTicks: 0, avgRssiDbm: null, handovers: 0, routeChain: 'A' };
-    }
-    const lines = fs.readFileSync(csvPath, 'utf8').trim().split(/\r?\n/);
-    if (lines.length < 2) return { rlfOccurred: false, rlfTicks: 0, totalTicks: 0, avgRssiDbm: null, handovers: 0, routeChain: 'A' };
-    const hdr = lines[0].split(',');
-    const iUnix = hdr.indexOf('unix_ms');
-    const iPos = hdr.indexOf('position_status');
-    const iGw = hdr.indexOf('gateway_id');
-    const iSel = hdr.indexOf('selected');
-    const iIn = hdr.indexOf('in_range');
-    const iRssi = hdr.indexOf('rssi_dbm');
-
-    const byTick = new Map();
-    for (let i = 1; i < lines.length; i++) {
-        const c = lines[i].split(',');
-        if (iPos >= 0 && c[iPos] !== 'VALID') continue;
-        const ums = Number(c[iUnix]);
-        if (!Number.isFinite(ums)) continue;
-        if (startUnixMs !== null && ums < startUnixMs) continue;
-        if (endUnixMs !== null && ums > endUnixMs) continue;
-        if (!byTick.has(ums)) byTick.set(ums, []);
-        byTick.get(ums).push({
-            gw: (c[iGw] || '').replace(/"/g, ''),
-            sel: c[iSel] === '1',
-            inRange: c[iIn] === '1',
-            rssi: Number(c[iRssi])
-        });
-    }
-
-    const sortedTimes = Array.from(byTick.keys()).sort((a, b) => a - b);
-    let ticks = 0;
-    let rlfTicks = 0;
-    let rssiSum = 0;
-    let rssiCnt = 0;
-    const chain = [];
-    for (const ums of sortedTimes) {
-        const rows = byTick.get(ums);
-        const srv = rows.find(r => r.sel);
-        if (!srv) continue;
-        ticks++;
-        if (!chain.length || chain[chain.length - 1] !== srv.gw) chain.push(srv.gw);
-        if (!srv.inRange) rlfTicks++;
-        else if (Number.isFinite(srv.rssi)) { rssiSum += srv.rssi; rssiCnt++; }
-    }
-    return {
-        rlfOccurred: rlfTicks > 0,
-        rlfTicks,
-        totalTicks: ticks,
-        avgRssiDbm: rssiCnt > 0 ? Number((rssiSum / rssiCnt).toFixed(2)) : null,
-        handovers: Math.max(0, chain.length - 1),
-        routeChain: chain.length ? chain.join(' -> ') : 'A'
-    };
-}
+// Uses shared audited analyzeProxyCsv imported from run_sitl_ieee_revision.js
 
 async function runSingleFlight(outDir, gws, tc) {
     console.log(`\n============================================================`);
@@ -350,6 +303,11 @@ async function runSingleFlight(outDir, gws, tc) {
     // Remove temporary config folder
     fs.rmSync(workDir, { recursive: true, force: true });
 
+    const sourceDenom = (proxyInfo.valid && !proxyInfo.counterResetDetected && proxyInfo.txOrigDelta > 0)
+        ? proxyInfo.txOrigDelta : null;
+    const proxyRadioDropPlrPct = (proxyInfo.valid && sourceDenom && proxyInfo.txDropDelta !== null)
+        ? Number(((proxyInfo.txDropDelta / sourceDenom) * 100).toFixed(2)) : null;
+
     const rec = {
         runId: tc.runId,
         suite: tc.suite,
@@ -359,14 +317,29 @@ async function runSingleFlight(outDir, gws, tc) {
         seed: tc.seed,
         speed: tc.speed,
         failoverTriggerX: tc.failoverTriggerX ?? null,
+        valid: proxyInfo.valid,
+        invalidReason: proxyInfo.reason,
+        counterResetDetected: proxyInfo.counterResetDetected,
+        missingTickCount: proxyInfo.missingTickCount,
+        invalidRssiRows: proxyInfo.invalidRssiRows,
         routeChain: proxyInfo.routeChain,
         handovers: proxyInfo.handovers,
         ...flyResult,
         proxyRlfOccurred: proxyInfo.rlfOccurred,
         proxyRlfTicks: proxyInfo.rlfTicks,
         proxyTotalTicks: proxyInfo.totalTicks,
+        servingNlosTicks: proxyInfo.servingNlosTicks,
+        txOrigDelta: proxyInfo.txOrigDelta,
+        txFwdDelta: proxyInfo.txFwdDelta,
+        txDropDelta: proxyInfo.txDropDelta,
+        txDupDelta: proxyInfo.txDupDelta,
+        proxyRadioDropPlrPct,
+        plrMeasurementMethod: proxyRadioDropPlrPct !== null ? 'proxy_radio_drop_counter' : 'mavlink_8bit_seq_estimate',
+        overheadDenominator: sourceDenom ? 'proxy_tx_orig_total' : 'gcs_packets_in_seq_estimate',
         avgRssiDbm: proxyInfo.avgRssiDbm,
-        failoverRecoveryMs
+        failoverRecoveryMs,
+        routeSwitchLatencyMs: failoverRecoveryMs,
+        serviceRecoveryGapMs: flyResult.failoverMaxGapMs ?? null
     };
 
     console.log(
@@ -398,14 +371,14 @@ async function main() {
     const git = getGitInfo();
 
     const cases = [];
-    // Suite 1 (Tests 2 & 3): RSSI_A3 (5 flights) vs SAW (5 flights) on K3 5 m/s (3D NLoS, paired seeds 1001..1005)
+    // Suite 1 (Tests 2 & 3): RSSI_A3 (5 flights) vs SAW (5 flights) on LoS corridor 5 m/s (frozen Table V params)
     for (const seed of [1001, 1002, 1003, 1004, 1005]) {
         cases.push({
             runId: `T23_RSSI_A3_s${seed}`,
             suite: 'T23_RSSI_A3',
             method: 'rssi',
-            hValue: 2.31,
-            tttMs: 0,
+            hValue: TUNED_A3_H,
+            tttMs: TUNED_A3_TTT,
             seed,
             speed: 5,
             waypoints: K3_WAYPOINTS
@@ -416,21 +389,21 @@ async function main() {
             runId: `T23_SAW_s${seed}`,
             suite: 'T23_SAW',
             method: 'saw',
-            hValue: 0.2065,
-            tttMs: 100,
+            hValue: TUNED_SAW_H,
+            tttMs: TUNED_SAW_TTT,
             seed,
             speed: 5,
             waypoints: K3_WAYPOINTS
         });
     }
-    // Suite 2 (Test 4): Mid-flight Gateway A crash failover (3 flights, seeds 1001..1003)
+    // Suite 2 (Test 4): Mid-flight Gateway A crash failover at tau_stale=1500 ms (frozen Table V RSSI A3 params)
     for (const seed of [1001, 1002, 1003]) {
         cases.push({
             runId: `T4_FAILOVER_RSSI_s${seed}`,
             suite: 'T4_FAILOVER_RSSI',
             method: 'rssi',
-            hValue: 2.31,
-            tttMs: 0,
+            hValue: TUNED_A3_H,
+            tttMs: TUNED_A3_TTT,
             seed,
             speed: 5,
             waypoints: FAILOVER_WAYPOINTS,
@@ -505,25 +478,34 @@ async function main() {
     };
 
     const csvHdr = [
-        'run_id', 'suite', 'method', 'seed', 'route_chain', 'handovers',
-        'packets_in', 'packets_unique', 'duplicate_packets', 'duplicate_pct', 'plr_pct',
-        'mean_gap_ms', 'p95_gap_ms', 'max_gap_ms', 'gaps_over_200ms', 'gaps_over_500ms',
-        'uplink_sent', 'uplink_acked', 'uplink_ack_pct', 'uplink_rtt_mean_ms', 'uplink_rtt_p95_ms', 'uplink_rtt_max_ms',
-        'proxy_rlf', 'avg_rssi_dbm', 'failover_recovery_ms', 'failover_max_gap_ms'
+        'run_id', 'suite', 'method', 'h_value', 'ttt_ms', 'seed', 'valid', 'invalid_reason', 'counter_reset', 'missing_ticks',
+        'route_chain', 'handovers', 'packets_in', 'packets_unique', 'duplicate_packets', 'duplicate_pct', 'plr_pct',
+        'proxy_radio_drop_plr_pct', 'plr_method', 'tx_orig_delta', 'tx_fwd_delta', 'tx_drop_delta', 'tx_dup_delta',
+        'mean_gap_ms', 'p95_gap_ms', 'max_gap_ms', 'max_unique_gap_ms', 'gaps_over_200ms', 'gaps_over_500ms',
+        'uplink_sent', 'uplink_acked', 'uplink_accepted', 'uplink_rejected', 'uplink_ack_pct', 'uplink_accept_pct',
+        'uplink_rtt_mean_ms', 'uplink_rtt_p95_ms', 'uplink_rtt_max_ms',
+        'proxy_rlf', 'serving_nlos_ticks', 'avg_rssi_dbm', 'route_switch_latency_ms', 'service_recovery_gap_ms'
     ];
     const csvLines = [csvHdr.join(',')];
     for (const r of results) {
         csvLines.push([
-            r.runId, r.suite, r.method, r.seed, `"${r.routeChain}"`, r.handovers,
-            r.packetsIn, r.packetsUnique, r.duplicatePackets, r.duplicatePct, r.plrPct,
-            r.meanGapMs, r.p95GapMs, r.maxGapMs, r.gapsOver200ms, r.gapsOver500ms,
-            r.uplinkCmdsSent, r.uplinkAcksReceived, r.uplinkAckRatePct ?? '', r.uplinkRttMeanMs ?? '', r.uplinkRttP95Ms ?? '', r.uplinkRttMaxMs ?? '',
-            r.proxyRlfOccurred ? 1 : 0, r.avgRssiDbm ?? '', r.failoverRecoveryMs ?? '', r.failoverMaxGapMs ?? ''
+            r.runId, r.suite, r.method, r.hValue, r.tttMs, r.seed, r.valid ? 1 : 0, r.invalidReason || '', r.counterResetDetected ? 1 : 0, r.missingTickCount ?? '',
+            `"${r.routeChain}"`, r.handovers, r.packetsIn, r.packetsUnique, r.duplicatePackets, r.duplicatePct, r.plrPct,
+            r.proxyRadioDropPlrPct ?? '', r.plrMeasurementMethod || '', r.txOrigDelta ?? '', r.txFwdDelta ?? '', r.txDropDelta ?? '', r.txDupDelta ?? '',
+            r.meanGapMs, r.p95GapMs, r.maxGapMs, r.maxUniqueGapMs ?? '', r.gapsOver200ms, r.gapsOver500ms,
+            r.uplinkCmdsSent, r.uplinkAcksReceived, r.uplinkAcksAccepted ?? '', r.uplinkAcksRejected ?? '', r.uplinkAckRatePct ?? '', r.uplinkAcceptRatePct ?? '',
+            r.uplinkRttMeanMs ?? '', r.uplinkRttP95Ms ?? '', r.uplinkRttMaxMs ?? '',
+            r.proxyRlfOccurred ? 1 : 0, r.servingNlosTicks ?? '', r.avgRssiDbm ?? '', r.routeSwitchLatencyMs ?? '', r.serviceRecoveryGapMs ?? ''
         ].join(','));
     }
 
     fs.writeFileSync(path.join(outDir, 'flights.csv'), csvLines.join('\n') + '\n');
     fs.writeFileSync(path.join(outDir, 'summary.json'), JSON.stringify(summary, null, 2));
+    fs.writeFileSync(path.join(ROOT, 'results', 'latest_sitl_los.json'), JSON.stringify({
+        updatedAt: new Date().toISOString(),
+        dir: path.relative(ROOT, outDir),
+        summaryPath: path.relative(ROOT, path.join(outDir, 'summary.json'))
+    }, null, 2) + '\n');
     fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify({
         test: summary.test,
         createdAt: new Date().toISOString(),

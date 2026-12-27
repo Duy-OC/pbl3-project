@@ -2,7 +2,7 @@
 
 - **Lệnh sinh toàn bộ hình & bảng đối chiếu:** `python3 scripts/generate_ieee_paper_artifacts.py`
 - **Nguồn Monte Carlo & Quy hoạch:** `results/exp_mc_ieee_20261227_111335/summary.json` (lệnh: `node scripts/run_ieee_revision_experiments.js`, git `fddeb69`)
-- **Nguồn PX4 SITL LoS tham chiếu + Failover 1500 ms:** `docs/ketqua/handover/exp_sitl_sys_20261223_164132/summary.json`
+- **Nguồn PX4 SITL LoS tham chiếu + Failover 1500 ms:** `results/exp_sitl_sys_unified_20261227_115328/summary.json`
 - **Nguồn PX4 SITL 3D NLoS thật (20 chuyến/chế độ) + Failover A/B/C 1000 ms:** `results/exp_sitl_ieee_20261226_225343/summary.json`
 
 ## 1. Mở rộng vùng phủ 1 GW tối ưu vs K GW & Quét khoảng cách D

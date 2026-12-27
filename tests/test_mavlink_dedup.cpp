@@ -67,6 +67,16 @@ int main()
         assert(!dedup.isDuplicate(p0.data(), p0.size(), t0 + std::chrono::milliseconds(10)));
     }
 
-    std::cout << "[PASS] C++ MavlinkDeduplicator audit tests (DUP-01, DUP-03, DUP-04, capacity)\n";
+    // Six-tuple FNV-1a-64 test: same (sysid, compid, seq, msgid, len) with different payload MUST NOT be dropped
+    {
+        MavlinkDeduplicator dedup(256, std::chrono::milliseconds(2000));
+        const auto pA = makeMav2(7, 32, 0x11);
+        const auto pB = makeMav2(7, 32, 0x22);
+        assert(!dedup.isDuplicate(pA.data(), pA.size(), t0));
+        assert(!dedup.isDuplicate(pB.data(), pB.size(), t0 + std::chrono::milliseconds(5)));
+        assert(dedup.isDuplicate(pA.data(), pA.size(), t0 + std::chrono::milliseconds(10)));
+    }
+
+    std::cout << "[PASS] C++ MavlinkDeduplicator audit tests (DUP-01, DUP-03, DUP-04, capacity, 6-tuple hash)\n";
     return 0;
 }

@@ -118,7 +118,11 @@ def load_data():
     mc_path = ROOT / mc_ptr["summaryPath"]
     mc = load_json(mc_path)
 
-    sitl_los_path = ROOT / "docs" / "ketqua" / "handover" / "exp_sitl_sys_20261223_164132" / "summary.json"
+    sitl_los_ptr_path = ROOT / "results" / "latest_sitl_los.json"
+    if sitl_los_ptr_path.exists():
+        sitl_los_path = ROOT / load_json(sitl_los_ptr_path)["summaryPath"]
+    else:
+        sitl_los_path = ROOT / "docs" / "ketqua" / "handover" / "exp_sitl_sys_20261223_164132" / "summary.json"
     sitl_los = load_json(sitl_los_path) if sitl_los_path.exists() else None
 
     sitl_rev = None
@@ -592,7 +596,7 @@ def make_fig5(data, lang: str):
         ax1.bar(sx - bar_off, ack_m, width=w, yerr=[ack_lo, ack_hi], capsize=2.5, color=C_GREEN, edgecolor=C_DARK, lw=0.6,
                 error_kw={"lw": 0.9}, label="ACK chiều lên (%)" if vi else "Uplink ACK (%)")
         ax1.bar(sx + bar_off, plr_m, width=w, yerr=[plr_lo, plr_hi], capsize=2.5, color=C_ORANGE, edgecolor=C_DARK, lw=0.6,
-                error_kw={"lw": 0.9}, label="PLR Proxy gốc (%)" if vi else "Proxy-GT PLR (%)")
+                error_kw={"lw": 0.9}, label="PLR rơi Proxy (%)" if vi else "Proxy-Drop PLR (%)")
 
         for xi, am, ah, pm, ph, (k, _, _) in zip(sx, ack_m, ack_hi, plr_m, plr_hi, present):
             st = suites[k]

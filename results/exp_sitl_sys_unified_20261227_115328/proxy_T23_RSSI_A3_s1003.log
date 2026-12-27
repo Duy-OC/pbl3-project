@@ -1,0 +1,1149 @@
+PX4 -> 0.0.0.0:14600 <-> gateway A 127.0.0.1:14560
+Waiting for PX4; Ctrl+C to stop.
+[Proxy] Dynamic 3D NLoS: ON (12 buildings, loss=15 dB)
+Proxy metrics CSV: /home/trung-dinh/pbl3-project/results/exp_sitl_sys_unified_20261227_115328/_cfg_T23_RSSI_A3_s1003\../../../out/proxy_metrics\proxy_metrics_1798347394775_340.csv
+PX4 endpoint: 127.0.0.1:14601
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : NO_POSITION | - | age=-
+  Vi tri NED   : -
+  Vi tri World : -
+  Dang phuc vu : Gateway A (BLOCKED_NO_POSITION) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] NO_POS       | dist=     - m | RSSI=     - dBm         | RTT_mean=- | loss=-  <-- ACTIVE
+      [B] NO_POS       | dist=     - m | RSSI=     - dBm         | RTT_mean=- | loss=-
+      [C] NO_POS       | dist=     - m | RSSI=     - dBm         | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=0 drop=1 | PX4 fwd=0 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway A (dist=0.19 m, RSSI=-54.0 dBm)
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=59.81 m, RSSI=-74.0 dBm)
+
+[COVERAGE] Mat vung phu: Gateway C
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=0 ms
+  Vi tri NED   : N=  -0.026 m | E=   0.188 m | D=   0.413 m
+  Vi tri World : X=   0.186 m | Y=  -0.026 m | Z=  -0.457 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.19 m | RSSI= -54.0 dBm [LoS]  | RTT_mean=- | loss=-  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.81 m | RSSI= -74.0 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.88 m | RSSI= -90.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=0 drop=37 | PX4 fwd=0 drop=0
+================================================================
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=1000 ms
+  Vi tri NED   : N=  -0.026 m | E=   0.188 m | D=   0.413 m
+  Vi tri World : X=   0.186 m | Y=  -0.026 m | Z=  -0.457 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.19 m | RSSI= -52.5 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.81 m | RSSI= -73.8 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.88 m | RSSI= -91.1 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=54 drop=37 | PX4 fwd=1 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=999 ms
+  Vi tri NED   : N=   0.039 m | E=   0.215 m | D=   0.383 m
+  Vi tri World : X=   0.213 m | Y=   0.039 m | Z=  -0.427 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.22 m | RSSI= -51.2 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.79 m | RSSI= -76.2 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.93 m | RSSI= -92.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=112 drop=37 | PX4 fwd=3 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=999 ms
+  Vi tri NED   : N=   0.022 m | E=   0.196 m | D=   0.370 m
+  Vi tri World : X=   0.195 m | Y=   0.022 m | Z=  -0.414 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.20 m | RSSI= -51.8 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.81 m | RSSI= -77.1 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.92 m | RSSI= -91.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=189 drop=37 | PX4 fwd=14 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=0 ms
+  Vi tri NED   : N=   0.060 m | E=   0.117 m | D=   0.404 m
+  Vi tri World : X=   0.116 m | Y=   0.060 m | Z=  -0.448 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.13 m | RSSI= -54.0 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.88 m | RSSI= -76.2 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.99 m | RSSI= -89.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=255 drop=37 | PX4 fwd=17 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=1000 ms
+  Vi tri NED   : N=   0.060 m | E=   0.117 m | D=   0.404 m
+  Vi tri World : X=   0.116 m | Y=   0.060 m | Z=  -0.448 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.13 m | RSSI= -52.0 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.88 m | RSSI= -75.3 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.99 m | RSSI= -90.6 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=317 drop=37 | PX4 fwd=21 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=999 ms
+  Vi tri NED   : N=   0.045 m | E=   0.109 m | D=   0.459 m
+  Vi tri World : X=   0.108 m | Y=   0.045 m | Z=  -0.503 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -51.7 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -77.5 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.99 m | RSSI= -89.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=385 drop=37 | PX4 fwd=25 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=999 ms
+  Vi tri NED   : N=   0.031 m | E=   0.113 m | D=   0.464 m
+  Vi tri World : X=   0.111 m | Y=   0.031 m | Z=  -0.508 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -53.3 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -78.1 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.97 m | RSSI= -90.2 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=442 drop=37 | PX4 fwd=29 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=999 ms
+  Vi tri NED   : N=  -0.039 m | E=   0.111 m | D=   0.455 m
+  Vi tri World : X=   0.109 m | Y=  -0.039 m | Z=  -0.499 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -53.7 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -76.6 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.91 m | RSSI= -91.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=510 drop=37 | PX4 fwd=33 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=999 ms
+  Vi tri NED   : N=  -0.027 m | E=   0.184 m | D=   0.454 m
+  Vi tri World : X=   0.182 m | Y=  -0.027 m | Z=  -0.498 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.18 m | RSSI= -56.4 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.82 m | RSSI= -78.7 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.89 m | RSSI= -92.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=571 drop=37 | PX4 fwd=37 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N=   0.231 m | E=   0.311 m | D=  -0.213 m
+  Vi tri World : X=   0.309 m | Y=   0.231 m | Z=   0.169 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.39 m | RSSI= -56.4 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.69 m | RSSI= -78.7 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.05 m | RSSI= -92.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=573 drop=37 | PX4 fwd=37 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N=   0.154 m | E=   0.247 m | D=  -1.454 m
+  Vi tri World : X=   0.245 m | Y=   0.154 m | Z=   1.410 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.29 m | RSSI= -51.2 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.76 m | RSSI= -77.1 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.01 m | RSSI= -91.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=638 drop=37 | PX4 fwd=41 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N=   0.089 m | E=   0.114 m | D=  -2.863 m
+  Vi tri World : X=   0.113 m | Y=   0.089 m | Z=   2.819 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.14 m | RSSI= -48.9 dBm [LoS]  | RTT_mean=0.29 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -76.3 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.02 m | RSSI= -92.2 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=702 drop=37 | PX4 fwd=45 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=59.89 m, RSSI=-72.9 dBm)
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=11 ms
+  Vi tri NED   : N=   0.057 m | E=   0.061 m | D=  -4.403 m
+  Vi tri World : X=   0.060 m | Y=   0.057 m | Z=   4.359 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.08 m | RSSI= -41.6 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.94 m | RSSI= -75.8 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 60.02 m | RSSI= -90.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=763 drop=37 | PX4 fwd=49 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=59.94 m, RSSI=-72.5 dBm)
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=50 ms
+  Vi tri NED   : N=   0.027 m | E=   0.045 m | D=  -5.963 m
+  Vi tri World : X=   0.044 m | Y=   0.027 m | Z=   5.919 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.05 m | RSSI= -41.7 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.96 m | RSSI= -71.2 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 60.00 m | RSSI= -90.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=826 drop=37 | PX4 fwd=53 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=62 ms
+  Vi tri NED   : N=   0.082 m | E=   0.103 m | D=  -7.548 m
+  Vi tri World : X=   0.101 m | Y=   0.082 m | Z=   7.504 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.13 m | RSSI= -49.7 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.90 m | RSSI= -75.0 dBm [LoS]  | RTT_mean=0.42 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 60.02 m | RSSI= -93.1 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=887 drop=37 | PX4 fwd=57 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=63 ms
+  Vi tri NED   : N=   0.099 m | E=   0.091 m | D=  -8.667 m
+  Vi tri World : X=   0.089 m | Y=   0.099 m | Z=   8.623 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.13 m | RSSI= -56.5 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.91 m | RSSI= -74.4 dBm [LoS]  | RTT_mean=0.38 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 60.04 m | RSSI= -94.2 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=949 drop=37 | PX4 fwd=60 drop=0
+================================================================
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=75 ms
+  Vi tri NED   : N=  -0.051 m | E=   0.114 m | D=  -9.353 m
+  Vi tri World : X=   0.112 m | Y=  -0.051 m | Z=   9.309 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -57.1 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -74.6 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.90 m | RSSI= -93.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1013 drop=37 | PX4 fwd=64 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N=  -2.213 m | E=   0.997 m | D=  -9.520 m
+  Vi tri World : X=   0.996 m | Y=  -2.213 m | Z=   9.476 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  2.43 m | RSSI= -58.8 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.05 m | RSSI= -76.0 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 57.59 m | RSSI= -93.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1070 drop=37 | PX4 fwd=68 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=50 ms
+  Vi tri NED   : N=  -6.812 m | E=   2.590 m | D=  -9.588 m
+  Vi tri World : X=   2.588 m | Y=  -6.812 m | Z=   9.544 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  7.29 m | RSSI= -58.7 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 57.81 m | RSSI= -77.9 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 52.82 m | RSSI= -89.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1141 drop=37 | PX4 fwd=72 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=51 ms
+  Vi tri NED   : N= -10.522 m | E=   3.716 m | D=  -9.680 m
+  Vi tri World : X=   3.714 m | Y= -10.522 m | Z=   9.636 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 11.16 m | RSSI= -60.4 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 57.26 m | RSSI= -76.7 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 49.07 m | RSSI= -89.4 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1205 drop=37 | PX4 fwd=76 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=63 ms
+  Vi tri NED   : N= -12.643 m | E=   4.204 m | D=  -9.727 m
+  Vi tri World : X=   4.202 m | Y= -12.643 m | Z=   9.683 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 13.32 m | RSSI= -63.3 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 57.21 m | RSSI= -78.1 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 47.03 m | RSSI= -84.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1267 drop=37 | PX4 fwd=80 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=99 ms
+  Vi tri NED   : N= -14.325 m | E=   4.769 m | D=  -9.743 m
+  Vi tri World : X=   4.767 m | Y= -14.325 m | Z=   9.699 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 15.10 m | RSSI= -65.0 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 57.06 m | RSSI= -78.6 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 45.31 m | RSSI= -87.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1333 drop=37 | PX4 fwd=84 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=131 ms
+  Vi tri NED   : N= -14.955 m | E=   6.284 m | D=  -9.746 m
+  Vi tri World : X=   6.282 m | Y= -14.955 m | Z=   9.702 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 16.22 m | RSSI= -66.0 dBm [LoS]  | RTT_mean=0.29 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 55.76 m | RSSI= -76.3 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 43.95 m | RSSI= -87.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1395 drop=37 | PX4 fwd=88 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=181 ms
+  Vi tri NED   : N= -14.865 m | E=   9.903 m | D=  -9.764 m
+  Vi tri World : X=   9.901 m | Y= -14.865 m | Z=   9.720 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 17.86 m | RSSI= -66.1 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 52.26 m | RSSI= -78.5 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 42.19 m | RSSI= -89.4 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1459 drop=37 | PX4 fwd=92 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=182 ms
+  Vi tri NED   : N= -14.904 m | E=  14.797 m | D=  -9.784 m
+  Vi tri World : X=  14.795 m | Y= -14.904 m | Z=   9.740 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 21.00 m | RSSI= -67.1 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 47.60 m | RSSI= -78.7 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 40.06 m | RSSI= -75.8 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=1519 drop=37 | PX4 fwd=96 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway C (dist=40.06 m, RSSI=-72.7 dBm)
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=181 ms
+  Vi tri NED   : N= -14.897 m | E=  19.542 m | D=  -9.804 m
+  Vi tri World : X=  19.540 m | Y= -14.897 m | Z=   9.760 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 24.57 m | RSSI= -69.5 dBm [LoS]  | RTT_mean=0.29 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 43.12 m | RSSI= -73.9 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] IN_RANGE     | dist= 38.51 m | RSSI= -71.9 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%
+  Goi tin      : GW fwd=1584 drop=37 | PX4 fwd=100 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=43.12 m, RSSI=-71.5 dBm)
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=182 ms
+  Vi tri NED   : N= -14.881 m | E=  24.362 m | D=  -9.814 m
+  Vi tri World : X=  24.360 m | Y= -14.881 m | Z=   9.770 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 28.55 m | RSSI= -70.3 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 38.62 m | RSSI= -73.6 dBm [LoS]  | RTT_mean=0.40 ms | loss=0.0%
+      [C] IN_RANGE     | dist= 37.51 m | RSSI= -70.9 dBm [LoS]  | RTT_mean=0.39 ms | loss=0.0%
+  Goi tin      : GW fwd=1644 drop=37 | PX4 fwd=104 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N= -14.886 m | E=  29.337 m | D=  -9.750 m
+  Vi tri World : X=  29.335 m | Y= -14.886 m | Z=   9.706 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 32.90 m | RSSI= -71.6 dBm [LoS]  | RTT_mean=0.37 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 34.09 m | RSSI= -71.5 dBm [LoS]  | RTT_mean=0.38 ms | loss=0.0%
+      [C] IN_RANGE     | dist= 37.08 m | RSSI= -66.3 dBm [LoS]  | RTT_mean=0.40 ms | loss=0.0%
+  Goi tin      : GW fwd=1711 drop=37 | PX4 fwd=108 drop=0
+================================================================
+[HANDOVER] Central: A -> C
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N= -14.950 m | E=  34.298 m | D=  -9.782 m
+  Vi tri World : X=  34.297 m | Y= -14.950 m | Z=   9.738 m
+  Dang phuc vu : Gateway C (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 37.41 m | RSSI= -70.6 dBm [LoS]  | RTT_mean=0.37 ms | loss=0.0%
+      [B] IN_RANGE     | dist= 29.74 m | RSSI= -66.6 dBm [LoS]  | RTT_mean=0.38 ms | loss=0.0%
+    * [C] IN_RANGE     | dist= 37.26 m | RSSI= -67.3 dBm [LoS]  | RTT_mean=0.40 ms | loss=0.0%  <-- ACTIVE
+  Goi tin      : GW fwd=1772 drop=37 | PX4 fwd=112 drop=0
+================================================================
+[HANDOVER] Central: C -> B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N= -14.956 m | E=  39.265 m | D=  -9.776 m
+  Vi tri World : X=  39.264 m | Y= -14.956 m | Z=   9.732 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 42.02 m | RSSI= -73.6 dBm [LoS]  | RTT_mean=0.38 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 25.57 m | RSSI= -62.2 dBm [LoS]  | RTT_mean=0.40 ms | loss=0.0%  <-- ACTIVE
+      [C] IN_RANGE     | dist= 38.15 m | RSSI= -72.3 dBm [LoS]  | RTT_mean=0.42 ms | loss=0.0%
+  Goi tin      : GW fwd=1837 drop=37 | PX4 fwd=117 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N= -14.976 m | E=  44.312 m | D=  -9.778 m
+  Vi tri World : X=  44.310 m | Y= -14.976 m | Z=   9.734 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 46.77 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=0.38 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 21.69 m | RSSI= -61.3 dBm [LoS]  | RTT_mean=0.40 ms | loss=0.0%  <-- ACTIVE
+      [C] IN_RANGE     | dist= 39.66 m | RSSI= -72.8 dBm [LoS]  | RTT_mean=0.42 ms | loss=0.0%
+  Goi tin      : GW fwd=1896 drop=37 | PX4 fwd=120 drop=0
+================================================================
+
+[COVERAGE] Mat vung phu: Gateway A
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=198 ms
+  Vi tri NED   : N= -14.930 m | E=  48.641 m | D=  -9.764 m
+  Vi tri World : X=  48.639 m | Y= -14.930 m | Z=   9.720 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 50.88 m | RSSI= -74.5 dBm [LoS]  | RTT_mean=0.37 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 18.76 m | RSSI= -65.0 dBm [LoS]  | RTT_mean=0.38 ms | loss=0.0%  <-- ACTIVE
+      [C] IN_RANGE     | dist= 41.46 m | RSSI= -80.9 dBm [NLoS] | RTT_mean=0.39 ms | loss=0.0%
+  Goi tin      : GW fwd=1963 drop=37 | PX4 fwd=125 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway A (dist=50.88 m, RSSI=-72.4 dBm)
+
+[COVERAGE] Mat vung phu: Gateway C
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=250 ms
+  Vi tri NED   : N= -14.935 m | E=  51.432 m | D=  -9.796 m
+  Vi tri World : X=  51.431 m | Y= -14.935 m | Z=   9.752 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 53.56 m | RSSI= -69.6 dBm [LoS]  | RTT_mean=0.29 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 17.22 m | RSSI= -63.7 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 42.78 m | RSSI= -88.4 dBm [NLoS] | RTT_mean=0.36 ms | loss=0.0%
+  Goi tin      : GW fwd=2022 drop=37 | PX4 fwd=128 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=250 ms
+  Vi tri NED   : N= -14.950 m | E=  53.164 m | D=  -9.809 m
+  Vi tri World : X=  53.162 m | Y= -14.950 m | Z=   9.765 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 55.22 m | RSSI= -73.4 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 16.44 m | RSSI= -66.1 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.66 m | RSSI= -90.7 dBm [NLoS] | RTT_mean=0.31 ms | loss=0.0%
+  Goi tin      : GW fwd=2097 drop=37 | PX4 fwd=133 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -15.037 m | E=  54.061 m | D= -10.412 m
+  Vi tri World : X=  54.059 m | Y= -15.037 m | Z=  10.368 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 56.11 m | RSSI= -75.1 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 16.17 m | RSSI= -64.9 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 44.07 m | RSSI= -89.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2140 drop=37 | PX4 fwd=134 drop=0
+================================================================
+
+[COVERAGE] Mat vung phu: Gateway A
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=1000 ms
+  Vi tri NED   : N= -15.037 m | E=  54.061 m | D= -10.412 m
+  Vi tri World : X=  54.059 m | Y= -15.037 m | Z=  10.368 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 56.11 m | RSSI= -75.6 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 16.17 m | RSSI= -66.3 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 44.07 m | RSSI= -89.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2202 drop=37 | PX4 fwd=136 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.954 m | E=  54.038 m | D= -15.732 m
+  Vi tri World : X=  54.036 m | Y= -14.954 m | Z=  15.688 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 56.07 m | RSSI= -76.2 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%
+    * [B] IN_RANGE     | dist= 16.10 m | RSSI= -66.1 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 44.13 m | RSSI= -90.5 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2262 drop=37 | PX4 fwd=138 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.895 m | E=  53.950 m | D= -18.452 m
+  Vi tri World : X=  53.948 m | Y= -14.895 m | Z=  18.408 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.97 m | RSSI= -75.8 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.08 m | RSSI= -67.2 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 44.13 m | RSSI= -91.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2327 drop=37 | PX4 fwd=140 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.863 m | E=  53.743 m | D= -21.103 m
+  Vi tri World : X=  53.741 m | Y= -14.863 m | Z=  21.059 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.76 m | RSSI= -77.4 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.13 m | RSSI= -69.8 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 44.04 m | RSSI= -90.4 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2383 drop=37 | PX4 fwd=141 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.904 m | E=  53.611 m | D= -23.820 m
+  Vi tri World : X=  53.609 m | Y= -14.904 m | Z=  23.776 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.64 m | RSSI= -73.7 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.22 m | RSSI= -69.1 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.94 m | RSSI= -90.7 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2445 drop=37 | PX4 fwd=143 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.960 m | E=  53.557 m | D= -25.898 m
+  Vi tri World : X=  53.556 m | Y= -14.960 m | Z=  25.854 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.61 m | RSSI= -75.8 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.29 m | RSSI= -69.3 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.86 m | RSSI= -77.7 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2507 drop=37 | PX4 fwd=145 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=1000 ms
+  Vi tri NED   : N= -14.960 m | E=  53.557 m | D= -25.898 m
+  Vi tri World : X=  53.556 m | Y= -14.960 m | Z=  25.854 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.61 m | RSSI= -77.3 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.29 m | RSSI= -70.9 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.86 m | RSSI= -77.0 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2558 drop=37 | PX4 fwd=147 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.935 m | E=  53.296 m | D= -28.244 m
+  Vi tri World : X=  53.294 m | Y= -14.935 m | Z=  28.200 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.35 m | RSSI= -76.7 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.37 m | RSSI= -68.3 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.74 m | RSSI= -76.5 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2626 drop=37 | PX4 fwd=149 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | CAT_CANH_DANG_LEN | age=0 ms
+  Vi tri NED   : N= -14.959 m | E=  53.320 m | D= -28.834 m
+  Vi tri World : X=  53.318 m | Y= -14.959 m | Z=  28.790 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 55.38 m | RSSI= -75.2 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.38 m | RSSI= -69.1 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.74 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2684 drop=37 | PX4 fwd=151 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N= -14.659 m | E=  52.501 m | D= -29.237 m
+  Vi tri World : X=  52.499 m | Y= -14.659 m | Z=  29.193 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 54.51 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.47 m | RSSI= -71.0 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.56 m | RSSI= -74.3 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2739 drop=37 | PX4 fwd=153 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=1000 ms
+  Vi tri NED   : N= -14.659 m | E=  52.501 m | D= -29.237 m
+  Vi tri World : X=  52.499 m | Y= -14.659 m | Z=  29.193 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 54.51 m | RSSI= -74.0 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 16.47 m | RSSI= -69.6 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 43.56 m | RSSI= -77.6 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2798 drop=37 | PX4 fwd=155 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N= -12.460 m | E=  44.147 m | D= -29.376 m
+  Vi tri World : X=  44.145 m | Y= -12.460 m | Z=  29.332 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 45.87 m | RSSI= -74.6 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 20.16 m | RSSI= -69.9 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [C] OUT_OF_RANGE | dist= 41.96 m | RSSI= -73.9 dBm [LoS]  | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=2860 drop=37 | PX4 fwd=157 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway C (dist=41.96 m, RSSI=-71.8 dBm)
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N= -11.069 m | E=  39.594 m | D= -29.431 m
+  Vi tri World : X=  39.592 m | Y= -11.069 m | Z=  29.387 m
+  Dang phuc vu : Gateway B (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 41.11 m | RSSI= -73.0 dBm [LoS]  | RTT_mean=- | loss=-
+    * [B] IN_RANGE     | dist= 23.22 m | RSSI= -72.1 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [C] IN_RANGE     | dist= 42.00 m | RSSI= -72.7 dBm [LoS]  | RTT_mean=0.34 ms | loss=0.0%
+  Goi tin      : GW fwd=2920 drop=37 | PX4 fwd=159 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway A (dist=41.11 m, RSSI=-71.5 dBm)
+[HANDOVER] Central: B -> A
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N=  -9.726 m | E=  34.907 m | D= -29.446 m
+  Vi tri World : X=  34.906 m | Y=  -9.726 m | Z=  29.402 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 36.24 m | RSSI= -71.7 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 26.91 m | RSSI= -74.5 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+      [C] IN_RANGE     | dist= 42.52 m | RSSI= -72.0 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%
+  Goi tin      : GW fwd=2980 drop=37 | PX4 fwd=161 drop=0
+================================================================
+[HANDOVER] Central: A -> C
+
+[COVERAGE] Mat vung phu: Gateway A
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N=  -8.406 m | E=  30.140 m | D= -29.532 m
+  Vi tri World : X=  30.138 m | Y=  -8.406 m | Z=  29.488 m
+  Dang phuc vu : Gateway C (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 31.29 m | RSSI= -75.9 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%
+      [B] OUT_OF_RANGE | dist= 31.02 m | RSSI= -77.1 dBm [LoS]  | RTT_mean=0.36 ms | loss=0.0%
+    * [C] IN_RANGE     | dist= 43.56 m | RSSI= -68.7 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+  Goi tin      : GW fwd=3039 drop=37 | PX4 fwd=162 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=31.02 m, RSSI=-72.7 dBm)
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N=  -7.082 m | E=  25.355 m | D= -29.545 m
+  Vi tri World : X=  25.354 m | Y=  -7.082 m | Z=  29.501 m
+  Dang phuc vu : Gateway C (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] OUT_OF_RANGE | dist= 26.32 m | RSSI= -77.9 dBm [LoS]  | RTT_mean=0.29 ms | loss=0.0%
+      [B] IN_RANGE     | dist= 35.36 m | RSSI= -73.4 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%
+    * [C] IN_RANGE     | dist= 45.12 m | RSSI= -65.8 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%  <-- ACTIVE
+  Goi tin      : GW fwd=3097 drop=37 | PX4 fwd=164 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway A (dist=26.32 m, RSSI=-72.8 dBm)
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=0 ms
+  Vi tri NED   : N=  -5.705 m | E=  20.546 m | D= -29.624 m
+  Vi tri World : X=  20.544 m | Y=  -5.705 m | Z=  29.580 m
+  Dang phuc vu : Gateway C (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist= 21.32 m | RSSI= -72.5 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+      [B] OUT_OF_RANGE | dist= 39.87 m | RSSI= -75.8 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%
+    * [C] IN_RANGE     | dist= 47.21 m | RSSI= -71.7 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%  <-- ACTIVE
+  Goi tin      : GW fwd=3159 drop=37 | PX4 fwd=166 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=39.87 m, RSSI=-72.7 dBm)
+[HANDOVER] Central: C -> A
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=51 ms
+  Vi tri NED   : N=  -4.249 m | E=  15.763 m | D= -29.643 m
+  Vi tri World : X=  15.761 m | Y=  -4.249 m | Z=  29.599 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 16.32 m | RSSI= -70.6 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 44.44 m | RSSI= -72.1 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+      [C] IN_RANGE     | dist= 49.79 m | RSSI= -69.8 dBm [LoS]  | RTT_mean=0.34 ms | loss=0.0%
+  Goi tin      : GW fwd=3222 drop=37 | PX4 fwd=168 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=50 ms
+  Vi tri NED   : N=  -2.925 m | E=  10.918 m | D= -29.708 m
+  Vi tri World : X=  10.916 m | Y=  -2.925 m | Z=  29.664 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist= 11.30 m | RSSI= -67.3 dBm [LoS]  | RTT_mean=0.34 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 49.17 m | RSSI= -70.5 dBm [LoS]  | RTT_mean=0.36 ms | loss=0.0%
+      [C] IN_RANGE     | dist= 52.62 m | RSSI= -70.1 dBm [LoS]  | RTT_mean=0.37 ms | loss=0.0%
+  Goi tin      : GW fwd=3284 drop=37 | PX4 fwd=170 drop=0
+================================================================
+[HANDOVER] Central: A -> C
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=63 ms
+  Vi tri NED   : N=  -1.723 m | E=   6.564 m | D= -29.763 m
+  Vi tri World : X=   6.562 m | Y=  -1.723 m | Z=  29.719 m
+  Dang phuc vu : Gateway C (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+      [A] IN_RANGE     | dist=  6.78 m | RSSI= -73.6 dBm [LoS]  | RTT_mean=0.34 ms | loss=0.0%
+      [B] IN_RANGE     | dist= 53.47 m | RSSI= -71.6 dBm [LoS]  | RTT_mean=0.36 ms | loss=0.0%
+    * [C] IN_RANGE     | dist= 55.44 m | RSSI= -67.5 dBm [NLoS] | RTT_mean=0.37 ms | loss=0.0%  <-- ACTIVE
+  Goi tin      : GW fwd=3342 drop=37 | PX4 fwd=172 drop=0
+================================================================
+[HANDOVER] Central: C -> B
+
+[COVERAGE] Mat vung phu: Gateway C
+[HANDOVER] Central: B -> A
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=63 ms
+  Vi tri NED   : N=  -0.934 m | E=   3.694 m | D= -29.802 m
+  Vi tri World : X=   3.693 m | Y=  -0.934 m | Z=  29.758 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  3.81 m | RSSI= -72.0 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 56.32 m | RSSI= -76.0 dBm [LoS]  | RTT_mean=0.34 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 57.41 m | RSSI= -90.6 dBm [NLoS] | RTT_mean=0.36 ms | loss=0.0%
+  Goi tin      : GW fwd=3403 drop=37 | PX4 fwd=173 drop=0
+================================================================
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=99 ms
+  Vi tri NED   : N=  -0.480 m | E=   1.954 m | D= -29.821 m
+  Vi tri World : X=   1.952 m | Y=  -0.480 m | Z=  29.777 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  2.01 m | RSSI= -68.1 dBm [LoS]  | RTT_mean=0.30 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 58.05 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 58.63 m | RSSI= -90.7 dBm [NLoS] | RTT_mean=0.36 ms | loss=0.0%
+  Goi tin      : GW fwd=3462 drop=37 | PX4 fwd=175 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=131 ms
+  Vi tri NED   : N=  -0.200 m | E=   1.133 m | D= -29.341 m
+  Vi tri World : X=   1.131 m | Y=  -0.200 m | Z=  29.297 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  1.15 m | RSSI= -69.6 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 58.87 m | RSSI= -76.2 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.27 m | RSSI= -92.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3526 drop=37 | PX4 fwd=177 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=131 ms
+  Vi tri NED   : N=  -0.199 m | E=   0.999 m | D= -27.905 m
+  Vi tri World : X=   0.997 m | Y=  -0.199 m | Z=  27.861 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  1.02 m | RSSI= -69.3 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.00 m | RSSI= -78.0 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.33 m | RSSI= -92.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3583 drop=37 | PX4 fwd=179 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=181 ms
+  Vi tri NED   : N=  -0.170 m | E=   0.913 m | D= -26.451 m
+  Vi tri World : X=   0.911 m | Y=  -0.170 m | Z=  26.407 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.93 m | RSSI= -68.5 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.09 m | RSSI= -75.2 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.40 m | RSSI= -91.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3645 drop=37 | PX4 fwd=181 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=182 ms
+  Vi tri NED   : N=  -0.118 m | E=   0.916 m | D= -25.017 m
+  Vi tri World : X=   0.914 m | Y=  -0.118 m | Z=  24.973 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.92 m | RSSI= -68.0 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.09 m | RSSI= -75.5 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.45 m | RSSI= -92.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3702 drop=37 | PX4 fwd=183 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=59.09 m, RSSI=-72.9 dBm)
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=185 ms
+  Vi tri NED   : N=  -0.086 m | E=   0.840 m | D= -23.597 m
+  Vi tri World : X=   0.838 m | Y=  -0.086 m | Z=  23.553 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.84 m | RSSI= -67.0 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.16 m | RSSI= -75.2 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.51 m | RSSI= -93.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3764 drop=37 | PX4 fwd=185 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N=  -0.148 m | E=   0.818 m | D= -22.207 m
+  Vi tri World : X=   0.816 m | Y=  -0.148 m | Z=  22.163 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.83 m | RSSI= -65.9 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.18 m | RSSI= -75.8 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.47 m | RSSI= -93.1 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3822 drop=37 | PX4 fwd=187 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N=  -0.134 m | E=   0.745 m | D= -20.791 m
+  Vi tri World : X=   0.744 m | Y=  -0.134 m | Z=  20.747 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.76 m | RSSI= -67.0 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.26 m | RSSI= -74.7 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.52 m | RSSI= -94.2 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3883 drop=37 | PX4 fwd=189 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=199 ms
+  Vi tri NED   : N=  -0.122 m | E=   0.655 m | D= -19.309 m
+  Vi tri World : X=   0.653 m | Y=  -0.122 m | Z=  19.265 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.66 m | RSSI= -65.5 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.35 m | RSSI= -74.9 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.57 m | RSSI= -92.2 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=3942 drop=37 | PX4 fwd=191 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=250 ms
+  Vi tri NED   : N=  -0.070 m | E=   0.637 m | D= -17.795 m
+  Vi tri World : X=   0.636 m | Y=  -0.070 m | Z=  17.751 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.64 m | RSSI= -64.2 dBm [LoS]  | RTT_mean=0.27 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.36 m | RSSI= -74.6 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.62 m | RSSI= -92.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4005 drop=37 | PX4 fwd=193 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=251 ms
+  Vi tri NED   : N=  -0.037 m | E=   0.517 m | D= -16.359 m
+  Vi tri World : X=   0.515 m | Y=  -0.037 m | Z=  16.315 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.52 m | RSSI= -62.5 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.49 m | RSSI= -75.3 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.71 m | RSSI= -93.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4063 drop=37 | PX4 fwd=195 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=251 ms
+  Vi tri NED   : N=  -0.049 m | E=   0.415 m | D= -14.842 m
+  Vi tri World : X=   0.413 m | Y=  -0.049 m | Z=  14.798 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.42 m | RSSI= -59.8 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.59 m | RSSI= -74.3 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.75 m | RSSI= -91.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4127 drop=37 | PX4 fwd=197 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=251 ms
+  Vi tri NED   : N=  -0.082 m | E=   0.301 m | D= -13.348 m
+  Vi tri World : X=   0.300 m | Y=  -0.082 m | Z=  13.304 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.31 m | RSSI= -61.3 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.70 m | RSSI= -74.0 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.78 m | RSSI= -92.5 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4184 drop=37 | PX4 fwd=199 drop=0
+================================================================
+
+[COVERAGE] Phat hien vung kha dung: Gateway B (dist=59.70 m, RSSI=-72.6 dBm)
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=263 ms
+  Vi tri NED   : N=   0.051 m | E=   0.237 m | D= -11.847 m
+  Vi tri World : X=   0.236 m | Y=   0.051 m | Z=  11.803 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.24 m | RSSI= -57.3 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.76 m | RSSI= -73.3 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.93 m | RSSI= -92.4 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4246 drop=37 | PX4 fwd=201 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=299 ms
+  Vi tri NED   : N=   0.093 m | E=   0.102 m | D= -10.888 m
+  Vi tri World : X=   0.101 m | Y=   0.093 m | Z=  10.844 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.14 m | RSSI= -55.5 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.90 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=0.36 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 60.03 m | RSSI= -92.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4305 drop=37 | PX4 fwd=203 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=299 ms
+  Vi tri NED   : N=   0.022 m | E=   0.119 m | D= -10.370 m
+  Vi tri World : X=   0.117 m | Y=   0.022 m | Z=  10.326 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -55.8 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.88 m | RSSI= -74.7 dBm [LoS]  | RTT_mean=0.34 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.96 m | RSSI= -94.7 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4368 drop=37 | PX4 fwd=206 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=299 ms
+  Vi tri NED   : N=   0.063 m | E=   0.124 m | D=  -9.696 m
+  Vi tri World : X=   0.122 m | Y=   0.063 m | Z=   9.652 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.14 m | RSSI= -54.6 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%  <-- ACTIVE
+      [B] IN_RANGE     | dist= 59.88 m | RSSI= -74.7 dBm [LoS]  | RTT_mean=0.33 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.99 m | RSSI= -92.2 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4425 drop=37 | PX4 fwd=208 drop=0
+================================================================
+
+[COVERAGE] Mat vung phu: Gateway B
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=330 ms
+  Vi tri NED   : N=   0.022 m | E=   0.135 m | D=  -8.308 m
+  Vi tri World : X=   0.133 m | Y=   0.022 m | Z=   8.264 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.13 m | RSSI= -53.1 dBm [LoS]  | RTT_mean=0.31 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.87 m | RSSI= -76.0 dBm [LoS]  | RTT_mean=0.35 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.95 m | RSSI= -93.5 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4488 drop=37 | PX4 fwd=209 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=331 ms
+  Vi tri NED   : N=   0.032 m | E=   0.132 m | D=  -7.148 m
+  Vi tri World : X=   0.130 m | Y=   0.032 m | Z=   7.104 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.13 m | RSSI= -49.9 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.87 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=0.32 ms | loss=0.0%
+      [C] OUT_OF_RANGE | dist= 59.96 m | RSSI= -93.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4545 drop=37 | PX4 fwd=212 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=331 ms
+  Vi tri NED   : N=   0.052 m | E=   0.075 m | D=  -6.068 m
+  Vi tri World : X=   0.073 m | Y=   0.052 m | Z=   6.024 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.09 m | RSSI= -47.1 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.93 m | RSSI= -76.4 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.01 m | RSSI= -92.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4606 drop=37 | PX4 fwd=214 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=335 ms
+  Vi tri NED   : N=   0.096 m | E=   0.066 m | D=  -5.179 m
+  Vi tri World : X=   0.064 m | Y=   0.096 m | Z=   5.135 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -43.0 dBm [LoS]  | RTT_mean=0.26 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.94 m | RSSI= -76.5 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.05 m | RSSI= -93.1 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4665 drop=37 | PX4 fwd=215 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=382 ms
+  Vi tri NED   : N=   0.070 m | E=   0.095 m | D=  -4.427 m
+  Vi tri World : X=   0.093 m | Y=   0.070 m | Z=   4.383 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -41.9 dBm [LoS]  | RTT_mean=0.24 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.91 m | RSSI= -76.4 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.01 m | RSSI= -90.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4727 drop=37 | PX4 fwd=217 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=386 ms
+  Vi tri NED   : N=   0.029 m | E=   0.138 m | D=  -3.707 m
+  Vi tri World : X=   0.136 m | Y=   0.029 m | Z=   3.663 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.14 m | RSSI= -38.5 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.86 m | RSSI= -74.9 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.96 m | RSSI= -91.5 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4785 drop=37 | PX4 fwd=220 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=395 ms
+  Vi tri NED   : N=   0.002 m | E=   0.110 m | D=  -3.041 m
+  Vi tri World : X=   0.108 m | Y=   0.002 m | Z=   2.997 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.11 m | RSSI= -41.2 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -75.5 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.95 m | RSSI= -92.4 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4847 drop=37 | PX4 fwd=222 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=395 ms
+  Vi tri NED   : N=  -0.007 m | E=   0.089 m | D=  -2.367 m
+  Vi tri World : X=   0.088 m | Y=  -0.007 m | Z=   2.323 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.09 m | RSSI= -41.4 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.91 m | RSSI= -75.0 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.95 m | RSSI= -92.4 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4905 drop=37 | PX4 fwd=223 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=399 ms
+  Vi tri NED   : N=  -0.023 m | E=   0.123 m | D=  -1.595 m
+  Vi tri World : X=   0.122 m | Y=  -0.023 m | Z=   1.551 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -44.9 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.88 m | RSSI= -76.1 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.92 m | RSSI= -92.5 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=4966 drop=37 | PX4 fwd=225 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=399 ms
+  Vi tri NED   : N=   0.035 m | E=   0.112 m | D=  -0.881 m
+  Vi tri World : X=   0.111 m | Y=   0.035 m | Z=   0.837 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.12 m | RSSI= -47.4 dBm [LoS]  | RTT_mean=0.29 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.89 m | RSSI= -75.7 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 59.98 m | RSSI= -90.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=5027 drop=37 | PX4 fwd=227 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=399 ms
+  Vi tri NED   : N=   0.066 m | E=   0.084 m | D=  -0.202 m
+  Vi tri World : X=   0.082 m | Y=   0.066 m | Z=   0.158 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.11 m | RSSI= -48.3 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.92 m | RSSI= -76.0 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.02 m | RSSI= -90.8 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=5087 drop=37 | PX4 fwd=229 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DI_CHUYEN | age=450 ms
+  Vi tri NED   : N=   0.096 m | E=   0.054 m | D=   0.550 m
+  Vi tri World : X=   0.052 m | Y=   0.096 m | Z=  -0.594 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.11 m | RSSI= -52.0 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.95 m | RSSI= -75.4 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.06 m | RSSI= -91.9 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=5145 drop=37 | PX4 fwd=231 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=0 ms
+  Vi tri NED   : N=   0.135 m | E=   0.027 m | D=   0.737 m
+  Vi tri World : X=   0.026 m | Y=   0.135 m | Z=  -0.781 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.14 m | RSSI= -51.7 dBm [LoS]  | RTT_mean=0.28 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.97 m | RSSI= -74.8 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.10 m | RSSI= -91.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=5182 drop=37 | PX4 fwd=233 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=7 ms
+  Vi tri NED   : N=   0.090 m | E=   0.028 m | D=   0.718 m
+  Vi tri World : X=   0.026 m | Y=   0.090 m | Z=  -0.762 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.09 m | RSSI= -52.9 dBm [LoS]  | RTT_mean=0.24 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.97 m | RSSI= -76.4 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.06 m | RSSI= -91.0 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=5250 drop=37 | PX4 fwd=235 drop=0
+================================================================
+
+==================== PROXY STATUS (SYSID=1) ====================
+  Trang thai   : VALID | DUNG_YEN | age=51 ms
+  Vi tri NED   : N=   0.114 m | E=   0.008 m | D=   0.682 m
+  Vi tri World : X=   0.006 m | Y=   0.114 m | Z=  -0.726 m
+  Dang phuc vu : Gateway A (IN_RANGE) | Handover=CENTRAL
+  Cac vung GW  :
+    * [A] IN_RANGE     | dist=  0.11 m | RSSI= -53.2 dBm [LoS]  | RTT_mean=0.25 ms | loss=0.0%  <-- ACTIVE
+      [B] OUT_OF_RANGE | dist= 59.99 m | RSSI= -74.4 dBm [LoS]  | RTT_mean=- | loss=-
+      [C] OUT_OF_RANGE | dist= 60.10 m | RSSI= -89.3 dBm [NLoS] | RTT_mean=- | loss=-
+  Goi tin      : GW fwd=5313 drop=37 | PX4 fwd=237 drop=0
+================================================================

@@ -1,23 +1,18 @@
 #!/usr/bin/env python3
 """
-Deterministic Ground-Truth Audit & Reconstruction for Archived Live PX4 SITL Logs.
+Deterministic Proxy Radio-Drop Reconstruction & Audit for Archived Live PX4 SITL Logs.
 
 Reads ONLY untouched raw logs from:
   - results/exp_sitl_ieee_20261226_225343/  (89 flights: 80 3D NLoS + 9 multi-GW failover)
   - docs/ketqua/handover/exp_sitl_sys_20261223_164132/  (13 flights: 10 LoS + 3 failover 1500 ms)
 
-Never modifies raw logs. Outputs:
-  - results/exp_sitl_ieee_20261226_225343_ground_truth_audit.json
-
-Purpose (Addresses Audit Items M01, M02a, M03, M04, M07, M09, M10, M11):
-  1. Reconstructs exact mission-window dropped packets from Proxy ground-truth counter
-     (GW drop_end - drop_first_valid in proxy_<runId>.log), proving [-1, 0] packet agreement
-     across all 74/74 non-wrapped NLoS flights and eliminating the 8-bit sequence wraparound /
-     TTL-less duplicate swallow error on the 6 affected NLoS-NE flights.
-  2. Recomputes exact source-denominator downlink duplication overhead on NLoS-NE.
-  3. Verifies 0/89 missing/empty CSVs (M04), 100% MAV_RESULT_ACCEPTED on uplink ACKs (M07),
-     primary RLF vs effective dual-path outage parity (M09), 10 Hz snapshot vs handover_trace
-     HO count parity (M10), and absolute lost packet counts during failover (M11).
+Terminology Note (Measurement Hygiene):
+  - `seqPlrPct`: 8-bit MAVLink sequence-delta PLR estimate at GCS (exact when bursts < 256 pkts,
+    undercounts blackouts >= 256 pkts due to modulo-256 wraparound).
+  - `reconPlrPct`: Proxy radio-drop PLR estimate reconstructed from Proxy's `GW drop` counter
+    over `(packetsUnique + proxyMissionDrop)`. It eliminates 8-bit wraparound for radio-gate drops,
+    but is NOT an absolute end-to-end PLR because any downstream loopback UDP loss between
+    Proxy -> Gateway -> Central -> GCS is outside Proxy's radio drop counter.
 """
 
 import csv
@@ -263,6 +258,13 @@ def main():
     fo_1500_lost = [int(r["packetsIn"]) - int(r["packetsUnique"]) for r in fo_1500_runs]
 
     out = {
+        "measurementMethod": "proxy_radio_drop_estimate_vs_8bit_seq_estimate",
+        "scopeNote": (
+            "reconPlrPct estimates radio-gate packet loss from Proxy drop counters over "
+            "(packetsUnique + proxyMissionDrop), avoiding 8-bit sequence wraparound; it is "
+            "distinct from absolute end-to-end PLR which would also include any downstream "
+            "Proxy->Gateway->Central->GCS UDP drops."
+        ),
         "sourceSitlRev": str(SITL_REV_DIR.relative_to(ROOT)),
         "sourceSitlLos": str(SITL_LOS_DIR.relative_to(ROOT)),
         "m04_validity": {

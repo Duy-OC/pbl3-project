@@ -1,0 +1,49 @@
+[Central] Listening UDP gateways on 14700, TCP clients on 5760, mode=saw, skip=off, attt=off, sel_dup=off, initial_gateway=A
+[Central] Gateway load CSV: /home/trung-dinh/pbl3-project/results/exp_sitl_sys_unified_20261227_115328/_cfg_T23_SAW_s1001\../../../out/central_metrics\central_gateway_load_1798347672275_380.csv
+[Central] Proxy metrics CSV: /home/trung-dinh/pbl3-project/results/exp_sitl_sys_unified_20261227_115328/_cfg_T23_SAW_s1001\../../../out/central_metrics\central_proxy_metrics_1798347672275371.csv
+[Central STATS] clients=0 controller=none gwA=UP gwB=UP gwC=UP telemetry_rx=0 dedup_drop_tel=0 client_tx_bytes=0 cmd_rx=0 cmd_tx_gw=0 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=15 ho_acks=0 queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] Client #1 connected
+[Central] Client #1 acquired controller lock
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=174 dedup_drop_tel=0 client_tx_bytes=2620 cmd_rx=11 cmd_tx_gw=11 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=118 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=373 dedup_drop_tel=0 client_tx_bytes=10855 cmd_rx=19 cmd_tx_gw=19 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=222 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=557 dedup_drop_tel=0 client_tx_bytes=18417 cmd_rx=28 cmd_tx_gw=28 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=330 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=742 dedup_drop_tel=0 client_tx_bytes=26131 cmd_rx=36 cmd_tx_gw=36 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=438 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=925 dedup_drop_tel=0 client_tx_bytes=33684 cmd_rx=45 cmd_tx_gw=45 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=538 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=1118 dedup_drop_tel=0 client_tx_bytes=41604 cmd_rx=54 cmd_tx_gw=54 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=646 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=1306 dedup_drop_tel=0 client_tx_bytes=49284 cmd_rx=63 cmd_tx_gw=63 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=750 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=1497 dedup_drop_tel=0 client_tx_bytes=57081 cmd_rx=72 cmd_tx_gw=72 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=856 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=1683 dedup_drop_tel=0 client_tx_bytes=64663 cmd_rx=81 cmd_tx_gw=81 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=986 ho_acks=0 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] SAW requested: SYSID=1 -> Gateway B
+[Central] Handover confirmed: SYSID=1 -> Gateway B
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=1875 dedup_drop_tel=0 client_tx_bytes=72525 cmd_rx=90 cmd_tx_gw=90 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1139 ho_acks=1 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=2062 dedup_drop_tel=0 client_tx_bytes=80205 cmd_rx=98 cmd_tx_gw=98 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1289 ho_acks=1 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] SAW requested: SYSID=1 -> Gateway A
+[Central] Handover confirmed: SYSID=1 -> Gateway A
+[Central] SAW requested: SYSID=1 -> Gateway B
+[Central] Handover confirmed: SYSID=1 -> Gateway B
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=2221 dedup_drop_tel=0 client_tx_bytes=86924 cmd_rx=106 cmd_tx_gw=106 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1405 ho_acks=3 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=2406 dedup_drop_tel=0 client_tx_bytes=94665 cmd_rx=108 cmd_tx_gw=108 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1530 ho_acks=3 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] SAW requested: SYSID=1 -> Gateway C
+[Central] Handover confirmed: SYSID=1 -> Gateway C
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=2582 dedup_drop_tel=0 client_tx_bytes=102081 cmd_rx=111 cmd_tx_gw=111 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1662 ho_acks=4 route[1]=C queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] SAW requested: SYSID=1 -> Gateway B
+[Central] Handover confirmed: SYSID=1 -> Gateway B
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=2762 dedup_drop_tel=0 client_tx_bytes=109648 cmd_rx=114 cmd_tx_gw=114 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1797 ho_acks=5 route[1]=B queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] SAW requested: SYSID=1 -> Gateway C
+[Central] Handover confirmed: SYSID=1 -> Gateway C
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=2936 dedup_drop_tel=0 client_tx_bytes=116954 cmd_rx=117 cmd_tx_gw=117 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=1915 ho_acks=6 route[1]=C queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=3111 dedup_drop_tel=0 client_tx_bytes=124253 cmd_rx=120 cmd_tx_gw=120 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2046 ho_acks=6 route[1]=C queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central] SAW requested: SYSID=1 -> Gateway A
+[Central] Handover confirmed: SYSID=1 -> Gateway A
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=3295 dedup_drop_tel=0 client_tx_bytes=132022 cmd_rx=123 cmd_tx_gw=123 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2191 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=3473 dedup_drop_tel=0 client_tx_bytes=139545 cmd_rx=126 cmd_tx_gw=126 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2315 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=3651 dedup_drop_tel=0 client_tx_bytes=147006 cmd_rx=129 cmd_tx_gw=129 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2419 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=3830 dedup_drop_tel=0 client_tx_bytes=154541 cmd_rx=132 cmd_tx_gw=132 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2544 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=4012 dedup_drop_tel=0 client_tx_bytes=162158 cmd_rx=135 cmd_tx_gw=135 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2679 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=4195 dedup_drop_tel=0 client_tx_bytes=169847 cmd_rx=138 cmd_tx_gw=138 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2809 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=4371 dedup_drop_tel=0 client_tx_bytes=177232 cmd_rx=141 cmd_tx_gw=141 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=2939 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=4554 dedup_drop_tel=0 client_tx_bytes=184957 cmd_rx=144 cmd_tx_gw=144 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=3069 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=4731 dedup_drop_tel=0 client_tx_bytes=192355 cmd_rx=147 cmd_tx_gw=147 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=3194 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=4913 dedup_drop_tel=0 client_tx_bytes=200035 cmd_rx=150 cmd_tx_gw=150 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=3324 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=5088 dedup_drop_tel=0 client_tx_bytes=207380 cmd_rx=153 cmd_tx_gw=153 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=3451 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512
+[Central STATS] clients=1 controller=#1 gwA=UP gwB=UP gwC=UP telemetry_rx=5271 dedup_drop_tel=0 client_tx_bytes=215067 cmd_rx=156 cmd_tx_gw=156 dup_cmd_tx=0 cmd_drop_no_ctrl=0 cmd_drop_no_route=0 link_reports=3584 ho_acks=7 route[1]=A queue[A]=0/512 queue[B]=0/512 queue[C]=0/512

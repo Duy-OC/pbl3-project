@@ -134,6 +134,67 @@ class TestFlyMissionAudit(unittest.TestCase):
         self.assertEqual(c.uplink_accepted, 1)
         self.assertEqual(c.uplink_rejected, 1)
 
+    def test_known_limitation_exact_256_and_512_packet_wrap(self):
+        # KNOWN LIMITATION (documented, never faked): an 8-bit MAVLink sequence tracker
+        # cannot detect a burst drop of an exact multiple of 256 packets (e.g., 256 or 512)
+        # because (seq_after - seq_before) mod 256 == 1 -> delta - 1 == 0!
+        # This proves why Proxy tx_drop_total is required alongside GCS sequence estimation.
+        for drop_burst in (256, 512):
+            c = self._make_client()
+            f0 = make_mavlink2_frame(1, 1, 10, 1)
+            f1 = make_mavlink2_frame(1, 1, (10 + 1 + drop_burst) % 256, 2)  # seq 11 again!
+            c.sock = FakeSocket([f0, f1])
+            with patch("time.monotonic", return_value=10.0):
+                c.poll(record_metrics=True)
+            with patch("time.monotonic", return_value=10.0 + drop_burst * 0.016):
+                c.poll(record_metrics=True)
+            self.assertEqual(c.unique_packets, 2)
+            # Inherent modulo-256 blind spot: seq tracker sees delta==1 -> missed_packets==0
+            self.assertEqual(c.missed_packets, 0)
+            self.assertGreater(c.max_unique_gap_ms, 4000.0)
+
+    def test_known_limitation_packet_reordering(self):
+        # KNOWN LIMITATION (documented): out-of-order arrival (10 -> 12 -> 11 within 40 ms):
+        # frame 12 causes delta=2 (+1 counted as missed), then delayed frame 11 has delta=255
+        # (>=128 within 300 ms guard) so it does NOT falsely add 254 misses, yet the initial +1
+        # miss is NOT subtracted back by a stateless 8-bit seq tracker.
+        c = self._make_client()
+        f10 = make_mavlink2_frame(1, 1, 10, 10)
+        f12 = make_mavlink2_frame(1, 1, 12, 12)
+        f11 = make_mavlink2_frame(1, 1, 11, 11)
+        c.sock = FakeSocket([f10, f12, f11])
+        for ts in (10.00, 10.02, 10.04):
+            with patch("time.monotonic", return_value=ts):
+                c.poll(record_metrics=True)
+        self.assertEqual(c.unique_packets, 3)
+        self.assertEqual(c.duplicate_packets, 0)
+        self.assertEqual(c.missed_packets, 1, "Documents stateless seq tracker +1 overcount on reorder (no +254 wrap blowup)")
+
+    def test_uplink_timeout_and_late_ack_fifo_limitation(self):
+        # Part 1: ACK arriving strictly past 450 ms timeout with no newer pending command is discarded.
+        c = self._make_client()
+        mav = mavlink2.MAVLink(None, srcSystem=1, srcComponent=1)
+        ack_late = mav.command_ack_encode(mavlink2.MAV_CMD_DO_CHANGE_SPEED, mavlink2.MAV_RESULT_ACCEPTED).pack(mav)
+        c.sock = FakeSocket([ack_late])
+        c.uplink_sent = 1
+        c.uplink_pending.append(50.0)
+        with patch("time.monotonic", return_value=50.60):  # 600 ms > 450 ms timeout
+            c.poll(record_metrics=True)
+        self.assertEqual(c.uplink_acked, 0, "Stale ACK past 450 ms timeout with empty queue must not be counted")
+
+        # Part 2 (KNOWN LIMITATION): if cmd2 is sent at t=50.50 and cmd1's late ACK arrives at t=50.55,
+        # MAVLink COMMAND_ACK for DO_CHANGE_SPEED carries no sequence token, so FIFO pairing binds
+        # the late ACK to cmd2 (RTT=50 ms) after evicting expired cmd1 (550 ms > 450 ms).
+        c2 = self._make_client()
+        c2.sock = FakeSocket([ack_late])
+        c2.uplink_sent = 2
+        c2.uplink_pending.append(50.0)   # cmd1 (will expire at t=50.55)
+        c2.uplink_pending.append(50.50)  # cmd2 (still within 450 ms)
+        with patch("time.monotonic", return_value=50.55):
+            c2.poll(record_metrics=True)
+        self.assertEqual(c2.uplink_acked, 1)
+        self.assertAlmostEqual(c2.uplink_rtts_ms[0], 50.0, delta=1.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
