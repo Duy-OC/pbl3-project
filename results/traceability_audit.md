@@ -1,38 +1,38 @@
 # Bảng Đối chiếu Truy vết Số liệu (Số trong bài – Script – File log gốc)
 
 - **Lệnh sinh toàn bộ hình & bảng đối chiếu:** `python3 scripts/generate_ieee_paper_artifacts.py`
-- **Nguồn Monte Carlo & Quy hoạch:** `results/exp_mc_ieee_20261227_100913/summary.json` (lệnh: `node scripts/run_ieee_revision_experiments.js`, git `1371bef`)
+- **Nguồn Monte Carlo & Quy hoạch:** `results/exp_mc_ieee_20261227_111335/summary.json` (lệnh: `node scripts/run_ieee_revision_experiments.js`, git `fddeb69`)
 - **Nguồn PX4 SITL LoS tham chiếu + Failover 1500 ms:** `docs/ketqua/handover/exp_sitl_sys_20261223_164132/summary.json`
 - **Nguồn PX4 SITL 3D NLoS thật (20 chuyến/chế độ) + Failover A/B/C 1000 ms:** `results/exp_sitl_ieee_20261226_225343/summary.json`
 
 ## 1. Mở rộng vùng phủ 1 GW tối ưu vs K GW & Quét khoảng cách D
 | Chỉ số | Giá trị chính xác | Script chạy | Nguồn log gốc |
 |---|---:|---|---|
-| Phủ sóng 1 GW góc A (0,0) | `40.86%` (`6072 m²`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Phủ sóng 1 GW trọng tâm (30,-17.32) | `47.97%` (`7128 m²`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Phủ sóng 1 GW tối ưu lưới ([30, -10]) | `48.08%` (`7144 m²`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Phủ sóng 3 GW tam giác đều D=60 m | `79.97%` (chồng lấn `30.79%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Tối ưu tham lam K=1 GW | `48.08%` (≥2 GW: `0%`, mù: `51.92%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Tối ưu tham lam K=2 GW | `71.04%` (≥2 GW: `14.16%`, mù: `28.96%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Tối ưu tham lam K=3 GW | `86.41%` (≥2 GW: `19.14%`, mù: `13.59%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Tối ưu tham lam K=4 GW | `91.22%` (≥2 GW: `35.4%`, mù: `8.78%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| Tối ưu tham lam K=6 GW | `98.44%` (≥2 GW: `60.27%`, mù: `1.56%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_100913/summary.json` |
+| Phủ sóng 1 GW góc A (0,0) | `40.86%` (`6072 m²`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Phủ sóng 1 GW trọng tâm (30,-17.32) | `47.97%` (`7128 m²`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Phủ sóng 1 GW tối ưu lưới ([30, -10]) | `48.08%` (`7144 m²`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Phủ sóng 3 GW tam giác đều D=60 m | `79.97%` (chồng lấn `30.79%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Tối ưu tham lam K=1 GW | `48.08%` (≥2 GW: `0%`, mù: `51.92%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Tối ưu tham lam K=2 GW | `71.04%` (≥2 GW: `14.16%`, mù: `28.96%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Tối ưu tham lam K=3 GW | `86.41%` (≥2 GW: `19.14%`, mù: `13.59%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Tối ưu tham lam K=4 GW | `91.22%` (≥2 GW: `35.4%`, mù: `8.78%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| Tối ưu tham lam K=6 GW | `98.44%` (≥2 GW: `60.27%`, mù: `1.56%`) | `scripts/run_ieee_revision_experiments.js` | `results/exp_mc_ieee_20261227_111335/summary.json` |
 
 ## 2. Đánh giá trên 500 quỹ đạo ngẫu nhiên độc lập
-| Chính sách | Mất liên kết n=500 [CI 95%] | Mất sóng tránh được (n=427) | Avail (%) | MaxGap (ms) | HO | PP/phút | Băng thông dư (%) | Log gốc |
+| Chính sách | Mất liên kết n=500 [CI 95%] | Mất sóng tránh được (n=427) | Avail (%) | MaxGap (ms) | HO | PP/phút | Gói dư N=500 / n=427 (%) | Log gốc |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| `1GW_CornerA` | `75.6% [71.6, 79.2]` | `73.3%` | `66.50%` | `3772` | `0.00` | `0.00` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `1GW_Centroid` | `69.2% [65.0, 73.1]` | `64.4%` | `76.34%` | `2848` | `0.00` | `0.00` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `1GW_Optimal` | `63.4% [59.1, 67.5]` | `57.8%` | `77.91%` | `2663` | `0.00` | `0.00` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `RSSI_A3` | `16.8% [13.8, 20.3]` | `2.6%` | `98.25%` | `194` | `1.84` | `2.56` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `RSSI_RT` | `20.2% [16.9, 23.9]` | `6.6%` | `98.17%` | `198` | `2.56` | `4.32` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `SAW` | `26.8% [23.1, 30.8]` | `14.3%` | `98.20%` | `205` | `1.08` | `0.84` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `TOPSIS` | `25.6% [22.0, 29.6]` | `12.9%` | `98.21%` | `204` | `1.33` | `1.57` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `TOPSIS_Fixed` | `27.8% [24.1, 31.9]` | `15.5%` | `98.18%` | `206` | `0.96` | `0.67` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `MP_A3` | `16.4% [13.4, 19.9]` | `2.1%` | `98.22%` | `194` | `2.03` | `3.64` | `0.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `A3_SelDup` | `14.6% [11.8, 18.0]` | `0.0%` | `98.48%` | `180` | `1.84` | `2.56` | `11.4%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `MP_A3_SR` | `14.8% [12.0, 18.2]` | `0.2%` | `98.47%` | `180` | `2.03` | `3.64` | `13.4%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
-| `Full_3GW_Dup` | `14.6% [11.8, 18.0]` | `0.0%` | `98.67%` | `170` | `0.00` | `0.00` | `200.0%` | `results/exp_mc_ieee_20261227_100913/summary.json` |
+| `1GW_CornerA` | `75.6% [71.6, 79.2]` | `73.3%` | `66.50%` | `3772` | `0.00` | `0.00` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `1GW_Centroid` | `69.2% [65.0, 73.1]` | `64.4%` | `76.34%` | `2848` | `0.00` | `0.00` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `1GW_Optimal` | `63.4% [59.1, 67.5]` | `57.8%` | `77.91%` | `2663` | `0.00` | `0.00` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `RSSI_A3` | `16.8% [13.8, 20.3]` | `2.6%` | `98.25%` | `194` | `1.84` | `2.56` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `RSSI_RT` | `20.2% [16.9, 23.9]` | `6.6%` | `98.17%` | `198` | `2.56` | `4.32` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `SAW` | `26.8% [23.1, 30.8]` | `14.3%` | `98.20%` | `205` | `1.08` | `0.84` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `TOPSIS` | `25.6% [22.0, 29.6]` | `12.9%` | `98.21%` | `204` | `1.33` | `1.57` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `TOPSIS_Fixed` | `27.8% [24.1, 31.9]` | `15.5%` | `98.18%` | `206` | `0.96` | `0.67` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `MP_A3` | `16.4% [13.4, 19.9]` | `2.1%` | `98.22%` | `194` | `2.03` | `3.64` | `0.0% / 0.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `A3_SelDup` | `14.6% [11.8, 18.0]` | `0.0%` | `98.48%` | `180` | `1.84` | `2.56` | `11.4% / 8.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `MP_A3_SR` | `14.8% [12.0, 18.2]` | `0.2%` | `98.47%` | `180` | `2.03` | `3.64` | `13.4% / 10.1%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
+| `Full_3GW_Dup` | `14.6% [11.8, 18.0]` | `0.0%` | `98.67%` | `170` | `0.00` | `0.00` | `200.0% / 200.0%` | `results/exp_mc_ieee_20261227_111335/summary.json` |
 
 ## 3. Kiểm định thống kê Holm–Bonferroni (McNemar + Wilcoxon, n=500)
 | Cặp so sánh | Δ Outage (pp) [CI 95%] | Lệch cặp (n10-n01) | p_Holm (Outage) | Δ Avail (pp) | p_Holm (Avail) | Δ MaxGap (ms) | p_Holm (Gap) |

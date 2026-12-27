@@ -194,20 +194,20 @@ def make_fig1(data, lang: str):
         "#FFF3E0", C_ORANGE, tfs=5.6, sfs=5.0)
 
     # Column 2: 3 Gateways [4.75 .. 7.35]
-    box(4.75, 5.95, 2.60, 1.55, "Gateway A", "(0, 0, 3.6 m)\nUDP 14560", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.9)
-    box(4.75, 3.85, 2.60, 1.55, "Gateway B", "(60, 0, 3.6 m)\nUDP 14561", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.9)
-    box(4.75, 1.75, 2.60, 1.55, "Gateway C", "(30, -51.96, 3.6 m)\nUDP 14562", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.7)
+    box(4.75, 5.95, 2.60, 1.55, "Gateway A", "(0, 0, 3.6 m)\nUDP 14560", "#E6F4EE", C_GREEN, tfs=5.7, sfs=4.7)
+    box(4.75, 3.85, 2.60, 1.55, "Gateway B", "(60, 0, 3.6 m)\nUDP 14561", "#E6F4EE", C_GREEN, tfs=5.7, sfs=4.7)
+    box(4.75, 1.75, 2.60, 1.55, "Gateway C", "(30, -51.96, 3.6)\nUDP 14562", "#E6F4EE", C_GREEN, tfs=5.7, sfs=4.5)
 
     # Column 3: Central + GCS [8.05 .. 12.50]
     box(8.05, 4.30, 4.45, 3.20,
         "Trung tâm (Central)" if vi else "Central Controller",
-        "A3 / SAW / TOPSIS · UDP 14700\nKhử trùng MAVLink v2\nĐịnh tuyến & Failover 1 s" if vi
-        else "A3 / SAW / TOPSIS · UDP 14700\nMAVLink v2 Dedup\nRouting & Failover 1 s",
-        "#F3E8F6", C_PURPLE, tfs=5.8, sfs=4.8)
+        "A3 / SAW / TOPSIS\nKhử trùng · UDP 14700\nĐịnh tuyến & Failover 1 s" if vi
+        else "A3 / SAW / TOPSIS\nMAVLink Dedup · UDP 14700\nRouting & Failover 1 s",
+        "#F3E8F6", C_PURPLE, tfs=5.7, sfs=4.6)
     box(8.05, 1.75, 4.45, 1.75,
         "Trạm mặt đất (GCS)" if vi else "Ground Control (GCS)",
-        "TCP 5760 duy nhất\nTelemetry đã khử trùng + C2" if vi else "Single TCP 5760 Link\nDeduped Telemetry + C2",
-        "#F1F3F5", C_GRAY, tfs=5.8, sfs=4.9)
+        "TCP 5760 duy nhất\nTelemetry khử trùng + C2" if vi else "Single TCP 5760 Link\nDeduped Telemetry + C2",
+        "#F1F3F5", C_GRAY, tfs=5.7, sfs=4.7)
 
     # Clean non-overlapping arrows with separated anchors on Proxy and Central borders
     akw = dict(arrowstyle="<->", lw=0.95, color=C_DARK, mutation_scale=8.0)
