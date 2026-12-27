@@ -1,10 +1,20 @@
 {
-  "dir": "results/exp_mc_ieee_20261226_221724",
-  "summaryPath": "results/exp_mc_ieee_20261226_221724/summary.json",
-  "rawCsvPath": "results/exp_mc_ieee_20261226_221724/raw_eval_seeds.csv",
-  "generatedAt": "2026-12-26T15:19:01.896Z",
+  "dir": "results/exp_mc_ieee_20261227_095909",
+  "summaryPath": "results/exp_mc_ieee_20261227_095909/summary.json",
+  "rawCsvPath": "results/exp_mc_ieee_20261227_095909/raw_eval_seeds.csv",
+  "generatedAt": "2026-12-27T03:00:25.608Z",
   "git": {
-    "commit": "2a48702",
-    "branch": "Trung1"
+    "commit": "752ae9b",
+    "commitFull": "752ae9b253b2180fa26f0dab1e36631ae62407d6",
+    "branch": "Trung1",
+    "dirty": true,
+    "nodeVersion": "v22.24.0",
+    "inputSha256": {
+      "scripts/run_ieee_revision_experiments.js": "bc3f4932ed7fab5e035110ef564e2aff4057e373772399bc4943a98a39d1b9a9",
+      "dashboard/node-red/sim_engine.js": "5660cd38d988acd419580d601f99f371090e9669f90856022c101e1437d95c8e",
+      "config/zones.json": "f0d280ff52d7e4c64d8cc283762a995173bb3cb0dba68beeae69628857cf9afc",
+      "config/proxy.json": "47ff72b0e994cb689c03777b5316d2ae8bf943920518cef74509ca51a8cefdb4",
+      "simulation/worlds/map_PBL3.sdf": "083455dd95155a9d2c8508400d7c487e283b6b59e1a90e1e234c263762ca6955"
+    }
   }
 }

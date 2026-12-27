@@ -136,12 +136,16 @@ def load_data():
             sitl_rev_path = cands[-1]
             sitl_rev = load_json(sitl_rev_path)
 
+    sitl_gt_path = ROOT / "results" / "exp_sitl_ieee_20261226_225343_ground_truth_audit.json"
+    sitl_gt = load_json(sitl_gt_path) if sitl_gt_path.exists() else None
+
     zones = load_json(ROOT / "config" / "zones.json")["gateways"]
     bldgs = load_buildings()
     return {
         "mc": mc, "mc_path": mc_path,
         "sitl_los": sitl_los, "sitl_los_path": sitl_los_path,
         "sitl_rev": sitl_rev, "sitl_rev_path": sitl_rev_path,
+        "sitl_gt": sitl_gt, "sitl_gt_path": sitl_gt_path if sitl_gt else None,
         "zones": zones, "bldgs": bldgs
     }
 
@@ -548,6 +552,7 @@ def make_fig5(data, lang: str):
         return
 
     suites = sitl_rev["suites"]
+    gt_suites = (data.get("sitl_gt") or {}).get("suites", {})
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.05), gridspec_kw={"width_ratios": [1.15, 1.0]})
 
     # Panel (a): Live PX4 SITL NLoS Corridors (West 22m & NorthEast 12m) — A3 vs A3-SR
@@ -565,21 +570,22 @@ def make_fig5(data, lang: str):
         ack_s = np.array([suites[k]["uplinkAckRatePct"]["std"] or 0 for k, _, _ in present])
         ack_lo = np.minimum(ack_s, ack_m)
         ack_hi = np.minimum(ack_s, 100.0 - ack_m)
-        plr_m = np.array([suites[k]["plrPct"]["mean"] or 0 for k, _, _ in present])
-        plr_s = np.array([suites[k]["plrPct"]["std"] or 0 for k, _, _ in present])
+        # Use Proxy-reconstructed ground-truth PLR & source-denominator overhead (eliminates 8-bit seq wrap on >4 s blackouts)
+        plr_m = np.array([(gt_suites[k]["reconPlrPct"]["mean"] if k in gt_suites else suites[k]["plrPct"]["mean"]) or 0 for k, _, _ in present])
+        plr_s = np.array([(gt_suites[k]["reconPlrPct"]["std"] if k in gt_suites else suites[k]["plrPct"]["std"]) or 0 for k, _, _ in present])
         plr_lo = np.minimum(plr_s, plr_m)
         plr_hi = plr_s
 
         ax1.bar(sx - w / 2, ack_m, width=w, yerr=[ack_lo, ack_hi], capsize=2.5, color=C_GREEN, edgecolor=C_DARK, lw=0.6,
                 error_kw={"lw": 0.9}, label="ACK Uplink (%)" if vi else "Uplink ACK (%)")
         ax1.bar(sx + w / 2, plr_m, width=w, yerr=[plr_lo, plr_hi], capsize=2.5, color=C_ORANGE, edgecolor=C_DARK, lw=0.6,
-                error_kw={"lw": 0.9}, label="PLR Telemetry (%)" if vi else "Telemetry PLR (%)")
+                error_kw={"lw": 0.9}, label="PLR Proxy gốc (%)" if vi else "Proxy-GT PLR (%)")
 
         for xi, am, ah, pm, ph, (k, _, _) in zip(sx, ack_m, ack_hi, plr_m, plr_hi, present):
             st = suites[k]
             n_c = st["completed"]
             gap = st["maxGapMs"]["mean"] or 0
-            ov = st["overheadPct"]["mean"] or 0
+            ov = (gt_suites[k]["reconOverheadPct"]["mean"] if k in gt_suites else st["overheadPct"]["mean"]) or 0
             rlf_n = st["proxyRlfFlights"]
             ax1.text(xi - w / 2, am + ah + 2.2, f"{am:.1f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
             ax1.text(xi + w / 2 + 0.04, pm + ph + 2.0, f"{pm:.2f}%", ha="center", va="bottom", fontsize=5.8)
@@ -717,20 +723,42 @@ def write_traceability_audit(data):
         )
 
     if data["sitl_rev"] and data["sitl_rev"].get("suites"):
+        gt_suites = (data.get("sitl_gt") or {}).get("suites", {})
+        gt_rel = str(data["sitl_gt_path"].relative_to(ROOT)) if data.get("sitl_gt_path") else sitl_rev_rel
         lines += [
             "",
-            "## 4. Bay PX4 SITL thực tế qua 2 hành lang NLoS & Failover A/B/C",
-            "| Bộ kiểm thử | Số chuyến | HO | PLR (%) | Gói trùng | MaxGap (ms) | ACK Uplink (%) | RTT (ms) | RLF | ServNLoS ticks | Băng thông dư (%) | Failover Switch/Gap (ms) | Log gốc |",
-            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+            "## 4. Bay PX4 SITL thực tế qua 2 hành lang NLoS & Failover A/B/C (kèm đối chiếu Proxy Ground-Truth M01/M03)",
+            "| Bộ kiểm thử | Số chuyến | HO | PLR Seq (%) | PLR Proxy-GT (%) | Gói trùng | MaxGap (ms) | ACK Uplink (%) | RTT (ms) | RLF | ServNLoS ticks | Gói dư DL (%) | Failover Switch/Gap (ms) | Log gốc |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
         ]
         for sname, st in data["sitl_rev"]["suites"].items():
             fo_str = f"{st['failoverRecoveryMs']['mean']} / {st['failoverMaxGapMs']['mean']}" if st['failoverRecoveryMs']['mean'] is not None else "—"
+            gt = gt_suites.get(sname)
+            recon_plr = f"{gt['reconPlrPct']['mean']} ± {gt['reconPlrPct']['std']}" if gt else "—"
+            recon_ovh = f"{gt['reconOverheadPct']['mean']}%" if gt else f"{st['overheadPct']['mean']}%"
             lines.append(
                 f"| `{sname}` | `{st['completed']}` | `{st['handovers']['mean']} ± {st['handovers']['std']}` "
-                f"| `{st['plrPct']['mean']} ± {st['plrPct']['std']}` | `{st['duplicatePackets']['mean']}` "
+                f"| `{st['plrPct']['mean']} ± {st['plrPct']['std']}` | `{recon_plr}` | `{st['duplicatePackets']['mean']}` "
                 f"| `{st['maxGapMs']['mean']} ± {st['maxGapMs']['std']}` | `{st['uplinkAckRatePct']['mean']}%` "
                 f"| `{st['uplinkRttMeanMs']['mean']}` | `{st['proxyRlfFlights']}/{st['completed']}` "
-                f"| `{st['servingNlosTicks']['mean']}` | `{st['overheadPct']['mean']}%` | `{fo_str}` | `{sitl_rev_rel}` |"
+                f"| `{st['servingNlosTicks']['mean']}` | `{recon_ovh}` | `{fo_str}` | `{gt_rel}` |"
+            )
+
+    m3 = mc.get("module3_sensitivity_and_robustness", {})
+    if "hoInterruptSensitivity" in m3:
+        lines += [
+            "",
+            "## 5. Độ nhạy gián đoạn chuyển giao (M06: normalHo / rlfRecovery, N=500)",
+            "| Cấu hình gián đoạn | RSSI A3 Avail (%) | A3-SR Avail (%) | Δ Avail (pp) | p_Wilcoxon | RSSI A3 Out (%) | A3-SR Out (%) |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        for pk, pv in m3["hoInterruptSensitivity"].items():
+            a3 = pv["methods"]["RSSI_A3"]
+            sr = pv["methods"]["A3_SelDup"]
+            cmp = pv["a3SrVsA3"]
+            lines.append(
+                f"| `{pv['normalHoInterruptMs']}/{pv['rlfRecoveryDelayMs']} ms` | `{a3['availPct']:.3f}` | `{sr['availPct']:.3f}` "
+                f"| `+{cmp['availDiffPct']:.3f}` | `{cmp['pWilcoxonAvail']:.2e}` | `{a3['effOutPct']:.1f}` | `{sr['effOutPct']:.1f}` |"
             )
 
     out_md = ROOT / "results" / "traceability_audit.md"

@@ -1579,6 +1579,8 @@ function runModule4FailoverSweep() {
 // Main Runner
 // ---------------------------------------------------------------------------
 function main() {
+    // M14 fix: capture Git/input manifest BEFORE creating outDir so clean repo runs log dirty=false!
+    const gitMeta = getGitMeta();
     const ts = formatTs();
     const outDir = path.join(ROOT, 'results', `exp_mc_ieee_${ts}`);
     fs.mkdirSync(outDir, { recursive: true });
@@ -1606,7 +1608,7 @@ function main() {
     const summary = {
         experiment: 'ieee_revision_monte_carlo_suite',
         timestamp: new Date().toISOString(),
-        git: getGitMeta(),
+        git: gitMeta,
         command: 'node scripts/run_ieee_revision_experiments.js',
         sitlCalibration: {
             source: 'docs/ketqua/handover/exp_sitl_sys_20261223_164132/summary.json',
