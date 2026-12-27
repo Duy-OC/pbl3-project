@@ -68,11 +68,15 @@ class CentralMavClient:
         self.duplicate_packets = 0
         self.missed_packets = 0
         self.last_seq_by_comp: dict[int, int] = {}
-        self.recent_sigs: deque[tuple[int, int, int, bytes]] = deque(maxlen=64)
+        self.recent_sigs: deque[tuple[tuple[int, int, int, bytes], float]] = deque(maxlen=128)
+        self.recent_sigs_ttl_s = 1.8
         self.raw_rx_buf = bytearray()
         self.last_rx_mono: float | None = None
+        self.last_unique_rx_mono: float | None = None
         self.gaps_ms: list[float] = []
+        self.unique_gaps_ms: list[float] = []
         self.max_gap_ms = 0.0
+        self.max_unique_gap_ms = 0.0
         self.gaps_over_200ms = 0
         self.gaps_over_500ms = 0
         self.failover_trigger_mono: float | None = None
@@ -80,6 +84,8 @@ class CentralMavClient:
         self.uplink_pending: deque[float] = deque()
         self.uplink_sent = 0
         self.uplink_acked = 0
+        self.uplink_accepted = 0
+        self.uplink_rejected = 0
         self.uplink_rtts_ms: list[float] = []
         self.next_uplink_mono = 0.0
         self.next_hb_mono = 0.0
@@ -173,20 +179,27 @@ class CentralMavClient:
         raw_frames = self._extract_raw_frames(chunk)
         dup_cmd_ack_seqs: set[int] = set()
         if record_metrics:
+            # M02a fix: evict expired frame signatures before dedup check so post-blackout frames
+            # never collide with stale pre-blackout history (> recent_sigs_ttl_s old).
+            while self.recent_sigs and (rx_mono - self.recent_sigs[0][1]) > self.recent_sigs_ttl_s:
+                self.recent_sigs.popleft()
             for sysid_f, comp, seq, msgid_m, raw_bytes in raw_frames:
                 if sysid_f != self.sysid:
                     continue
                 sig = (comp, seq, msgid_m, raw_bytes)
-                gap = (rx_mono - self.last_rx_mono) * 1000.0 if self.last_rx_mono is not None else 0.0
-                if sig in self.recent_sigs:
+                raw_gap = (rx_mono - self.last_rx_mono) * 1000.0 if self.last_rx_mono is not None else 0.0
+                is_sig_dup = any(s == sig for s, _ in self.recent_sigs)
+                if is_sig_dup:
                     self.duplicate_packets += 1
                     if msgid_m == mavlink2.MAVLINK_MSG_ID_COMMAND_ACK:
                         dup_cmd_ack_seqs.add(seq)
                 else:
-                    self.recent_sigs.append(sig)
+                    self.recent_sigs.append((sig, rx_mono))
+                    # M01/M08 fix: use last_unique_rx_mono (never clobbered by duplicates!) for seq-gap guard
+                    uniq_gap = (rx_mono - self.last_unique_rx_mono) * 1000.0 if self.last_unique_rx_mono is not None else 0.0
                     if comp in self.last_seq_by_comp:
                         delta = (seq - self.last_seq_by_comp[comp]) % 256
-                        if gap > 300.0:
+                        if uniq_gap > 300.0:
                             if delta > 1:
                                 self.missed_packets += delta - 1
                             self.last_seq_by_comp[comp] = seq
@@ -196,18 +209,23 @@ class CentralMavClient:
                             self.last_seq_by_comp[comp] = seq
                     else:
                         self.last_seq_by_comp[comp] = seq
+                    if self.last_unique_rx_mono is not None:
+                        self.unique_gaps_ms.append(uniq_gap)
+                        if uniq_gap > self.max_unique_gap_ms:
+                            self.max_unique_gap_ms = uniq_gap
+                    self.last_unique_rx_mono = rx_mono
                     self.unique_packets += 1
                 if self.last_rx_mono is not None:
-                    self.gaps_ms.append(gap)
-                    if gap > self.max_gap_ms:
-                        self.max_gap_ms = gap
-                    if gap > 200.0:
+                    self.gaps_ms.append(raw_gap)
+                    if raw_gap > self.max_gap_ms:
+                        self.max_gap_ms = raw_gap
+                    if raw_gap > 200.0:
                         self.gaps_over_200ms += 1
-                    if gap > 500.0:
+                    if raw_gap > 500.0:
                         self.gaps_over_500ms += 1
                     if self.failover_trigger_mono is not None and rx_mono >= self.failover_trigger_mono:
-                        if gap > self.failover_max_gap_ms:
-                            self.failover_max_gap_ms = gap
+                        if raw_gap > self.failover_max_gap_ms:
+                            self.failover_max_gap_ms = raw_gap
                 self.last_rx_mono = rx_mono
                 self.rx_packets += 1
 
@@ -253,6 +271,10 @@ class CentralMavClient:
                     if self.uplink_pending:
                         tx_t = self.uplink_pending.popleft()
                         self.uplink_acked += 1
+                        if res_code == mavlink2.MAV_RESULT_ACCEPTED:
+                            self.uplink_accepted += 1
+                        else:
+                            self.uplink_rejected += 1
                         self.uplink_rtts_ms.append((rx_mono - tx_t) * 1000.0)
             elif msgid == mavlink2.MAVLINK_MSG_ID_MISSION_ITEM_REACHED:
                 self.reached_seq = max(self.reached_seq, int(msg.seq))
@@ -470,8 +492,11 @@ class CentralMavClient:
                     self.last_seq_by_comp.clear()
                     self.recent_sigs.clear()
                     self.last_rx_mono = None
+                    self.last_unique_rx_mono = None
                     self.gaps_ms = []
+                    self.unique_gaps_ms = []
                     self.max_gap_ms = 0.0
+                    self.max_unique_gap_ms = 0.0
                     self.gaps_over_200ms = 0
                     self.gaps_over_500ms = 0
                     self.failover_trigger_mono = None
@@ -479,6 +504,8 @@ class CentralMavClient:
                     self.uplink_pending.clear()
                     self.uplink_sent = 0
                     self.uplink_acked = 0
+                    self.uplink_accepted = 0
+                    self.uplink_rejected = 0
                     self.uplink_rtts_ms = []
                     self.next_uplink_mono = now_m + (1.0 / probe_uplink_hz if probe_uplink_hz > 0 else 1e9)
                     print("EVENT:MISSION_START", flush=True)
@@ -547,9 +574,10 @@ class CentralMavClient:
             return round(s[idx], 2)
 
         total = self.unique_packets + self.missed_packets
-        plr = round((self.missed_packets / total) * 100.0, 2) if total > 0 else 0.0
-        dup_pct = round((self.duplicate_packets / self.rx_packets) * 100.0, 3) if self.rx_packets > 0 else 0.0
+        plr = round((self.missed_packets / total) * 100.0, 2) if total > 0 else None
+        dup_pct = round((self.duplicate_packets / self.rx_packets) * 100.0, 3) if self.rx_packets > 0 else None
         uplink_ack_pct = round((self.uplink_acked / self.uplink_sent) * 100.0, 2) if self.uplink_sent > 0 else None
+        uplink_acc_pct = round((self.uplink_accepted / self.uplink_sent) * 100.0, 2) if self.uplink_sent > 0 else None
         stats = {
             "packetsIn": total,
             "packetsUnique": self.unique_packets,
@@ -557,17 +585,21 @@ class CentralMavClient:
             "duplicatePackets": self.duplicate_packets,
             "duplicatePct": dup_pct,
             "plrPct": plr,
-            "meanGapMs": round(sum(self.gaps_ms) / len(self.gaps_ms), 2) if self.gaps_ms else 0.0,
-            "p95GapMs": pct_val(self.gaps_ms, 0.95),
-            "p99GapMs": pct_val(self.gaps_ms, 0.99),
-            "maxGapMs": round(self.max_gap_ms, 1),
+            "meanGapMs": round(sum(self.gaps_ms) / len(self.gaps_ms), 2) if self.gaps_ms else None,
+            "p95GapMs": pct_val(self.gaps_ms, 0.95) if self.gaps_ms else None,
+            "p99GapMs": pct_val(self.gaps_ms, 0.99) if self.gaps_ms else None,
+            "maxGapMs": round(self.max_gap_ms, 1) if self.gaps_ms else None,
+            "maxUniqueGapMs": round(self.max_unique_gap_ms, 1) if self.unique_gaps_ms else None,
             "gapsOver200ms": self.gaps_over_200ms,
             "gapsOver500ms": self.gaps_over_500ms,
             "failoverTriggered": self.failover_trigger_mono is not None,
             "failoverMaxGapMs": round(self.failover_max_gap_ms, 1) if self.failover_trigger_mono is not None else None,
             "uplinkCmdsSent": self.uplink_sent,
             "uplinkAcksReceived": self.uplink_acked,
+            "uplinkAcksAccepted": self.uplink_accepted,
+            "uplinkAcksRejected": self.uplink_rejected,
             "uplinkAckRatePct": uplink_ack_pct,
+            "uplinkAcceptRatePct": uplink_acc_pct,
             "uplinkRttMeanMs": round(sum(self.uplink_rtts_ms) / len(self.uplink_rtts_ms), 2) if self.uplink_rtts_ms else None,
             "uplinkRttMedianMs": pct_val(self.uplink_rtts_ms, 0.50) if self.uplink_rtts_ms else None,
             "uplinkRttP95Ms": pct_val(self.uplink_rtts_ms, 0.95) if self.uplink_rtts_ms else None,

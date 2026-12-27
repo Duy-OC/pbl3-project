@@ -811,9 +811,11 @@ int main(int argc, char **argv)
                           << "gw" << gatewayId << '=' << (gateways.isAlive(gatewayId, now) ? "UP" : "DOWN");
                 }
                 stats << section << "telemetry_rx=" << rxTelemetryPkts
+                      << " dedup_drop_tel=" << dedupDroppedTelemetry
                       << " client_tx_bytes=" << txTelemetryBytes
                       << section << "cmd_rx=" << rxClientCmds
                       << " cmd_tx_gw=" << txGatewayCmds
+                      << " dup_cmd_tx=" << dupUplinkCmds
                       << section << "cmd_drop_no_ctrl=" << droppedCmdsNoCtrl
                       << " cmd_drop_no_route=" << droppedCmdsNoRoute
                       << section << "link_reports=" << rxLinkReports

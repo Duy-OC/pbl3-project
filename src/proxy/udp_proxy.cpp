@@ -288,6 +288,7 @@ int main(int argc, char** argv) {
         std::string previousCoverage;
         std::uint64_t forwardedToGateway = 0, forwardedToPx4 = 0;
         std::uint64_t droppedToGateway = 0, droppedToPx4 = 0;
+        std::uint64_t totalOrigTelemetry = 0;
         std::uint64_t duplicatedToGateway = 0, dedupDroppedCommands = 0;
         bool dupActive = false;
         GatewayPeer* secondaryPeer = nullptr;
@@ -329,6 +330,7 @@ int main(int argc, char** argv) {
                         std::cout << "PX4 endpoint: " << endpoint(px4) << '\n' << std::flush;
                     }
                     if (Network::sameAddress(source, px4)) {
+                        ++totalOrigTelemetry;
                         positionTracker.ingest(buffer.data(), static_cast<std::size_t>(count));
                         if (settings.transform.valid() && positionTracker.sawBootTimeRegression()) {
                             settings.transform.invalidate();
@@ -518,8 +520,8 @@ int main(int argc, char** argv) {
                 double bestSecRssi = -1e9;
                 for (auto& p : peers) {
                     if (&p == activePeer || !p.hasRssi) continue;
-                    const auto pst = peerStatus(p, world);
-                    if (!pst.inRange) continue;
+                    // M05c parity: pre-arm best secondary over G \ {s}; actual send is still gated by
+                    // coverageGate.allow(secSt, Telemetry) at line 362 so same-tick recovery is captured cleanly.
                     if (p.lastRssiDbm > bestSecRssi) {
                         bestSecRssi = p.lastRssiDbm;
                         secondaryPeer = &p;
@@ -623,7 +625,8 @@ int main(int argc, char** argv) {
                         metrics.write(sample, {peer.id, &peer == activePeer, peer.isNlos(),
                                                peer.additionalLossDb(nlosLossDb), status,
                                                peer.hasRssi ? std::optional<double>(peer.lastRssiDbm) : std::nullopt,
-                                               residence, probe, dupActive, duplicatedToGateway});
+                                               residence, probe, dupActive, duplicatedToGateway,
+                                               totalOrigTelemetry, forwardedToGateway, droppedToGateway});
                     if (centralHandover) {
                         EnvelopeCodec::ProxyMetricsPayload report;
                         report.sourceEpoch = proxyEpoch;

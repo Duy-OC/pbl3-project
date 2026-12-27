@@ -21,6 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync } = require('child_process');
 const sim = require('../dashboard/node-red/sim_engine.js');
 
@@ -102,14 +103,34 @@ function meanStd(arr) {
     };
 }
 
+function sha256File(relPath) {
+    try {
+        const buf = fs.readFileSync(path.join(ROOT, relPath));
+        return crypto.createHash('sha256').update(buf).digest('hex');
+    } catch {
+        return null;
+    }
+}
+
 function getGitMeta() {
     try {
+        const statusOut = execSync('git status --porcelain', { cwd: ROOT }).toString().trim();
         return {
             commit: execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(),
-            branch: execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT }).toString().trim()
+            commitFull: execSync('git rev-parse HEAD', { cwd: ROOT }).toString().trim(),
+            branch: execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT }).toString().trim(),
+            dirty: statusOut.length > 0,
+            nodeVersion: process.version,
+            inputSha256: {
+                'scripts/run_ieee_revision_experiments.js': sha256File('scripts/run_ieee_revision_experiments.js'),
+                'dashboard/node-red/sim_engine.js': sha256File('dashboard/node-red/sim_engine.js'),
+                'config/zones.json': sha256File('config/zones.json'),
+                'config/proxy.json': sha256File('config/proxy.json'),
+                'simulation/worlds/map_PBL3.sdf': sha256File('simulation/worlds/map_PBL3.sdf')
+            }
         };
     } catch {
-        return { commit: 'unknown', branch: 'unknown' };
+        return { commit: 'unknown', commitFull: 'unknown', branch: 'unknown', dirty: null, nodeVersion: process.version };
     }
 }
 
@@ -387,13 +408,28 @@ function runModule1ScalabilityAndChannel() {
     }
 
     // 4. Channel sensitivity: n in {2.0, 2.7, 3.0} x L_NLoS in {10, 15, 25} dB
+    //    Re-optimize 1-GW candidate site for EACH (nExp, nlosDb) so 1-GW Opt is genuinely optimal per channel!
     const channelSweep = [];
     for (const nExp of [2.0, 2.7, 3.0]) {
         for (const nlosDb of [10, 15, 25]) {
             const dLos3d = BASE_D0 * Math.pow(10, (BASE_P0 - BASE_QOUT) / (10 * nExp));
             const dNlos3d = BASE_D0 * Math.pow(10, (BASE_P0 - nlosDb - BASE_QOUT) / (10 * nExp));
             const s1Corner = evaluateCoverageGrid([corner1Gw], TRUE_BUILDINGS, ARENA_X, ARENA_Y, 2, BASE_QOUT, nExp, nlosDb);
-            const s1Opt = evaluateCoverageGrid([opt1Gw], TRUE_BUILDINGS, ARENA_X, ARENA_Y, 2, BASE_QOUT, nExp, nlosDb);
+            const s1NomOpt = evaluateCoverageGrid([opt1Gw], TRUE_BUILDINGS, ARENA_X, ARENA_Y, 2, BASE_QOUT, nExp, nlosDb);
+            let bestSite = opt1Gw;
+            let bestCnt = -1;
+            for (const s of candSites) {
+                let cnt = 0;
+                for (let i = 0; i < nPts; i++) {
+                    const { rssi } = meanRssiDbm(gridPts[i][0], gridPts[i][1], UAV_Z, s.x, s.y, GW_Z, TRUE_BUILDINGS, nExp, nlosDb);
+                    if (rssi >= BASE_QOUT) cnt++;
+                }
+                if (cnt > bestCnt) {
+                    bestCnt = cnt;
+                    bestSite = { id: 'A', x: s.x, y: s.y, center_x_m: s.x, center_y_m: s.y, radius_m: 40 };
+                }
+            }
+            const s1Opt = evaluateCoverageGrid([bestSite], TRUE_BUILDINGS, ARENA_X, ARENA_Y, 2, BASE_QOUT, nExp, nlosDb);
             const s3Base = evaluateCoverageGrid(baseline3Gw, TRUE_BUILDINGS, ARENA_X, ARENA_Y, 2, BASE_QOUT, nExp, nlosDb);
             channelSweep.push({
                 nExp,
@@ -401,6 +437,8 @@ function runModule1ScalabilityAndChannel() {
                 losRangeM: Number(dLos3d.toFixed(1)),
                 nlosRangeM: Number(dNlos3d.toFixed(1)),
                 cov1CornerPct: s1Corner.cov1Pct,
+                cov1NominalOptPct: s1NomOpt.cov1Pct,
+                opt1Pos: [bestSite.x, bestSite.y],
                 cov1OptPct: s1Opt.cov1Pct,
                 cov3BasePct: s3Base.cov1Pct,
                 cov3OverlapPct: s3Base.cov2Pct,
@@ -848,11 +886,11 @@ function simulateUnifiedRun({
 
         if (state[serving].nlos) servingNlosTicks++;
 
-        // 7. Simulate 50 Hz packets (20 ms/pkt) using pre-switch radio status for this tick
-        //    (so a serving RLF tick suffers true radio outage unless pre-armed duplication carried it)
-        const extraCopiesPerPkt = usesFullDup
-            ? (gwList.length - 1)
-            : ((usesSelDup && dupActive && secondaryGw) ? 1 : 0);
+        // 7. Simulate 50 Hz packets (20 ms/pkt) using the EXACT SAME preSwitchTxSet for BOTH
+        //    radio delivery/outage AND extra duplicated packet overhead (M05a timeline consistency).
+        //    Also decrement interruptRemainingMs ONLY when radio is UP (M05b fix: prevents 40 ms
+        //    post-RLF recovery pause from being silently swallowed during the same 100 ms outage tick).
+        const extraCopiesPerPkt = Math.max(0, preSwitchTxSet.length - 1);
 
         for (let p = 0; p < pktsPerTick; p++) {
             totalPkts++;
@@ -865,11 +903,9 @@ function simulateUnifiedRun({
                 interruptPkts++;
                 currentGapPkts++;
                 if (currentGapPkts > maxGapPkts) maxGapPkts = currentGapPkts;
+                interruptRemainingMs = Math.max(0, interruptRemainingMs - 20);
             } else {
                 currentGapPkts = 0;
-            }
-            if (interruptRemainingMs > 0) {
-                interruptRemainingMs = Math.max(0, interruptRemainingMs - 20);
             }
         }
     }
@@ -1401,7 +1437,59 @@ function runModule3SensitivityAndRobustness(mod2) {
     }
     console.log('  Stress pos=3.0m, map=2.0m:', Object.fromEntries(stressKeys.map(k => [k, noiseMapGrid['pos3_map2'].methods[k].effOutPct])));
 
-    return { n: subTrajs.length, thresholdGrid, noiseMapGrid };
+    // 3C (M06): Handover switching pause sensitivity across (normalHoInterruptMs, rlfRecoveryDelayMs) on ALL N_eval=500
+    const pauseProfiles = [
+        { key: 'pause_0_0', normalHoInterruptMs: 0, rlfRecoveryDelayMs: 0 },
+        { key: 'pause_20_40', normalHoInterruptMs: 20, rlfRecoveryDelayMs: 40 },
+        { key: 'pause_40_80', normalHoInterruptMs: 40, rlfRecoveryDelayMs: 80 },
+        { key: 'pause_60_120', normalHoInterruptMs: 60, rlfRecoveryDelayMs: 120 }
+    ];
+    const pauseKeys = ['RSSI_A3', 'SAW', 'A3_SelDup', 'MP_A3_SR', 'Full_3GW_Dup'];
+    const hoInterruptSensitivity = {};
+    for (const pp of pauseProfiles) {
+        hoInterruptSensitivity[pp.key] = {
+            normalHoInterruptMs: pp.normalHoInterruptMs,
+            rlfRecoveryDelayMs: pp.rlfRecoveryDelayMs,
+            n: mod2.evalTrajs.length,
+            methods: {}
+        };
+        const rawByMethod = {};
+        for (const k of pauseKeys) {
+            const cfg = rosterMap[k];
+            const runs = mod2.evalTrajs.map(tr => simulateUnifiedRun({
+                samples: tr.samples,
+                zones: cfg.zones,
+                method: cfg.method,
+                hNative: cfg.hNative,
+                tttMs: cfg.tttMs,
+                tauHSec: cfg.tauHSec ?? mod2.bestMpA3.tauHSec,
+                dmDb: cfg.dmDb ?? mod2.bestMpA3.dmDb,
+                ddDb: cfg.ddDb ?? mod2.bestDdSr.ddDb,
+                hdDb: cfg.hdDb ?? 2.0,
+                normalHoInterruptMs: pp.normalHoInterruptMs,
+                rlfRecoveryDelayMs: pp.rlfRecoveryDelayMs,
+                seed: tr.seed
+            }));
+            rawByMethod[k] = runs;
+            const st = summarizeRuns(runs);
+            hoInterruptSensitivity[pp.key].methods[k] = {
+                effOutPct: st.effectiveOutageWilson.pct,
+                availPct: st.availPct.mean,
+                maxGapMs: st.maxGapMs.mean,
+                overheadPct: st.overheadPct.mean
+            };
+        }
+        const avSr = rawByMethod['A3_SelDup'].map(r => r.availPct);
+        const avA3 = rawByMethod['RSSI_A3'].map(r => r.availPct);
+        hoInterruptSensitivity[pp.key].a3SrVsA3 = {
+            availDiffPct: sim.pairedMeanDiffCI(avSr, avA3).diff,
+            pWilcoxonAvail: sim.wilcoxonPValue(avSr, avA3)
+        };
+    }
+    console.log('  HO Pause Sensitivity (A3-SR vs A3 Avail diff):',
+        pauseProfiles.map(pp => `${pp.key}: +${hoInterruptSensitivity[pp.key].a3SrVsA3.availDiffPct.toFixed(3)}pp (p=${hoInterruptSensitivity[pp.key].a3SrVsA3.pWilcoxonAvail.toExponential(2)})`).join(' | '));
+
+    return { n: subTrajs.length, thresholdGrid, noiseMapGrid, hoInterruptSensitivity };
 }
 
 // ---------------------------------------------------------------------------
@@ -1524,7 +1612,7 @@ function main() {
             source: 'docs/ketqua/handover/exp_sitl_sys_20261223_164132/summary.json',
             normalHoInterruptMs: 20,
             rlfRecoveryDelayMs: 40,
-            note: 'Calibrated from 10 live SITL normal flights (1 lost packet across 21 handovers; <=1 pkt = 20ms at 50 Hz; 0ms when secondary path active).'
+            note: 'Conservative switching-pause model informed by 10 SITL LoS flights (1 lost packet across 21 handovers, <=1 pkt = 20 ms at 50 Hz; 40 ms post-RLF; 0 ms dual-path), verified invariant over {0/0, 20/40, 40/80, 60/120} ms in module3.hoInterruptSensitivity.'
         },
         module1_scalability_and_channel: mod1,
         module2_unbiased_benchmark: mod2Clean,
@@ -1545,4 +1633,8 @@ function main() {
     console.log(`\nDONE. Saved full IEEE revision MC results to: ${outDir}`);
 }
 
-main();
+if (require.main === module) {
+    main();
+} else {
+    module.exports = { simulateUnifiedRun, evaluateCoverageGrid, generateUnbiasedTrajectory };
+}

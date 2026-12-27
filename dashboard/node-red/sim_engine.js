@@ -951,7 +951,15 @@ function erfcApprox(x) {
     return x >= 0 ? r : 2.0 - r;
 }
 
-// Exact continuity-corrected McNemar's test for paired binary outcomes (RLF in {0, 100})
+const _logFactCache = [0, 0];
+function logFactorial(n) {
+    for (let i = _logFactCache.length; i <= n; i++) {
+        _logFactCache[i] = _logFactCache[i - 1] + Math.log(i);
+    }
+    return _logFactCache[n];
+}
+
+// Pure exact two-sided binomial McNemar's test for paired binary outcomes (all disc >= 1, no chi2 switch)
 function mcnemarPValue(a, b) {
     if (!Array.isArray(a) || !Array.isArray(b)) return null;
     const n = Math.min(a.length, b.length);
@@ -965,19 +973,16 @@ function mcnemarPValue(a, b) {
     }
     const disc = b01 + b10;
     if (disc === 0) return 1.0;
-    if (disc < 25) {
-        // Exact two-sided binomial tail
-        const k = Math.min(b01, b10);
-        let cdf = 0;
-        let coeff = 1;
-        for (let i = 0; i <= k; i++) {
-            if (i > 0) coeff = (coeff * (disc - i + 1)) / i;
-            cdf += coeff;
-        }
-        return Math.min(1.0, 2.0 * cdf * Math.pow(0.5, disc));
+    const k = Math.min(b01, b10);
+    if (2 * k === disc) return 1.0;
+    const logFactDisc = logFactorial(disc);
+    const logHalfPow = -disc * Math.LN2;
+    let tail = 0.0;
+    for (let i = 0; i <= k; i++) {
+        const logP = logFactDisc - logFactorial(i) - logFactorial(disc - i) + logHalfPow;
+        tail += Math.exp(logP);
     }
-    const chi2 = Math.pow(Math.max(0, Math.abs(b01 - b10) - 1), 2) / disc;
-    return erfcApprox(Math.sqrt(chi2 / 2.0));
+    return Math.min(1.0, 2.0 * tail);
 }
 
 // Two-sided Wilcoxon signed-rank test (with average-rank tie handling & continuity correction)

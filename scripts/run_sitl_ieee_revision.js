@@ -19,6 +19,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { spawn, execSync, execFileSync } = require('node:child_process');
 const sim = require('../dashboard/node-red/sim_engine.js');
 
@@ -55,13 +56,29 @@ function parseCliArgs() {
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+function sha256Rel(relPath) {
+    try {
+        return crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, relPath))).digest('hex');
+    } catch { return null; }
+}
+
 function getGitInfo() {
     try {
+        const statusOut = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' }).trim();
         return {
             commit: execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(),
-            branch: execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT, encoding: 'utf8' }).trim()
+            commitFull: execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(),
+            branch: execSync('git rev-parse --abbrev-ref HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(),
+            dirty: statusOut.length > 0,
+            nodeVersion: process.version,
+            binarySha256: {
+                'bin/udp_proxy.exe': sha256Rel('bin/udp_proxy.exe'),
+                'bin/central.exe': sha256Rel('bin/central.exe'),
+                'bin/gateway.exe': sha256Rel('bin/gateway.exe'),
+                'scripts/fly_mission.py': sha256Rel('scripts/fly_mission.py')
+            }
         };
-    } catch { return { commit: 'unknown', branch: 'unknown' }; }
+    } catch { return { commit: 'unknown', commitFull: 'unknown', branch: 'unknown', dirty: null, nodeVersion: process.version }; }
 }
 
 function makeOutDir() {
@@ -107,14 +124,17 @@ function restartOneGateway(outDir, gws, gwId, tag) {
 }
 
 function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
-    const empty = {
-        rlfOccurred: false, rlfTicks: 0, totalTicks: 0, avgRssiDbm: null,
-        handovers: 0, routeChain: 'A', servingNlosTicks: 0, anyNlosTicksByGw: { A: 0, B: 0, C: 0 },
-        dupActiveTicks: 0, txDupDelta: 0
-    };
-    if (!csvPath || !fs.existsSync(csvPath)) return empty;
-    const lines = fs.readFileSync(csvPath, 'utf8').trim().split(/\r?\n/);
-    if (lines.length < 2) return empty;
+    const invalid = (reason) => ({
+        valid: false, reason,
+        rlfOccurred: null, rlfTicks: null, totalTicks: 0, skippedTicks: 0, avgRssiDbm: null,
+        handovers: null, routeChain: null, servingNlosTicks: null, anyNlosTicksByGw: { A: 0, B: 0, C: 0 },
+        dupActiveTicks: null, txDupDelta: null, txOrigDelta: null, txFwdDelta: null, txDropDelta: null
+    });
+    if (!csvPath || !fs.existsSync(csvPath)) return invalid('missing_proxy_csv');
+    const rawText = fs.readFileSync(csvPath, 'utf8').trim();
+    if (!rawText) return invalid('empty_proxy_csv');
+    const lines = rawText.split(/\r?\n/);
+    if (lines.length < 2) return invalid('header_only_proxy_csv');
     const hdr = lines[0].split(',');
     const iUnix = hdr.indexOf('unix_ms');
     const iPos = hdr.indexOf('position_status');
@@ -126,13 +146,17 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
     const iRssi = hdr.indexOf('rssi_dbm');
     const iDupAct = hdr.indexOf('dup_active');
     const iTxDup = hdr.indexOf('tx_dup_total');
+    const iTxOrig = hdr.indexOf('tx_orig_total');
+    const iTxFwd = hdr.indexOf('tx_fwd_total');
+    const iTxDrop = hdr.indexOf('tx_drop_total');
 
     const byTick = new Map();
+    let skippedRows = 0;
     for (let i = 1; i < lines.length; i++) {
         const c = lines[i].split(',');
-        if (iPos >= 0 && c[iPos] !== 'VALID') continue;
+        if (iPos >= 0 && c[iPos] !== 'VALID') { skippedRows++; continue; }
         const ums = Number(c[iUnix]);
-        if (!Number.isFinite(ums)) continue;
+        if (!Number.isFinite(ums)) { skippedRows++; continue; }
         if (startUnixMs !== null && ums < startUnixMs) continue;
         if (endUnixMs !== null && ums > endUnixMs) continue;
         if (!byTick.has(ums)) byTick.set(ums, []);
@@ -143,7 +167,10 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
             isNlos: (iChan >= 0 && c[iChan].replace(/"/g, '') === 'nlos') || (iLoss >= 0 && Number(c[iLoss]) > 0),
             rssi: Number(c[iRssi]),
             dupActive: iDupAct >= 0 && c[iDupAct] === '1',
-            txDupTotal: iTxDup >= 0 ? Number(c[iTxDup]) || 0 : 0
+            txDupTotal: iTxDup >= 0 ? Number(c[iTxDup]) || 0 : 0,
+            txOrigTotal: iTxOrig >= 0 ? Number(c[iTxOrig]) : null,
+            txFwdTotal: iTxFwd >= 0 ? Number(c[iTxFwd]) : null,
+            txDropTotal: iTxDrop >= 0 ? Number(c[iTxDrop]) : null
         });
     }
 
@@ -152,6 +179,9 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
     let servingNlosTicks = 0, dupActiveTicks = 0;
     const anyNlosTicksByGw = { A: 0, B: 0, C: 0 };
     let firstTxDup = null, lastTxDup = 0;
+    let firstTxOrig = null, lastTxOrig = null;
+    let firstTxFwd = null, lastTxFwd = null;
+    let firstTxDrop = null, lastTxDrop = null;
     const chain = [];
     for (const ums of sortedTimes) {
         const rows = byTick.get(ums);
@@ -168,18 +198,37 @@ function analyzeProxyCsv(csvPath, startUnixMs, endUnixMs) {
         if (srv.dupActive) dupActiveTicks++;
         if (firstTxDup === null) firstTxDup = srv.txDupTotal;
         lastTxDup = srv.txDupTotal;
+        if (Number.isFinite(srv.txOrigTotal)) {
+            if (firstTxOrig === null) firstTxOrig = srv.txOrigTotal;
+            lastTxOrig = srv.txOrigTotal;
+        }
+        if (Number.isFinite(srv.txFwdTotal)) {
+            if (firstTxFwd === null) firstTxFwd = srv.txFwdTotal;
+            lastTxFwd = srv.txFwdTotal;
+        }
+        if (Number.isFinite(srv.txDropTotal)) {
+            if (firstTxDrop === null) firstTxDrop = srv.txDropTotal;
+            lastTxDrop = srv.txDropTotal;
+        }
     }
+    if (ticks === 0) return invalid('no_valid_ticks_in_window');
     return {
+        valid: true,
+        reason: null,
         rlfOccurred: rlfTicks > 0,
         rlfTicks,
         totalTicks: ticks,
+        skippedTicks: skippedRows,
         avgRssiDbm: rssiCnt > 0 ? Number((rssiSum / rssiCnt).toFixed(2)) : null,
         handovers: Math.max(0, chain.length - 1),
-        routeChain: chain.length ? chain.join(' -> ') : 'A',
+        routeChain: chain.join(' -> '),
         servingNlosTicks,
         anyNlosTicksByGw,
         dupActiveTicks,
-        txDupDelta: firstTxDup !== null ? Math.max(0, lastTxDup - firstTxDup) : 0
+        txDupDelta: firstTxDup !== null ? Math.max(0, lastTxDup - firstTxDup) : 0,
+        txOrigDelta: (firstTxOrig !== null && lastTxOrig !== null) ? Math.max(0, lastTxOrig - firstTxOrig) : null,
+        txFwdDelta: (firstTxFwd !== null && lastTxFwd !== null) ? Math.max(0, lastTxFwd - firstTxFwd) : null,
+        txDropDelta: (firstTxDrop !== null && lastTxDrop !== null) ? Math.max(0, lastTxDrop - firstTxDrop) : null
     };
 }
 
@@ -369,9 +418,15 @@ async function runSingleFlight(outDir, gws, tc) {
 
     fs.rmSync(workDir, { recursive: true, force: true });
 
-    const overheadPct = flyResult.packetsIn > 0
-        ? Number(((proxyInfo.txDupDelta / flyResult.packetsIn) * 100).toFixed(2))
-        : 0;
+    const sourceDenom = (proxyInfo.valid && proxyInfo.txOrigDelta > 0) ? proxyInfo.txOrigDelta : null;
+    const overheadPct = !proxyInfo.valid
+        ? null
+        : (sourceDenom
+            ? Number(((proxyInfo.txDupDelta / sourceDenom) * 100).toFixed(2))
+            : (flyResult.packetsIn > 0 ? Number(((proxyInfo.txDupDelta / flyResult.packetsIn) * 100).toFixed(2)) : null));
+    const proxyGroundTruthPlrPct = (proxyInfo.valid && sourceDenom && proxyInfo.txDropDelta !== null)
+        ? Number(((proxyInfo.txDropDelta / sourceDenom) * 100).toFixed(2))
+        : null;
 
     const rec = {
         runId: tc.runId,
@@ -385,6 +440,8 @@ async function runSingleFlight(outDir, gws, tc) {
         killGw: tc.killGw || null,
         seed: tc.seed,
         speed: tc.speed,
+        valid: proxyInfo.valid,
+        invalidReason: proxyInfo.reason,
         routeChain: proxyInfo.routeChain,
         handovers: proxyInfo.handovers,
         ...flyResult,
@@ -395,6 +452,9 @@ async function runSingleFlight(outDir, gws, tc) {
         anyNlosTicksByGw: proxyInfo.anyNlosTicksByGw,
         dupActiveTicks: proxyInfo.dupActiveTicks,
         txDupDelta: proxyInfo.txDupDelta,
+        txOrigDelta: proxyInfo.txOrigDelta,
+        txDropDelta: proxyInfo.txDropDelta,
+        proxyGroundTruthPlrPct,
         overheadPct,
         avgRssiDbm: proxyInfo.avgRssiDbm,
         failoverRecoveryMs
@@ -428,14 +488,18 @@ function saveIncremental(outDir, git, opts, results, errors) {
     const suiteNames = Array.from(new Set(results.map(r => r.suite)));
     const suites = {};
     for (const sName of suiteNames) {
-        const rows = results.filter(r => r.suite === sName);
+        const allRows = results.filter(r => r.suite === sName);
+        const rows = allRows.filter(r => r.valid !== false);
+        const invalidRuns = allRows.length - rows.length;
         const rlfCount = rows.filter(r => r.proxyRlfOccurred).length;
         const effOutCount = rows.filter(r => r.maxGapMs > 250 || r.plrPct >= 1.0).length;
         suites[sName] = {
             completed: rows.length,
+            invalidRuns,
             failed: errors.filter(e => e.suite === sName).length,
             handovers: meanStd(rows.map(r => r.handovers)),
             plrPct: meanStd(rows.map(r => r.plrPct)),
+            proxyGroundTruthPlrPct: meanStd(rows.map(r => r.proxyGroundTruthPlrPct)),
             duplicatePackets: meanStd(rows.map(r => r.duplicatePackets)),
             maxGapMs: meanStd(rows.map(r => r.maxGapMs)),
             gapsOver200ms: meanStd(rows.map(r => r.gapsOver200ms)),
@@ -597,7 +661,11 @@ async function main() {
     console.log(`\nALL DONE. Completed ${results.length}/${cases.length} flights (errors=${errors.length}) -> ${outDir}`);
 }
 
-main().catch(err => {
-    console.error(err);
-    process.exit(1);
-});
+if (require.main === module) {
+    main().catch(err => {
+        console.error(err);
+        process.exit(1);
+    });
+} else {
+    module.exports = { analyzeProxyCsv };
+}
