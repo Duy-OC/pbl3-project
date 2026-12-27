@@ -6,7 +6,7 @@
 #include <deque>
 
 // Lightweight MAVLink v2/v1 frame deduplicator for Selective Packet Duplication (A3-SR).
-// Keys each frame by (sysid, compid, seq, msgid, FNV-1a-64(payload)) within a sliding TTL window
+// Keys each frame by the six-tuple (sysid, compid, seq, msgid, len, FNV-1a-64(frame)) within a sliding TTL window
 // so 8-bit MAVLink sequence wraparound never causes false drops while dual-path copies are
 // eliminated cleanly in O(1) amortized memory.
 class MavlinkDeduplicator

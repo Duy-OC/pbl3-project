@@ -37,6 +37,7 @@ public:
         const double seconds = b > 0 ? (-2.0 * c) / (b + root) : (-b + root) / (2.0 * a);
         if (!std::isfinite(seconds))
             return std::nullopt;
-        return Estimate{seconds, std::clamp(seconds / 10.0, 0.0, 1.0)};
+        const double clampedSeconds = std::clamp(seconds, 0.0, 60.0);
+        return Estimate{clampedSeconds, std::clamp(clampedSeconds / 10.0, 0.0, 1.0)};
     }
 };

@@ -163,7 +163,7 @@ function estimateResidenceTime(px, py, vx, vy, gx, gy, radius) {
     const ry = py - gy;
     const d2 = rx * rx + ry * ry;
     if (d2 > radius * radius) return 0;
-    if (speed2 < 1e-6) return 10;
+    if (speed2 <= 1e-6) return 10;
     const b = 2 * (rx * vx + ry * vy);
     const c = d2 - radius * radius;
     const disc = b * b - 4 * speed2 * c;

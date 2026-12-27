@@ -196,26 +196,30 @@ def make_fig1(data, lang: str):
     # Column 2: 3 Gateways [4.75 .. 7.35]
     box(4.75, 5.95, 2.60, 1.55, "Gateway A", "(0, 0, 3.6 m)\nUDP 14560", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.9)
     box(4.75, 3.85, 2.60, 1.55, "Gateway B", "(60, 0, 3.6 m)\nUDP 14561", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.9)
-    box(4.75, 1.75, 2.60, 1.55, "Gateway C", "(30, -52, 3.6 m)\nUDP 14562", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.9)
+    box(4.75, 1.75, 2.60, 1.55, "Gateway C", "(30, -51.96, 3.6 m)\nUDP 14562", "#E6F4EE", C_GREEN, tfs=5.8, sfs=4.7)
 
     # Column 3: Central + GCS [8.05 .. 12.50]
     box(8.05, 4.30, 4.45, 3.20,
         "Trung tâm (Central)" if vi else "Central Controller",
-        "A3 / SAW / TOPSIS\nKhử trùng MAVLink v2\nĐịnh tuyến & Failover 1 s" if vi
-        else "A3 / SAW / TOPSIS\nMAVLink v2 Dedup\nRouting & Failover 1 s",
-        "#F3E8F6", C_PURPLE, tfs=5.8, sfs=5.0)
+        "A3 / SAW / TOPSIS · UDP 14700\nKhử trùng MAVLink v2\nĐịnh tuyến & Failover 1 s" if vi
+        else "A3 / SAW / TOPSIS · UDP 14700\nMAVLink v2 Dedup\nRouting & Failover 1 s",
+        "#F3E8F6", C_PURPLE, tfs=5.8, sfs=4.8)
     box(8.05, 1.75, 4.45, 1.75,
         "Trạm mặt đất (GCS)" if vi else "Ground Control (GCS)",
-        "TCP 5760 duy nhất\n0 gói trùng + Lệnh C2" if vi else "Single TCP 5760 Link\n0-Dup Telemetry + C2",
-        "#F1F3F5", C_GRAY, tfs=5.8, sfs=5.0)
+        "TCP 5760 duy nhất\nTelemetry đã khử trùng + C2" if vi else "Single TCP 5760 Link\nDeduped Telemetry + C2",
+        "#F1F3F5", C_GRAY, tfs=5.8, sfs=4.9)
 
-    # Clean non-overlapping arrows
+    # Clean non-overlapping arrows with separated anchors on Proxy and Central borders
     akw = dict(arrowstyle="<->", lw=0.95, color=C_DARK, mutation_scale=8.0)
     ax1.annotate("", xy=(2.05, 5.38), xytext=(2.05, 4.37), arrowprops=akw)
-    for gy, col, ls in [(6.72, C_BLUE, "-"), (4.62, C_ORANGE, "--"), (2.52, C_GRAY, ":")]:
-        ax1.annotate("", xy=(4.68, gy), xytext=(4.07, 3.05),
+    for py_start, gy, cy_end, col, ls in [
+        (3.65, 6.72, 6.65, C_BLUE, "-"),
+        (3.05, 4.62, 5.85, C_ORANGE, "--"),
+        (2.45, 2.52, 5.05, C_GRAY, ":"),
+    ]:
+        ax1.annotate("", xy=(4.68, gy), xytext=(4.07, py_start),
                      arrowprops=dict(arrowstyle="<->", lw=1.0 if ls == "-" else 0.85, ls=ls, color=col, mutation_scale=7.0))
-        ax1.annotate("", xy=(7.98, 5.90), xytext=(7.42, gy),
+        ax1.annotate("", xy=(7.98, cy_end), xytext=(7.42, gy),
                      arrowprops=dict(arrowstyle="<->", lw=0.9, color=C_DARK, mutation_scale=7.0))
     ax1.annotate("", xy=(10.28, 4.23), xytext=(10.28, 3.57), arrowprops=akw)
 
@@ -247,11 +251,11 @@ def make_fig1(data, lang: str):
     ax2.contour(xs, ys, Z, levels=[-75.0], colors=[C_AMBER], linewidths=1.05, linestyles="--")
 
     for b in bldgs:
-        fc = "#2E2E2E" if b["height"] >= 12 else "#666666"
+        fc = "#2E2E2E" if b["height"] >= 10 else "#666666"
         rect = patches.Rectangle((b["minX"], b["minY"]), b["maxX"] - b["minX"], b["maxY"] - b["minY"],
                                  lw=0.65, ec="#111111", fc=fc, alpha=0.90, zorder=4)
         ax2.add_patch(rect)
-        if b["height"] >= 12:
+        if b["height"] >= 10:
             ax2.text((b["minX"] + b["maxX"]) / 2, (b["minY"] + b["maxY"]) / 2, f"{int(b['height'])}m",
                      ha="center", va="center", fontsize=5.6, color="white", fontweight="bold", zorder=5)
 
@@ -276,7 +280,7 @@ def make_fig1(data, lang: str):
     cbar.ax.tick_params(labelsize=6.6)
 
     ax2.set_xlim(-35, 95)
-    ax2.set_ylim(-85, 38)
+    ax2.set_ylim(-85, 35)
     ax2.set_xlabel("Tọa độ Đông X (m)" if vi else "East X (m)")
     ax2.set_ylabel("Tọa độ Bắc Y (m)" if vi else "North Y (m)")
     ax2.set_title("(b) Phủ sóng 3D NLoS (z=10 m) & tuyến SITL" if vi
@@ -303,21 +307,22 @@ def make_fig2(data, lang: str):
     cov1 = [r["cov1Pct"] for r in gs]
     cov2 = [r["cov2Pct"] for r in gs]
     x = np.arange(len(ks))
-    w = 0.36
-    b1 = ax1.bar(x - w / 2, cov1, width=w, color=C_BLUE, edgecolor=C_DARK, lw=0.6,
+    w = 0.33
+    gap_off = 0.19
+    b1 = ax1.bar(x - gap_off, cov1, width=w, color=C_BLUE, edgecolor=C_DARK, lw=0.6,
                  label="Phủ ≥ 1 GW" if vi else "Cov. ≥ 1 GW")
-    b2 = ax1.bar(x + w / 2, cov2, width=w, color=C_GREEN, edgecolor=C_DARK, lw=0.6,
+    b2 = ax1.bar(x + gap_off, cov2, width=w, color=C_GREEN, edgecolor=C_DARK, lw=0.6,
                  label="Giao ≥ 2 GW" if vi else "Overlap ≥ 2 GW")
     for bar in b1:
         h = bar.get_height()
-        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=6.2, fontweight="bold")
+        ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
     for bar in b2:
         h = bar.get_height()
         if h > 0:
-            ax1.text(bar.get_x() + bar.get_width() / 2 + 0.04, h + 1.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=5.6)
+            ax1.text(bar.get_x() + bar.get_width() / 2 + 0.04, h + 1.8, f"{h:.1f}%", ha="center", va="bottom", fontsize=5.3)
 
     base3 = m1["baseline3GwEquilateral"]
-    ax1.scatter([2 - w / 2], [base3["cov1Pct"]], s=48, c=C_ORANGE, marker="D", edgecolor=C_DARK, lw=0.7, zorder=6,
+    ax1.scatter([2 - gap_off], [base3["cov1Pct"]], s=48, c=C_ORANGE, marker="D", edgecolor=C_DARK, lw=0.7, zorder=6,
                 label="3 GW đều D=60 m (80.0%)" if vi else "Equil. 3-GW D=60 m (80.0%)")
 
     ax1.set_xticks(x)
@@ -350,12 +355,12 @@ def make_fig2(data, lang: str):
     ax2b.set_ylabel("Diện tích phủ (×10³ m²)" if vi else "Covered Area (×10³ m²)", color=C_PURPLE)
     ax2b.tick_params(axis="y", labelcolor=C_PURPLE)
     ax2b.set_ylim(10, 27.5)
-    # Place annotation on ax2b in completely open lower-right whitespace above overlap curve
+    # Place annotation cleanly in open lower-right whitespace above the green curve without touching it
     ax2b.annotate("D = 60 m\n(100% phủ, 69.2% giao)" if vi else "D = 60 m\n(100% cov., 69.2% ovlp.)",
-                  xy=(60, 10 + (69.23 + 5) / 117 * 17.5), xytext=(82, 13.0),
-                  fontsize=6.1, color=C_ORANGE, fontweight="bold", zorder=10,
+                  xy=(60, 10 + (69.23 + 5) / 117 * 17.5), xytext=(86, 15.2),
+                  fontsize=5.9, color=C_ORANGE, fontweight="bold", zorder=10,
                   bbox=dict(fc="white", ec=C_ORANGE, alpha=0.96, pad=1.8, lw=0.75),
-                  arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=0.95, connectionstyle="arc3,rad=-0.15"))
+                  arrowprops=dict(arrowstyle="->", color=C_ORANGE, lw=0.95, connectionstyle="arc3,rad=-0.16"))
 
     ax2.set_xlabel("Khoảng cách liên trạm D (m)" if vi else "Inter-Gateway Spacing D (m)")
     ax2.set_ylabel("Tỷ lệ trên hành lang (%)" if vi else "Corridor Percentage (%)")
@@ -416,45 +421,52 @@ def make_fig3(data, lang: str):
     ax1.set_xticklabels([lbl for _, lbl, _ in order], fontsize=5.8)
     ax1.set_ylim(0, 79)
     ax1.set_ylabel("Tỷ lệ chuyến mất liên kết (%) [CI 95%]" if vi else "Flight Outage Rate (%) [95% CI]")
-    ax1.set_title("(a) Tập kiểm tra ngẫu nhiên độc lập (n=500)" if vi else "(a) Unbiased Test Set (n=500)", fontweight="bold")
+    ax1.set_title("(a) Tập kiểm tra độc lập ($N_{\\mathrm{eval}}=500$)" if vi else "(a) Unbiased Test Set ($N_{\\mathrm{eval}}=500$)", fontweight="bold")
     ax1.grid(True, axis="y", linestyle=":")
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
-    # Panel (b): Avoidable Outage (on n=427 covered trajectories) vs Packet Overhead (%)
+    # Panel (b): Consistent n=427 covered-subset population on BOTH axes — (Overhead %, Avoidable Outage %)
     pts = [
         ("SAW", "SAW", C_AMBER, "s", (10, 0), False),
         ("TOPSIS", "TOPSIS", C_PURPLE, "^", (10, -2), False),
         ("RSSI_RT", "RSSI+RT", C_SKY, "v", (10, 0), False),
         ("RSSI_A3", "RSSI A3", C_BLUE, "o", (10, 22), True),
         ("MP_A3", "MP-A3", "#3399CC", "P", (24, 2), True),
-        ("A3_SelDup", "A3-SR", C_GREEN, "D", (-14, 86), True),
-        ("MP_A3_SR", "MP-A3-SR", "#2E7D32", "X", (16, 26), True),
-        ("Full_3GW_Dup", "3-GW Đa tuyến" if vi else "Full 3-GW", C_ORANGE, "*", (-60, 92), True),
+        ("A3_SelDup", "A3-SR", C_GREEN, "D", (-12, 86), True),
+        ("MP_A3_SR", "MP-A3-SR", "#2E7D32", "X", (16, 28), True),
+        ("Full_3GW_Dup", "3-GW Đa tuyến" if vi else "Full 3-GW", C_ORANGE, "*", (-62, 92), True),
     ]
     for k, name, col, mk, off, use_arrow in pts:
-        ov = ev[k]["overheadPct"]["mean"]
+        ov = cov_sub[k]["overheadPct"]["mean"]
         av_out = cov_sub[k]["effectiveOutageWilson"]["pct"]
         sz = 88 if mk == "*" else 56
         ax2.scatter([ov], [av_out], s=sz, c=col, marker=mk, edgecolor=C_DARK, lw=0.7, zorder=5)
         akw = dict(arrowstyle="->", color="#555555", lw=0.75, shrinkA=1, shrinkB=4) if use_arrow else None
-        ax2.annotate(f"{name}\n({av_out:.1f}%, {ov:.1f}%)" if use_arrow else f"{name} ({av_out:.1f}%, {ov:.1f}%)",
+        # Standard (x, y) coordinate order: (Overhead %, Avoidable Outage %)
+        ax2.annotate(f"{name}\n({ov:.1f}%, {av_out:.1f}%)" if use_arrow else f"{name} ({ov:.1f}%, {av_out:.1f}%)",
                      (ov, av_out), textcoords="offset points", xytext=off,
-                     fontsize=6.0, color=C_DARK,
+                     fontsize=5.9, color=C_DARK,
                      bbox=dict(fc="white", ec="none", alpha=0.82, pad=0.8) if use_arrow else None,
                      arrowprops=akw)
 
-    pf = ["RSSI_A3", "A3_SelDup", "Full_3GW_Dup"]
-    ax2.plot([ev[k]["overheadPct"]["mean"] for k in pf],
+    # True 2D Pareto frontier: MP-A3 (0.0%, 2.1%) -> A3-SR (8.0%, 0.0%)
+    pf = ["MP_A3", "A3_SelDup"]
+    ax2.plot([cov_sub[k]["overheadPct"]["mean"] for k in pf],
              [cov_sub[k]["effectiveOutageWilson"]["pct"] for k in pf],
-             ls="--", color="#666666", lw=1.0, zorder=3)
+             ls="--", color="#444444", lw=1.1, zorder=3)
+    # Horizontal zero-avoidable-outage ceiling reference: A3-SR (8.0%, 0.0%) -> Full 3-GW (200.0%, 0.0%)
+    ref_line = ["A3_SelDup", "Full_3GW_Dup"]
+    ax2.plot([cov_sub[k]["overheadPct"]["mean"] for k in ref_line],
+             [cov_sub[k]["effectiveOutageWilson"]["pct"] for k in ref_line],
+             ls=":", color="#888888", lw=0.95, zorder=3)
 
     ax2.set_xscale("symlog", linthresh=5.0)
     ax2.set_xlim(-1.0, 290)
     ax2.set_ylim(-1.2, 16.5)
     ax2.set_xticks([0, 5, 10, 20, 50, 200])
     ax2.set_xticklabels(["0%", "5%", "10%", "20%", "50%", "200%"])
-    ax2.set_xlabel("Lưu lượng gói nhân đôi tăng thêm (%)" if vi else "Duplicated Packet Overhead (%)")
+    ax2.set_xlabel("Gói nhân đôi tăng thêm (%, n=427)" if vi else "Duplicated Packet Overhead (%, n=427)")
     ax2.set_ylabel("Mất sóng tránh được (%, n=427)" if vi else "Avoidable Outage (%, n=427)")
     ax2.set_title("(b) Đánh đổi độ tin cậy & băng thông" if vi else "(b) Reliability vs. Overhead Trade-Off", fontweight="bold")
     ax2.grid(True, linestyle=":")
@@ -510,8 +522,8 @@ def make_fig4(data, lang: str):
     taus = [300, 500, 1000, 1500]
     profs = [
         ("clean_lan", "LAN sạch (0 ms, 0%)" if vi else "Clean LAN (0 ms, 0%)", C_BLUE, "o", ":"),
-        ("mild_backhaul", "Backhaul nhẹ (30 ms, 5%)" if vi else "Mild (30 ms, 5% loss)", C_AMBER, "s", "--"),
-        ("harsh_backhaul", "Backhaul xấu (80 ms, 15%)" if vi else "Harsh (80 ms, 15% loss)", C_RED, "^", "-"),
+        ("mild_backhaul", "Đường trục nhẹ (30 ms, 5%)" if vi else "Mild (30 ms, 5% loss)", C_AMBER, "s", "--"),
+        ("harsh_backhaul", "Đường trục xấu (80 ms, 15%)" if vi else "Harsh (80 ms, 15% loss)", C_RED, "^", "-"),
     ]
     for pname, lbl, col, mk, ls in profs:
         sub = {r["tauStaleMs"]: r for r in rows if r["profile"] == pname}
@@ -529,7 +541,7 @@ def make_fig4(data, lang: str):
     ax2.set_xticklabels([f"{t} ms" for t in taus])
     ax2.set_ylim(-4, 108)
     ax2.set_xlabel("Ngưỡng hết hạn bản tin đo $\\tau_{\\mathrm{stale}}$" if vi else "Metrics Staleness Timeout $\\tau_{\\mathrm{stale}}$")
-    ax2.set_ylabel("Tỷ lệ chuyển dự phòng nhầm (%)" if vi else "False Failover Rate (%/60 s)")
+    ax2.set_ylabel("Tỷ lệ chuyển dự phòng nhầm (%/60 s)" if vi else "False Failover Rate (%/60 s)")
     ax2.set_title("(b) Đánh đổi chuyển dự phòng nhầm & phục hồi" if vi else "(b) False Failover vs. Timeout Sweep", fontweight="bold")
     ax2.grid(True, linestyle=":")
     ax2.legend(loc="upper right", fontsize=6.1, framealpha=0.94)
@@ -565,7 +577,8 @@ def make_fig5(data, lang: str):
     present = [(k, lbl, c) for k, lbl, c in s_specs if k in suites and suites[k]["completed"] > 0]
     if present:
         sx = np.arange(len(present))
-        w = 0.34
+        w = 0.32
+        bar_off = 0.19
         ack_m = np.array([suites[k]["uplinkAckRatePct"]["mean"] or 0 for k, _, _ in present])
         ack_s = np.array([suites[k]["uplinkAckRatePct"]["std"] or 0 for k, _, _ in present])
         ack_lo = np.minimum(ack_s, ack_m)
@@ -576,9 +589,9 @@ def make_fig5(data, lang: str):
         plr_lo = np.minimum(plr_s, plr_m)
         plr_hi = plr_s
 
-        ax1.bar(sx - w / 2, ack_m, width=w, yerr=[ack_lo, ack_hi], capsize=2.5, color=C_GREEN, edgecolor=C_DARK, lw=0.6,
-                error_kw={"lw": 0.9}, label="ACK Uplink (%)" if vi else "Uplink ACK (%)")
-        ax1.bar(sx + w / 2, plr_m, width=w, yerr=[plr_lo, plr_hi], capsize=2.5, color=C_ORANGE, edgecolor=C_DARK, lw=0.6,
+        ax1.bar(sx - bar_off, ack_m, width=w, yerr=[ack_lo, ack_hi], capsize=2.5, color=C_GREEN, edgecolor=C_DARK, lw=0.6,
+                error_kw={"lw": 0.9}, label="ACK chiều lên (%)" if vi else "Uplink ACK (%)")
+        ax1.bar(sx + bar_off, plr_m, width=w, yerr=[plr_lo, plr_hi], capsize=2.5, color=C_ORANGE, edgecolor=C_DARK, lw=0.6,
                 error_kw={"lw": 0.9}, label="PLR Proxy gốc (%)" if vi else "Proxy-GT PLR (%)")
 
         for xi, am, ah, pm, ph, (k, _, _) in zip(sx, ack_m, ack_hi, plr_m, plr_hi, present):
@@ -587,8 +600,8 @@ def make_fig5(data, lang: str):
             gap = st["maxGapMs"]["mean"] or 0
             ov = (gt_suites[k]["reconOverheadPct"]["mean"] if k in gt_suites else st["overheadPct"]["mean"]) or 0
             rlf_n = st["proxyRlfFlights"]
-            ax1.text(xi - w / 2, am + ah + 2.2, f"{am:.1f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
-            ax1.text(xi + w / 2 + 0.04, pm + ph + 2.0, f"{pm:.2f}%", ha="center", va="bottom", fontsize=5.8)
+            ax1.text(xi - bar_off, am + ah + 2.2, f"{am:.1f}%", ha="center", va="bottom", fontsize=5.9, fontweight="bold")
+            ax1.text(xi + bar_off + 0.05, pm + ph + 2.0, f"{pm:.2f}%", ha="center", va="bottom", fontsize=5.5)
             box_txt = (f"n={n_c}, RLF:{rlf_n}\nTrống:{gap:.0f}ms\nDư:{ov + 1e-6:.1f}%" if vi
                        else f"n={n_c}, RLF:{rlf_n}\nGap:{gap:.0f}ms\nOvhd:{ov + 1e-6:.1f}%")
             ax1.text(xi, 46, box_txt, ha="center", va="center", fontsize=5.5,
@@ -687,7 +700,7 @@ def write_traceability_audit(data):
     lines += [
         "",
         "## 2. Đánh giá trên 500 quỹ đạo ngẫu nhiên độc lập",
-        "| Chính sách | Mất liên kết n=500 [CI 95%] | Mất sóng tránh được (n=427) | Avail (%) | MaxGap (ms) | HO | PP/phút | Băng thông dư (%) | Log gốc |",
+        "| Chính sách | Mất liên kết n=500 [CI 95%] | Mất sóng tránh được (n=427) | Avail (%) | MaxGap (ms) | HO | PP/phút | Gói dư N=500 / n=427 (%) | Log gốc |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     def wilson_1dec(k_cnt, n_cnt):
@@ -707,7 +720,7 @@ def write_traceability_audit(data):
         lines.append(
             f"| `{k}` | `{wilson_1dec(ew['k'], ew['n'])}` "
             f"| `{cw['k'] / cw['n'] * 100:.1f}%` | `{st['availPct']['mean']:.2f}%` | `{st['maxGapMs']['mean']:.0f}` "
-            f"| `{st['handovers']['mean']:.2f}` | `{st['pingPongPerMin']['mean']:.2f}` | `{st['overheadPct']['mean']:.1f}%` | `{mc_rel}` |"
+            f"| `{st['handovers']['mean']:.2f}` | `{st['pingPongPerMin']['mean']:.2f}` | `{st['overheadPct']['mean']:.1f}% / {cs['overheadPct']['mean']:.1f}%` | `{mc_rel}` |"
         )
 
     lines += [

@@ -36,20 +36,27 @@ const BASE_ZONES = (ZONES_CFG.gateways || []).map(g => ({
     antenna_z_m: g.antenna_position_m.z,
     radius_m: g.coverage_radius_m || 40.0
 }));
-const GW_Z = Number(PROXY_CFG?.rssi?.dynamic_nlos?.gateway_antenna_z_m ?? 3.6);
+function mustNum(val, name) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) {
+        throw new Error(`Missing or invalid numeric config key: ${name}`);
+    }
+    return n;
+}
+const GW_Z = mustNum(BASE_ZONES[0]?.antenna_z_m, 'zones.json gateways[0].antenna_position_m.z');
 const UAV_Z = 10.0;
-const BASE_P0 = Number(PROXY_CFG?.rssi?.p0_dbm ?? -40.0);
-const BASE_D0 = Number(PROXY_CFG?.rssi?.d0_m ?? 1.0);
-const BASE_N = Number(PROXY_CFG?.rssi?.path_loss_exponent ?? 2.0);
-const BASE_SIGMA_SH = Number(PROXY_CFG?.rssi?.shadowing_sigma_db ?? 3.0);
-const BASE_DCORR = Number(PROXY_CFG?.rssi?.correlation_distance_m ?? 5.0);
-const BASE_SIGMA_MEAS = Number(PROXY_CFG?.rssi?.measurement_noise_sigma_db ?? 1.5);
-const BASE_NLOS_DB = Number(PROXY_CFG?.rssi?.dynamic_nlos?.nlos_loss_db ?? 15.0);
-const BASE_L3_A = 0.5;
-const BASE_QOUT = Number(PROXY_CFG?.rlf?.q_out_dbm ?? -75.0);
-const BASE_QIN = Number(PROXY_CFG?.rlf?.q_in_dbm ?? -73.0);
-const BASE_N310 = Number(PROXY_CFG?.rlf?.n310 ?? 3);
-const BASE_N311 = Number(PROXY_CFG?.rlf?.n311 ?? 1);
+const BASE_P0 = mustNum(PROXY_CFG?.rssi?.reference_rssi_dbm, 'proxy.json rssi.reference_rssi_dbm');
+const BASE_D0 = mustNum(PROXY_CFG?.rssi?.reference_distance_m, 'proxy.json rssi.reference_distance_m');
+const BASE_N = mustNum(PROXY_CFG?.rssi?.path_loss_exponent, 'proxy.json rssi.path_loss_exponent');
+const BASE_SIGMA_SH = mustNum(PROXY_CFG?.rssi?.shadowing_stddev_db, 'proxy.json rssi.shadowing_stddev_db');
+const BASE_DCORR = mustNum(PROXY_CFG?.rssi?.shadowing_correlation_distance_m, 'proxy.json rssi.shadowing_correlation_distance_m');
+const BASE_SIGMA_MEAS = mustNum(PROXY_CFG?.rssi?.measurement_noise_stddev_db, 'proxy.json rssi.measurement_noise_stddev_db');
+const BASE_NLOS_DB = mustNum(PROXY_CFG?.rssi?.dynamic_nlos?.nlos_loss_db, 'proxy.json rssi.dynamic_nlos.nlos_loss_db');
+const BASE_L3_A = mustNum(PROXY_CFG?.rssi?.l3_filter_a, 'proxy.json rssi.l3_filter_a');
+const BASE_QOUT = mustNum(PROXY_CFG?.coverage?.q_out_dbm, 'proxy.json coverage.q_out_dbm');
+const BASE_QIN = mustNum(PROXY_CFG?.coverage?.q_in_dbm, 'proxy.json coverage.q_in_dbm');
+const BASE_N310 = mustNum(PROXY_CFG?.coverage?.n310, 'proxy.json coverage.n310');
+const BASE_N311 = mustNum(PROXY_CFG?.coverage?.n311, 'proxy.json coverage.n311');
 
 // ---------------------------------------------------------------------------
 // Deterministic PRNG (Mulberry32) + Gaussian Box-Muller
@@ -1047,7 +1054,7 @@ function runModule2Benchmark(mod1) {
     console.log('  Quantile H grids on T_tune:', hGrids);
 
     // Objective function strictly on T_tune (seeds 1..100):
-    // Primary: minimize effectiveOutagePct; tie-break within 0.5 pp: maximize availPct; then minimize PP/min + 0.5*HO.
+    // Primary: minimize effectiveOutagePct; within 0.5 pp: minimize PP/min + 0.5*HO; tie-break: maximize availPct.
     function tunePolicy(method) {
         const hGrid = hGrids[method];
         const table = [];
