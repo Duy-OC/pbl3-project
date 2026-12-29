@@ -13,25 +13,30 @@
 
     <div class="noc-grid noc-four">
       <div class="noc-card noc-algorithm">
-        <small>THUẬT TOÁN</small>
+        <small>THUẬT TOÁN CHUYỂN GIAO</small>
         <strong>{{ data.algorithm || 'Unknown' }}</strong>
         <div class="noc-algo-switch" role="group" aria-label="Chọn thuật toán Central">
           <button v-for="m in algoChoices" :key="m.id" type="button"
-            :aria-pressed="activeAlgo===m.id"
-            :disabled="switching"
+            :aria-pressed="activeMode===m.id"
+            :disabled="switching || inFlight"
+            :title="inFlight ? 'Khóa khi UAV đang bay — chỉ đổi khi đứng yên' : m.desc"
             @click="selectAlgo(m.id)">{{ m.label }}</button>
-          <button type="button" class="noc-skip-btn"
-            :aria-pressed="activeSkip"
-            :disabled="switching"
-            @click="toggleSkip">Skip: {{ activeSkip ? 'BẬT' : 'TẮT' }}</button>
-          <button type="button" class="noc-skip-btn"
-            :aria-pressed="activeAdaptiveTtt"
-            :disabled="switching"
-            @click="toggleAdaptiveTtt">A-TTT: {{ activeAdaptiveTtt ? 'BẬT' : 'TẮT' }}</button>
+          <button type="button" class="noc-sr-btn"
+            :aria-pressed="adaptiveEnabled"
+            :disabled="switching || inFlight"
+            :title="inFlight ? 'Khóa khi UAV đang bay' : 'Bật/tắt Adaptive TTT'"
+            @click="toggleAdaptive">Adaptive: {{ adaptiveEnabled ? 'BẬT' : 'TẮT' }}</button>
         </div>
+        <p class="noc-flight-lock" :class="inFlight ? 'locked' : 'unlocked'">
+          {{ inFlight ? '🔒 ' : '🔓 ' }}{{ data.flight?.reason || 'Đứng yên — có thể đổi thuật toán' }}
+        </p>
         <p v-if="switchNotice" class="noc-algo-status" :class="{error: switchIsError}">{{ switchNotice }}</p>
       </div>
-      <div class="noc-card"><small>GATEWAY PROXY ĐANG CHỌN</small><strong>{{ data.current?.serving ?? 'N/A' }}</strong></div>
+      <div class="noc-card">
+        <small>GATEWAY PROXY ĐANG CHỌN</small>
+        <strong>{{ data.current?.serving ?? 'N/A' }}</strong>
+        <p>Rơi gói Proxy: {{ data.txDropTotal ?? 0 }}</p>
+      </div>
       <div class="noc-card"><small>HANDOVER QUAN SÁT</small><strong>{{ count('handover') }}</strong><p>Central ACK {{ count('ack') }}</p></div>
       <div class="noc-card"><small>PING-PONG</small><strong>{{ count('ping') }}</strong><p>Trong vòng 5 giây</p></div>
     </div>
@@ -53,6 +58,13 @@
           </defs>
           <rect width="620" height="420" fill="url(#pbl3-map-grid)"/>
           <g clip-path="url(#pbl3-map-bounds)">
+            <g v-for="(b,idx) in buildings" :key="'b'+idx" class="noc-building">
+              <rect :x="map.x+b.minX*map.scale" :y="map.y-b.maxY*map.scale"
+                :width="Math.max(2,(b.maxX-b.minX)*map.scale)" :height="Math.max(2,(b.maxY-b.minY)*map.scale)"
+                fill="#1d2d42" fill-opacity=".85" stroke="#47607f" stroke-width="1"/>
+              <text v-if="b.height>=12" :x="map.x+(b.minX+b.maxX)*map.scale/2" :y="map.y-(b.minY+b.maxY)*map.scale/2+4"
+                text-anchor="middle" fill="#8ca2bd" style="font-size:10px">{{ b.height }}m</text>
+            </g>
             <g v-for="(g,i) in zones" :key="g.id" :style="{color:color(i)}" :transform="at(g.antenna_position_m.x,g.antenna_position_m.y)">
               <circle class="noc-zone" :r="g.coverage_radius_m*map.scale" fill="currentColor" fill-opacity=".055" stroke="currentColor" stroke-width="1.3" stroke-dasharray="5 4"/>
               <circle :r="g.id===data.current?.serving ? 6 : 4" fill="currentColor"/>
@@ -77,8 +89,8 @@
       <div class="noc-panel noc-links">
         <div class="noc-toolbar"><h2>Chất lượng liên kết</h2></div>
         <div class="noc-scroll"><table class="noc-link-table">
-          <thead><tr><th scope="col">GW</th><th v-for="entry in metrics" :key="entry.id" scope="col" :title="entry.title">{{ entry.name }} <small v-if="entry.unit">{{ entry.unit }}</small></th></tr></thead>
-          <tbody><tr v-for="(id,i) in ids" :key="id"><th scope="row" :style="{color:color(i)}">{{ id }}</th><td v-for="entry in metrics" :key="entry.id">{{ fmt(data.links?.[id]?.[entry.id],entry.id) }}</td></tr></tbody>
+          <thead><tr><th scope="col">GW</th><th scope="col">Kênh</th><th v-for="entry in metrics" :key="entry.id" scope="col" :title="entry.title">{{ entry.name }} <small v-if="entry.unit">{{ entry.unit }}</small></th></tr></thead>
+          <tbody><tr v-for="(id,i) in ids" :key="id"><th scope="row" :style="{color:color(i)}">{{ id }}</th><td><span v-if="data.links?.[id]?.los" class="noc-los-tag" :class="data.links[id].los">{{ data.links[id].los.toUpperCase() }}</span><span v-else>N/A</span></td><td v-for="entry in metrics" :key="entry.id">{{ fmt(data.links?.[id]?.[entry.id],entry.id) }}</td></tr></tbody>
         </table></div>
         <div class="noc-chart-header">
           <h3>Diễn biến theo thời gian</h3>
@@ -106,16 +118,21 @@
 <script>
 export default {
   data() { return { metric:'rssi', source:'', colors:['#6ba5ff','#65d5ab','#e6b878','#bf9aeb'],
-    algoChoices:[{id:'rssi',label:'RSSI'},{id:'saw',label:'SAW'},{id:'topsis',label:'TOPSIS'}],
+    algoChoices:[
+      {id:'rssi',label:'RSSI',desc:'Chuyển giao theo ngưỡng RSSI (Hysteresis + TTT)'},
+      {id:'saw',label:'SAW',desc:'Đa tiêu chí Simple Additive Weighting'},
+      {id:'topsis',label:'TOPSIS',desc:'Đa tiêu chí TOPSIS'}
+    ],
     metrics:[
     {id:'rssi',name:'RSSI',unit:'dBm'},{id:'rt',name:'RT',unit:'s',title:'Residence Time · Thời gian lưu trú'},{id:'load',name:'Tải',unit:'%'},
     {id:'rtt',name:'RTT',unit:'ms'},{id:'loss',name:'Probe Loss',unit:'%'},{id:'saw',name:'SAW',unit:''}
   ] } },
   computed:{
     data() { return this.msg?.payload || {} },
-    activeAlgo() { return this.data.centralMode || this.data.configuredMode || '' },
-    activeSkip() { return typeof this.data.centralSkip === 'boolean' ? this.data.centralSkip : Boolean(this.data.configuredSkip) },
-    activeAdaptiveTtt() { return typeof this.data.centralAdaptiveTtt === 'boolean' ? this.data.centralAdaptiveTtt : Boolean(this.data.configuredAdaptiveTtt) },
+    activeMode() { return this.data.activeMode || 'rssi' },
+    adaptiveEnabled() { return Boolean(this.data.adaptiveEnabled) },
+    inFlight() { return Boolean(this.data.flight?.inFlight) },
+    buildings() { return this.data.buildings || [] },
     switching() { return Boolean(this.data.switchState?.busy) },
     switchIsError() { return Boolean(this.data.switchState?.error) },
     switchNotice() {
@@ -199,16 +216,12 @@ export default {
   },
   methods:{
     selectAlgo(mode) {
-      if (this.switching) return;
-      this.send({ payload: { action: 'switch_algorithm', mode, skip: this.activeSkip, adaptiveTtt: this.activeAdaptiveTtt } });
+      if (this.switching || this.inFlight) return;
+      this.send({ payload: { action: 'switch_algorithm', mode, adaptive: this.adaptiveEnabled } });
     },
-    toggleSkip() {
-      if (this.switching) return;
-      this.send({ payload: { action: 'switch_algorithm', mode: this.activeAlgo || 'rssi', skip: !this.activeSkip, adaptiveTtt: this.activeAdaptiveTtt } });
-    },
-    toggleAdaptiveTtt() {
-      if (this.switching) return;
-      this.send({ payload: { action: 'switch_algorithm', mode: this.activeAlgo || 'rssi', skip: this.activeSkip, adaptiveTtt: !this.activeAdaptiveTtt } });
+    toggleAdaptive() {
+      if (this.switching || this.inFlight) return;
+      this.send({ payload: { action: 'switch_algorithm', mode: this.activeMode, adaptive: !this.adaptiveEnabled } });
     },
     color(i) { return this.colors[i%this.colors.length] },
     at(x,y) { return 'translate('+(this.map.x+x*this.map.scale)+' '+(this.map.y-y*this.map.scale)+')' },

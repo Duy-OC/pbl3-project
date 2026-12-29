@@ -32,11 +32,7 @@
     "invalid_position_policy": "block_gateway_links",
     "transform": {
       "type": "configured_ned_to_world",
-      "world_origin_of_ned_m": [
-        -0.0017770000000000008,
-        0,
-        -0.044
-      ],
+      "world_origin_of_ned_m": [-0.0017770000000000008, 0, -0.044],
       "world_yaw_of_ned_rad": 1.5707963267948966,
       "altitude_offset_m": 0
     }

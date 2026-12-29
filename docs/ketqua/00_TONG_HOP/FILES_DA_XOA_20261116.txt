@@ -1,8 +1,0 @@
-bin\mavlink_integrity_check.exe
-bin\mavlink_parser_check.exe
-bin\test_sequence_cases.exe
-bin\test_stage1_framing.exe
-bin\test_stage2_telemetry.exe
-docs\ketqua\tich_hop_projectltm\build.log
-docs\ketqua\tich_hop_projectltm\sequence.log
-docs\ketqua\projectltm_import\K8\20261114_180053\K8_20261114_180053_gateway_ingress_trace.csv

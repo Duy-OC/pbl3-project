@@ -2,7 +2,6 @@
 #define _WIN32_WINNT 0x0600
 #endif
 #include "../common/envelope.h"
-#include "../common/mavlink_dedup.h"
 #include "../common/network.h"
 #include "../common/console_status.h"
 #include "coverage_gate.h"
@@ -289,16 +288,6 @@ int main(int argc, char** argv) {
         std::uint64_t forwardedToGateway = 0, forwardedToPx4 = 0;
         std::uint64_t droppedToGateway = 0, droppedToPx4 = 0;
         std::uint64_t totalOrigTelemetry = 0;
-        std::uint64_t duplicatedToGateway = 0, dedupDroppedCommands = 0;
-        bool dupActive = false;
-        GatewayPeer* secondaryPeer = nullptr;
-        MavlinkDeduplicator cmdDedup(128, std::chrono::milliseconds(1500));
-        if (settings.duplication.enabled) {
-            std::cout << "[Proxy] Selective Duplication: ON ("
-                      << (settings.duplication.fullAllGateways ? "full_3gw" : "edge_selective")
-                      << ", D_d=" << settings.duplication.ddDb << " dB, H_d="
-                      << settings.duplication.hdDb << " dB)\n" << std::flush;
-        }
         std::array<char, 65535> buffer{};
 
         while (InterlockedCompareExchange(&stopping, 0, 0) == 0) {
@@ -339,34 +328,13 @@ int main(int argc, char** argv) {
                         now = Clock::now();
                         const auto world = worldPosition(positionTracker.snapshot(settings.sysid, now, staleAfter));
                         const auto activeSt = peerStatus(*activePeer, world);
-                        if (settings.duplication.enabled && settings.duplication.fullAllGateways) {
-                            int sentCount = 0;
-                            for (auto& p : peers) {
-                                const auto pst = peerStatus(p, world);
-                                if (coverageGate.allow(pst, CoverageGate::TrafficKind::Telemetry)) {
-                                    if (sendPacket(p.sock->value, buffer.data(), count, nullptr)) {
-                                        if (sentCount == 0) ++forwardedToGateway;
-                                        else ++duplicatedToGateway;
-                                        ++sentCount;
-                                    }
-                                }
-                            }
-                            if (sentCount == 0) ++droppedToGateway;
+                        if (coverageGate.allow(activeSt, CoverageGate::TrafficKind::Telemetry)) {
+                            if (sendPacket(activePeer->sock->value, buffer.data(), count, nullptr) > 0)
+                                ++forwardedToGateway;
+                            else
+                                ++droppedToGateway;
                         } else {
-                            bool primarySent = false;
-                            if (coverageGate.allow(activeSt, CoverageGate::TrafficKind::Telemetry)) {
-                                primarySent = sendPacket(activePeer->sock->value, buffer.data(), count, nullptr) > 0;
-                                if (primarySent) ++forwardedToGateway;
-                            }
-                            bool secondarySent = false;
-                            if (settings.duplication.enabled && dupActive && secondaryPeer && secondaryPeer != activePeer) {
-                                const auto secSt = peerStatus(*secondaryPeer, world);
-                                if (coverageGate.allow(secSt, CoverageGate::TrafficKind::Telemetry)) {
-                                    secondarySent = sendPacket(secondaryPeer->sock->value, buffer.data(), count, nullptr) > 0;
-                                    if (secondarySent) ++duplicatedToGateway;
-                                }
-                            }
-                            if (!primarySent && !secondarySent) ++droppedToGateway;
+                            ++droppedToGateway;
                         }
                     }
                 }
@@ -429,15 +397,11 @@ int main(int argc, char** argv) {
                     }
                     continue;
                 }
-                if (learned && (&peer == activePeer || settings.duplication.enabled)) {
+                if (learned && &peer == activePeer) {
                     const auto peerSt = peerStatus(peer, world);
                     if (coverageGate.allow(peerSt, CoverageGate::TrafficKind::Command)) {
-                        if (settings.duplication.enabled && cmdDedup.isDuplicate(buffer.data(), static_cast<std::size_t>(count), now)) {
-                            ++dedupDroppedCommands;
-                        } else {
-                            forwardedToPx4 += sendPacket(px4Socket.value, buffer.data(), count, &px4);
-                        }
-                    } else if (&peer == activePeer) {
+                        forwardedToPx4 += sendPacket(px4Socket.value, buffer.data(), count, &px4);
+                    } else {
                         ++droppedToPx4;
                     }
                 }
@@ -502,34 +466,6 @@ int main(int argc, char** argv) {
                                     static_cast<int>(wire.size()), nullptr))
                         linkMonitor.discardUnsent(ping);
                 }
-            }
-
-            // Update Selective Packet Duplication hysteresis & secondary peer at 10 Hz
-            if (settings.duplication.enabled && activePeer->hasRssi) {
-                if (settings.duplication.fullAllGateways) {
-                    dupActive = true;
-                } else {
-                    const double qOut = settings.radioRlfConfig.qOutDbm;
-                    if (!dupActive && activePeer->lastRssiDbm < qOut + settings.duplication.ddDb) {
-                        dupActive = true;
-                    } else if (dupActive && activePeer->lastRssiDbm > qOut + settings.duplication.ddDb + settings.duplication.hdDb) {
-                        dupActive = false;
-                    }
-                }
-                secondaryPeer = nullptr;
-                double bestSecRssi = -1e9;
-                for (auto& p : peers) {
-                    if (&p == activePeer || !p.hasRssi) continue;
-                    // M05c parity: pre-arm best secondary over G \ {s}; actual send is still gated by
-                    // coverageGate.allow(secSt, Telemetry) at line 362 so same-tick recovery is captured cleanly.
-                    if (p.lastRssiDbm > bestSecRssi) {
-                        bestSecRssi = p.lastRssiDbm;
-                        secondaryPeer = &p;
-                    }
-                }
-            } else {
-                dupActive = false;
-                secondaryPeer = nullptr;
             }
 
             // RSSI-based handover (strongest RSSI wins; equal RSSI keeps current gateway).
@@ -625,7 +561,7 @@ int main(int argc, char** argv) {
                         metrics.write(sample, {peer.id, &peer == activePeer, peer.isNlos(),
                                                peer.additionalLossDb(nlosLossDb), status,
                                                peer.hasRssi ? std::optional<double>(peer.lastRssiDbm) : std::nullopt,
-                                               residence, probe, dupActive, duplicatedToGateway,
+                                               residence, probe,
                                                totalOrigTelemetry, forwardedToGateway, droppedToGateway});
                     if (centralHandover) {
                         EnvelopeCodec::ProxyMetricsPayload report;

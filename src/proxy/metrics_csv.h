@@ -37,8 +37,6 @@ public:
         std::optional<double> rssiDbm;
         std::optional<ResidenceTime::Estimate> residence;
         LinkMonitor::LinkQuality probe;
-        bool dupActive = false;
-        std::uint64_t txDupTotal = 0;
         std::uint64_t txOrigTotal = 0;
         std::uint64_t txFwdTotal = 0;
         std::uint64_t txDropTotal = 0;
@@ -56,7 +54,7 @@ public:
                 << "elapsed_ms,unix_ms,sysid,gateway_id,selected,position_status,px4_boot_ms,position_age_ms,"
                    "world_x_m,world_y_m,world_z_m,world_vx_m_s,world_vy_m_s,world_vz_m_s,"
                    "horizontal_distance_m,distance_3d_m,in_range,synthetic_channel,additional_loss_db,rssi_dbm,"
-                   "rt_est_s,u_t,probe_n_sent,probe_n_ok,rtt_mean_ms,probe_loss_ratio,dup_active,tx_dup_total,tx_orig_total,tx_fwd_total,tx_drop_total\n";
+                   "rt_est_s,u_t,probe_n_sent,probe_n_ok,rtt_mean_ms,probe_loss_ratio,tx_orig_total,tx_fwd_total,tx_drop_total\n";
     }
 
     bool enabled() const { return stream_.is_open(); }
@@ -77,7 +75,6 @@ public:
                member(gateway.residence, &ResidenceTime::Estimate::utility),
                gateway.probe.resolvedProbes, gateway.probe.validReplies,
                gateway.probe.meanRttMs, gateway.probe.probeLossRatio,
-               gateway.dupActive ? 1 : 0, gateway.txDupTotal,
                gateway.txOrigTotal, gateway.txFwdTotal, gateway.txDropTotal);
         stream_ << '\n';
     }

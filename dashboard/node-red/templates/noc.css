@@ -79,11 +79,19 @@
 .noc-algo-switch button { border:none; border-radius:5px; padding:3px 9px; background:transparent; color:#a6b7ce; font-size:11px; font-weight:650; cursor:pointer; }
 .noc-algo-switch button:hover:not(:disabled) { color:#e5edf9; background:#192a41; }
 .noc-algo-switch button[aria-pressed=true] { background:#255796; color:#fff; }
-.noc-algo-switch .noc-skip-btn { border-left:1px solid #293b51; margin-left:2px; padding-left:9px; }
-.noc-algo-switch .noc-skip-btn[aria-pressed=true] { background:#1e6f56; color:#e6fff6; }
-.noc-algo-switch button:disabled { opacity:.5; cursor:wait; }
-.noc-algo-status { margin-top:5px; font-size:11px; color:#6ad8ab; }
+.noc-algo-switch .noc-sr-btn[aria-pressed=true] { background:#1e6f56; color:#e6fff6; }
+.noc-algo-switch button:disabled { opacity:.45; cursor:not-allowed; }
+.noc-algo-status { margin-top:4px; font-size:11px; color:#6ad8ab; }
 .noc-algo-status.error { color:#f5949b; }
+.noc-flight-lock { margin-top:5px; font-size:11px; font-weight:600; }
+.noc-flight-lock.locked { color:#f2c374; }
+.noc-flight-lock.unlocked { color:#6ad8ab; }
+.noc-dup-pill { margin-top:4px; font-size:11px; font-weight:650; }
+.noc-dup-pill.active { color:#6ad8ab; }
+.noc-dup-pill.standby { color:#a6b7ce; }
+.noc-los-tag { display:inline-block; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:700; letter-spacing:.03em; }
+.noc-los-tag.los { background:#14382c; color:#6ad8ab; }
+.noc-los-tag.nlos { background:#4a231c; color:#ff9671; }
 .noc-components {
     display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px 12px;
     margin-bottom:12px; padding:9px 12px; border:1px solid #293b51;
